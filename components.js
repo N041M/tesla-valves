@@ -1,12 +1,12 @@
 // Components shared by the landing page and the stylebook. Each function takes the elements it works on, so both pages run the same code.
 
-const storeLink = (valve) => `store/?q=${encodeURIComponent(valve.name)}`;
+const storeLink = (q) => `store/?q=${encodeURIComponent(q)}`;
 
 // A valve card and a search result row have the same parts: designation, type and price.
 function valveRow(valve, className) {
   const a = document.createElement('a');
   a.className = className;
-  a.href = storeLink(valve);
+  a.href = storeLink(valve.name);
   for (const [cls, text] of [['valve-name', valve.name], ['valve-type', valve.type], ['valve-price', valve.price]]) {
     const span = document.createElement('span');
     span.className = cls;
@@ -33,6 +33,16 @@ function showResults(results, matches) {
   for (const valve of matches.slice(0, 5)) results.append(valveRow(valve, 'result'));
 }
 
+// While the rail search is open, the Shop button reads Search and opens the store with the search term.
+function setSearchOpen(rail, open) {
+  rail.querySelector('.search').classList.toggle('open', open);
+  rail.querySelector('.search-toggle').setAttribute('aria-expanded', open);
+  const shop = rail.querySelector('.rail-end .pill');
+  shop.textContent = open ? 'Search' : 'Shop';
+  const q = open ? rail.querySelector('.search input').value.trim() : '';
+  shop.href = q ? storeLink(q) : 'store/';
+}
+
 // The rail search expands on click and lists matching valves in the results panel as you type.
 function railSearch(rail, results, stock) {
   const search = rail.querySelector('.search');
@@ -40,16 +50,14 @@ function railSearch(rail, results, stock) {
   const input = search.querySelector('input');
 
   function close() {
-    search.classList.remove('open');
-    toggle.setAttribute('aria-expanded', 'false');
     input.value = '';
+    setSearchOpen(rail, false);
     results.hidden = true;
   }
 
   toggle.addEventListener('click', () => {
     if (search.classList.contains('open')) return close();
-    search.classList.add('open');
-    toggle.setAttribute('aria-expanded', 'true');
+    setSearchOpen(rail, true);
     input.focus();
   });
 
@@ -64,14 +72,16 @@ function railSearch(rail, results, stock) {
 
   input.addEventListener('input', () => {
     place();
+    setSearchOpen(rail, true);
     const q = input.value.trim();
     results.hidden = !q;
     if (q) showResults(results, findValves(stock, q));
   });
 
   input.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  // A click on the Search button leaves the search open, so the button still carries the search term when the click lands.
   document.addEventListener('pointerdown', (e) => {
-    if (!search.contains(e.target) && !results.contains(e.target)) close();
+    if (!search.parentElement.contains(e.target) && !results.contains(e.target)) close();
   });
 }
 

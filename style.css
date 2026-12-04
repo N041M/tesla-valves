@@ -235,12 +235,16 @@ body > .rail-rim {
 
 .search {
   display: flex;
+  justify-content: flex-end;
   align-items: center;
   width: 40px;
   min-width: 0;
   height: 40px;
-  transition: width 0.25s;
+  transition: width 0.25s, opacity 0.25s, visibility 0.25s;
 }
+
+/* The rail leaves out its search on the first screen, where the hero search is. An open rail search stays until it is closed. */
+.search.tucked:not(.open) { width: 0; opacity: 0; visibility: hidden; }
 
 /* The open search is 420 px wide and shrinks where the rail is shorter. */
 .search.open { width: 420px; }
@@ -655,8 +659,8 @@ h2 {
   .contact { grid-template-columns: 1fr; gap: 40px; }
 }
 
-/* When the phone rail has 304 px or less inside its padding, which is a screen narrower than about 350 px, the shop name does not fit beside the search and Shop. The rail then shows only the logo on the first screen. */
-@container (max-width: 304px) {
+/* When the phone rail has 255 px or less inside its padding, which is a screen narrower than 304 px, the shop name does not fit beside the logo and Shop. The rail then shows only the logo on the first screen. */
+@container (max-width: 255px) {
   .lens .name { display: none; }
 }
 

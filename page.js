@@ -26,15 +26,23 @@
     return tops.length - 1;
   }
 
+  // The rail search appears together with the section name. On phones that is when the lens leaves the shop name, so the name never shares the rail with the search. On wider screens it is when the glass lens lights up a section link.
+  const phone = matchMedia('(max-width: 760px)');
+  function tuckSearch() {
+    rail.querySelector('.search').classList.toggle('tucked', !rail.classList.contains(phone.matches ? 'logo-off' : 'tracking'));
+  }
+
   let settle;
   function onScroll() {
     rail.classList.remove('settling');
     rail.classList.toggle('scrolled', scrollY > 8);
     placeLens(rail, scrollPosition());
+    tuckSearch();
     clearTimeout(settle);
     settle = setTimeout(() => {
       rail.classList.add('settling');
       placeLens(rail, Math.round(scrollPosition()));
+      tuckSearch();
     }, 140);
   }
   addEventListener('scroll', onScroll, { passive: true });
@@ -66,6 +74,7 @@
     menu.querySelectorAll('a').forEach((a, k) => a.toggleAttribute('aria-current', k === p));
     if (p < 0) setMenu(false);
     last = p;
+    tuckSearch();
   }
 
   let openedAt = 0;
