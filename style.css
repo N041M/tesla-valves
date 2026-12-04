@@ -116,6 +116,13 @@ body > .top-rail {
   z-index: 3;
 }
 
+/* rail-rim.js draws the bent page under the rail on this canvas. It sits behind the rail, so the rail's blur frosts it. */
+body > .rail-rim {
+  position: fixed;
+  z-index: 3;
+  pointer-events: none;
+}
+
 .top-rail {
   height: 64px;
   display: grid;
