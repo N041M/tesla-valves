@@ -41,12 +41,6 @@
   addEventListener('resize', onScroll);
   onScroll();
 
-  // The hero film plays unless the visitor asked for reduced motion, and then the poster stays as a still frame.
-  // iOS Low Power Mode refuses to play muted video too, and the poster stays then as well.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.querySelector('.hero-video').play().catch(() => {});
-  }
-
   // The form has nowhere to send yet.
   document.querySelector('.contact-form').addEventListener('submit', (e) => e.preventDefault());
 }

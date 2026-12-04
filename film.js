@@ -6,6 +6,9 @@
   const video = hero.querySelector('.hero-video');
   const glass = [document.querySelector('.top-rail'), hero.querySelector('.hero-search')];
   const canvas = document.createElement('canvas');
+
+  // The film plays unless the visitor asked for reduced motion, and then the poster stays as a still frame.
+  const refused = matchMedia('(prefers-reduced-motion: reduce)').matches ? Promise.resolve(false) : video.play().then(() => false, () => true);
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false });
 
   const vertexSource = `
@@ -70,6 +73,87 @@
       gl_FragColor = vec4(film(p), 1.0);
     }`;
 
+  // Safari refuses to autoplay video in Low Power Mode, even muted. There the film is read from the MP4 and decoded with WebCodecs, which that refusal does not cover.
+  // Returns a function that moves the film on by a number of milliseconds and gives the frame to show.
+  async function decodedFilm(url) {
+    const data = new DataView(await (await fetch(url)).arrayBuffer());
+    const u32 = (p) => data.getUint32(p);
+
+    // Returns the offset just past the header of the box at the end of the path.
+    function find(path, start = 0, end = data.byteLength) {
+      const [type, ...rest] = path;
+      for (let p = start; p < end; p += u32(p)) {
+        if (String.fromCharCode(...new Uint8Array(data.buffer, p + 4, 4)) !== type) continue;
+        return rest.length ? find(rest, p + 8, p + u32(p)) : p + 8;
+      }
+    }
+    const table = (type) => find(['moov', 'trak', 'mdia', 'minf', 'stbl', type]);
+    const timescale = u32(find(['moov', 'trak', 'mdia', 'mdhd']) + 12);
+
+    const stsz = table('stsz');
+    const samples = Array.from({ length: u32(stsz + 8) }, (_, i) => ({ size: u32(stsz + 4) || u32(stsz + 12 + i * 4) }));
+
+    // Samples sit in chunks. Each stsc entry gives the samples per chunk from its first chunk on.
+    const stsc = table('stsc'), stco = table('stco');
+    for (let c = 0, e = 0, i = 0; c < u32(stco + 4); c++) {
+      if (e + 1 < u32(stsc + 4) && u32(stsc + 8 + (e + 1) * 12) === c + 1) e++;
+      let offset = u32(stco + 8 + c * 4);
+      for (let k = u32(stsc + 12 + e * 12); k > 0; k--, i++) {
+        samples[i].offset = offset;
+        offset += samples[i].size;
+      }
+    }
+
+    // The film has B-frames, so samples come in decoding order and ctts gives each one's shift to its showing time.
+    const stts = table('stts'), ctts = table('ctts'), stss = table('stss');
+    let end = 0;
+    for (let e = 0, i = 0; e < u32(stts + 4); e++) {
+      for (let k = u32(stts + 8 + e * 8); k > 0; k--, i++) {
+        samples[i].time = end;
+        end += u32(stts + 12 + e * 8);
+      }
+    }
+    for (let e = 0, i = 0; e < u32(ctts + 4); e++) {
+      for (let k = u32(ctts + 8 + e * 8); k > 0; k--, i++) samples[i].time += data.getInt32(ctts + 12 + e * 8);
+    }
+    for (let e = 0; e < u32(stss + 4); e++) samples[u32(stss + 8 + e * 4) - 1].key = true;
+    const first = Math.min(...samples.map((s) => s.time));
+    const micro = (t) => Math.round(t / timescale * 1e6);
+    const length = micro(end);
+
+    // The avc1 entry has 78 bytes of fields before its avcC box.
+    const entry = table('stsd') + 8;
+    const avcC = find(['avcC'], entry + 86, entry + u32(entry));
+    const description = new Uint8Array(data.buffer, avcC, u32(avcC - 8) - 8);
+    const codec = 'avc1.' + [...description.subarray(1, 4)].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+    // A decoding error stops the film on the frame it shows.
+    const frames = [];
+    const decoder = new VideoDecoder({ output: (frame) => frames.push(frame), error: () => {} });
+    decoder.configure({ codec, description });
+
+    let next = 0, loop = 0, flushing = false, clock = 0;
+    function feed() {
+      while (!flushing && frames.length + decoder.decodeQueueSize < 8) {
+        if (next === samples.length) {
+          // The decoder holds back the last frames until it is flushed. The film then starts again from its first sample, a key frame.
+          flushing = true;
+          decoder.flush().then(() => { next = 0; loop++; flushing = false; });
+          return;
+        }
+        const s = samples[next++];
+        decoder.decode(new EncodedVideoChunk({ type: s.key ? 'key' : 'delta', timestamp: loop * length + micro(s.time - first), data: new Uint8Array(data.buffer, s.offset, s.size) }));
+      }
+    }
+
+    return (ms) => {
+      feed();
+      clock += Math.min(ms, 100) * 1000;
+      while (frames.length > 1 && frames[1].timestamp <= clock) frames.shift().close();
+      return frames[0];
+    };
+  }
+
   function compile(type, source) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, source);
@@ -114,8 +198,12 @@
     // The film is 640 × 480, so drawing above 1.5 device pixels per CSS pixel adds nothing but cost.
     const scale = Math.min(devicePixelRatio, 1.5);
 
-    function draw() {
-      if (video.readyState >= 2) source = video;
+    let film = null;
+    refused.then((no) => no && 'VideoDecoder' in window && decodedFilm(video.currentSrc).then((f) => (film = f)));
+
+    function draw(ms) {
+      if (film) source = film(ms) ?? source;
+      else if (video.readyState >= 2) source = video;
       if (!source) return;
       const w = hero.clientWidth, h = hero.clientHeight;
       if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
@@ -124,7 +212,8 @@
         gl.viewport(0, 0, canvas.width, canvas.height);
       }
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
-      const tw = source.videoWidth || source.naturalWidth, th = source.videoHeight || source.naturalHeight;
+      const tw = source.displayWidth || source.videoWidth || source.naturalWidth;
+      const th = source.displayHeight || source.videoHeight || source.naturalHeight;
       const cover = Math.max(w / tw, h / th);
       gl.uniform2f(uSize, canvas.width, canvas.height);
       gl.uniform2f(uCover, w / (tw * cover), h / (th * cover));
@@ -145,10 +234,11 @@
       if (!canvas.isConnected && gl.getError() === gl.NO_ERROR) video.after(canvas);
     }
 
-    let inView = false;
-    function frame() {
+    let inView = false, last;
+    function frame(now) {
       if (!inView) return;
-      draw();
+      draw(now - (last ?? now));
+      last = now;
       requestAnimationFrame(frame);
     }
 
@@ -157,7 +247,7 @@
     new IntersectionObserver(([entry]) => {
       const start = !inView && entry.isIntersecting;
       inView = entry.isIntersecting;
-      if (start) frame();
+      if (start) frame(performance.now());
     }).observe(hero);
   }
 }
