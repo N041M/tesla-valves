@@ -53,7 +53,17 @@ function railSearch(rail, results, stock) {
     input.focus();
   });
 
+  // The results panel sits right under the capsule that holds the open search field and the Shop button, at its width.
+  function place() {
+    const box = search.parentElement.getBoundingClientRect();
+    results.style.left = `${box.left}px`;
+    results.style.width = `${box.width}px`;
+  }
+  search.addEventListener('transitionend', place);
+  addEventListener('resize', place);
+
   input.addEventListener('input', () => {
+    place();
     const q = input.value.trim();
     results.hidden = !q;
     if (q) showResults(results, findValves(stock, q));

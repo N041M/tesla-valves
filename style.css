@@ -119,7 +119,7 @@ body > .top-rail {
 .top-rail {
   height: 64px;
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto 1fr minmax(0, auto);
   align-items: center;
   gap: 12px;
   padding: 0 12px 0 28px;
@@ -206,16 +206,30 @@ body > .top-rail {
     opacity 0.3s, background-color 0.3s, box-shadow 0.3s;
 }
 
-.search {
+/* While the search is open, one dark capsule holds the search field and the Shop button. The results panel under it has the capsule's width. */
+.rail-end {
+  grid-column: -2;
   display: flex;
   align-items: center;
-  height: 40px;
+  gap: 12px;
   border-radius: 999px;
   transition: background-color 0.2s;
 }
 
-.search.open { background: rgba(0, 0, 0, 0.3); }
-.on-light .search.open { background: rgba(255, 255, 255, 0.7); }
+.rail-end:has(.search.open) { background: rgba(0, 0, 0, 0.3); }
+.on-light .rail-end:has(.search.open) { background: rgba(255, 255, 255, 0.7); }
+
+.search {
+  display: flex;
+  align-items: center;
+  width: 40px;
+  min-width: 0;
+  height: 40px;
+  transition: width 0.25s;
+}
+
+/* The open search is 420 px wide and shrinks where the rail is shorter. */
+.search.open { width: 420px; }
 
 .search-toggle {
   width: 40px;
@@ -232,6 +246,7 @@ body > .top-rail {
 .search-toggle svg, .hero-search svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
 .search input {
+  flex: 1;
   width: 0;
   padding: 0;
   border: 0;
@@ -239,12 +254,12 @@ body > .top-rail {
   color: inherit;
   font: inherit;
   font-size: 16px;
-  transition: width 0.25s, padding 0.25s;
+  transition: padding 0.25s;
 }
 
 .search input::placeholder { color: var(--muted); }
 .search input::-webkit-search-cancel-button, .hero-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
-.search.open input { width: 220px; padding-right: 16px; }
+.search.open input { padding-right: 16px; }
 .search input:focus-visible { outline: none; }
 
 .search-results {
@@ -256,9 +271,7 @@ body > .top-rail {
 body > .search-results {
   position: fixed;
   top: 88px;
-  right: 16px;
   z-index: 3;
-  width: min(420px, calc(100% - 32px));
 }
 
 /* Results sit over page text, so they keep a dark tint to stay readable. */
@@ -487,6 +500,11 @@ h2 {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+/* Below 1020 px the section links and the open search do not fit side by side, so the links give way while the search is open. */
+@media (max-width: 1020px) {
+  .top-rail:has(.search.open) .section-links { display: none; }
+}
+
 @media (max-width: 760px) {
   :root { --edge: 16px; }
 
@@ -494,16 +512,15 @@ h2 {
 
   .top-rail {
     height: 56px;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr auto;
     padding: 0 8px 0 20px;
   }
 
   .section-links, .top-rail .mark-name { display: none; }
-  .search.open input { width: 140px; }
+  .top-rail:has(.search.open) { grid-template-columns: minmax(0, 1fr); padding-left: 8px; }
   .top-rail:has(.search.open) .wordmark { display: none; }
-  .top-rail:has(.search.open) { grid-template-columns: 1fr auto; }
-  .search.open { justify-self: start; }
-  body > .search-results { top: 74px; right: 10px; width: calc(100% - 20px); }
+  .search.open { flex: 1; }
+  body > .search-results { top: 74px; }
 
   main > section { padding: 96px var(--edge); }
   .hero { align-content: end; padding-bottom: 120px; }

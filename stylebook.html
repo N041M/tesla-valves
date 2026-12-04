@@ -50,7 +50,7 @@
     .bench-paper .state > figcaption { color: #55534f; }
     .state-wide { width: 100%; justify-items: stretch; }
     .state-panel { width: min(420px, 100%); justify-items: stretch; }
-    .rail-slot + .search-results { justify-self: end; }
+    .rail-slot + .search-results { justify-self: start; }
     .wb-form { width: min(520px, 100%); }
     table { width: 100%; border-collapse: collapse; font-size: 15px; }
     th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); vertical-align: top; }
@@ -215,7 +215,7 @@
 
     <div class="wb-block" id="rail">
       <h3>Top rail</h3>
-      <p>Logo, section links, a search that expands, and the Shop button. A glass lens sits under the link of the section in view. It is hidden on the first screen. The rail turns light with ink text over paper. Phones hide the links. The user ruled out an orange scroll line along the bottom edge on 4 December 2026.</p>
+      <p>Logo, section links, a search that expands, and the Shop button. A glass lens sits under the link of the section in view. It is hidden on the first screen. The rail turns light with ink text over paper. Phones hide the links. While the search is open, one dark capsule holds the search field and the Shop button, and the results under it are as wide as the capsule. To make room, the section links hide below 1020 px and the logo hides on phones. The user ruled out an orange scroll line along the bottom edge on 4 December 2026.</p>
       <div class="bench bench-film">
         <figure class="state state-wide"><figcaption>First screen</figcaption><div class="rail-slot"></div></figure>
         <figure class="state state-wide"><figcaption>Scrolled, lens under Valves</figcaption><div class="rail-slot" data-state="scrolled" data-position="1"></div></figure>
@@ -228,7 +228,7 @@
 
     <div class="wb-block" id="search-results">
       <h3>Search results</h3>
-      <p>Glass panel under the top rail, 28 px corners, up to 5 rows. Picking a row opens that valve in the store.</p>
+      <p>Glass panel under the top rail, as wide as the open search capsule, 28 px corners, up to 5 rows. Picking a row opens that valve in the store.</p>
       <div class="bench bench-film">
         <figure class="state state-panel"><figcaption>Matches</figcaption>
           <div class="search-results glass" id="results-matches"></div>
@@ -352,13 +352,15 @@
         <a href="#rail">Valves</a>
         <a href="#rail">Contact</a>
       </nav>
-      <div class="search">
-        <button class="search-toggle" type="button" aria-label="Search valves" aria-expanded="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-        </button>
-        <input type="search" placeholder="Search valves" autocomplete="off" aria-label="Search valves">
+      <div class="rail-end">
+        <div class="search">
+          <button class="search-toggle" type="button" aria-label="Search valves" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+          </button>
+          <input type="search" placeholder="Search valves" autocomplete="off" aria-label="Search valves">
+        </div>
+        <a class="pill pill-orange pill-small" href="#rail">Shop</a>
       </div>
-      <a class="pill pill-orange pill-small" href="#rail">Shop</a>
     </header>
   </template>
 
@@ -389,6 +391,13 @@
       }
       const placeAll = () => slots.forEach((slot) => {
         if (slot.dataset.position) placeLens(slot.querySelector('.top-rail'), +slot.dataset.position);
+        // The results line up under the open search capsule, as they do on the landing page.
+        if (slot.dataset.search) {
+          const capsule = slot.querySelector('.rail-end').getBoundingClientRect();
+          const results = slot.nextElementSibling;
+          results.style.width = `${capsule.width}px`;
+          results.style.marginLeft = `${capsule.left - slot.getBoundingClientRect().left}px`;
+        }
       });
       placeAll();
       document.fonts.ready.then(placeAll);
