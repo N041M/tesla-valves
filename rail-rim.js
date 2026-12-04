@@ -1,15 +1,15 @@
-// Bends the page sections under the rail's rim with the glass lens, as film.js bends the film.
+// Bends the page under the rail's rim with the glass lens, as film.js bends the film.
 // The page is redrawn on a 2D canvas for the band under the rail, bent in WebGL, and shown on a canvas behind the rail, so the rail's own blur frosts it like the rest of the page.
 // Without WebGL the rail keeps its rim and the page under it does not bend.
 {
   const rail = document.querySelector('.top-rail');
   const hero = document.querySelector('.hero');
-  const sections = [...document.querySelectorAll('main > section:not(.hero)')];
+  const sections = [...document.querySelectorAll('main > section')];
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
 
   // Only the rim is drawn, without frost, and it fades out towards the middle of the rail.
-  // The redrawn page has no grain and the rim pulls in what lies further inside, so the canvas draws only where red, green and blue split apart. Elsewhere the real page shows through and the rail keeps its tone.
+  // The redrawn page has no grain and the rim pulls in what lies further inside, so the canvas draws only where green and blue differ from the unsplit picture. A coloured button with no edge under the rim is not drawn either. Elsewhere the real page shows through and the rail keeps its tone.
   const pictureSource = `
     uniform sampler2D u_band;
     uniform vec2 u_bandSize;
@@ -30,7 +30,8 @@
         return;
       }
       vec4 c = bent(p, halfSize, halfSize, rad, inside, 0.0);
-      float split = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+      vec4 plain = picture(p + rimPull(p, halfSize, halfSize, rad, inside));
+      float split = max(abs(c.g - plain.g), abs(c.b - plain.b));
       gl_FragColor = c * min(1.0, split * 4.0) * (1.0 - smoothstep(rim * 0.5, rim, inside));
     }`;
 
@@ -58,7 +59,8 @@
         const r = s.getBoundingClientRect();
         const bg = getComputedStyle(s).backgroundColor;
         // The fill spans the whole page width, because some sections are narrower than the rail.
-        items.push({ kind: 'rect', x: 0, y: r.top + sy, w: document.documentElement.clientWidth, h: r.height, fill: bg === 'rgba(0, 0, 0, 0)' ? pageFill : bg });
+        // The hero gets no fill, because film.js already bends its film. Only its words and buttons are redrawn here, so their edges split over the film.
+        if (s !== hero) items.push({ kind: 'rect', x: 0, y: r.top + sy, w: document.documentElement.clientWidth, h: r.height, fill: bg === 'rgba(0, 0, 0, 0)' ? pageFill : bg });
         for (const el of s.querySelectorAll('.card, .pill, input, textarea')) {
           const b = el.getBoundingClientRect();
           const cs = getComputedStyle(el);
@@ -109,10 +111,10 @@
       }
     }
 
-    // film.js bends the film while the rail is over the hero, and at the top of the page the rail is clear, so the canvas shows only once the rail is past the hero and scrolled.
+    // At the top of the page the rail is clear, so the canvas shows only once the page scrolls.
     function draw() {
       const r = rail.getBoundingClientRect();
-      if (!rail.classList.contains('scrolled') || r.bottom < hero.getBoundingClientRect().bottom - pad) {
+      if (!rail.classList.contains('scrolled')) {
         canvas.style.opacity = 0;
         return;
       }

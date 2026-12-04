@@ -1,6 +1,6 @@
 // The glass lens. film.js bends the hero film with it and rail-rim.js bends the page under the rail.
 
-// Builds a WebGL program that draws over the whole canvas from one texture. pictureSource is GLSL that declares its uniforms and defines vec4 picture(vec2 p), the colour at canvas pixel p. mainSource is GLSL for main(), which can call rimDepth(), rimWidth() and bent().
+// Builds a WebGL program that draws over the whole canvas from one texture. pictureSource is GLSL that declares its uniforms and defines vec4 picture(vec2 p), the colour at canvas pixel p. mainSource is GLSL for main(), which can call rimDepth(), rimWidth(), rimPull() and bent().
 // Returns the program, in use and with its texture bound, or null when the shaders do not compile or link.
 function lensProgram(gl, pictureSource, mainSource) {
   const vertexSource = `
@@ -41,14 +41,19 @@ function lensProgram(gl, pictureSource, mainSource) {
       return clamp(rad * 0.95, 8.0 * u_scale, 30.0 * u_scale);
     }
 
-    // Gives the picture at p, which lies inside the rim. frost sets how much the picture nearest the edge is frosted, from 0 to 1.
-    vec4 bent(vec2 p, vec2 centre, vec2 halfSize, float rad, float inside, float frost) {
+    // Gives how far the picture at p, inside the rim, is pulled inwards. It is the pull of red.
+    vec2 rimPull(vec2 p, vec2 centre, vec2 halfSize, float rad, float inside) {
       vec2 q = abs(p - centre) - (halfSize - rad);
       vec2 n = (q.x > 0.0 && q.y > 0.0) ? normalize(q) : (q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0));
       n *= sign(p - centre + 0.0001);
       float rim = rimWidth(rad);
-      float m = pow(1.0 - inside / rim, 2.0);
-      vec2 pull = -n * m * rim * 1.2;
+      return -n * pow(1.0 - inside / rim, 2.0) * rim * 1.2;
+    }
+
+    // Gives the picture at p, which lies inside the rim. frost sets how much the picture nearest the edge is frosted, from 0 to 1.
+    vec4 bent(vec2 p, vec2 centre, vec2 halfSize, float rad, float inside, float frost) {
+      vec2 pull = rimPull(p, centre, halfSize, rad, inside);
+      float m = pow(1.0 - inside / rimWidth(rad), 2.0);
       float f = min(1.0, m * 2.0) * frost;
       vec4 r = frosted(p + pull, f), g = frosted(p + pull * 1.2, f), b = frosted(p + pull * 1.4, f);
       return vec4(r.r, g.g, b.b, (r.a + g.a + b.a) / 3.0);
