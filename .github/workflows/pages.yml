@@ -1,6 +1,6 @@
 name: Brandbook on GitHub Pages
 
-# Publishes the stylebook and the components page only. The landing page is not ready for the web yet.
+# Publishes the stylebook only. The landing page is not ready for the web yet.
 on:
   push:
     branches: [main]
@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir -p _site/media
           cp stylebook.html _site/index.html
-          cp components.html style.css components.js sample-stock.js _site/
+          cp style.css components.js sample-stock.js _site/
           cp media/hero.mp4 media/hero.jpg _site/media/
       - uses: actions/upload-pages-artifact@v5
         with:

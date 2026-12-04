@@ -1,4 +1,4 @@
-// Components shared by the landing page and the components page. Each function takes the elements it works on, so both pages run the same code.
+// Components shared by the landing page and the stylebook. Each function takes the elements it works on, so both pages run the same code.
 
 const storeLink = (valve) => `store/?q=${encodeURIComponent(valve.name)}`;
 

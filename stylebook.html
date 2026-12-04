@@ -31,6 +31,24 @@
     .stage .glass { position: absolute; left: 16px; right: 16px; top: 62%; height: 56px; display: flex; align-items: center; padding: 0 24px; }
     .grain-sample { position: relative; height: 200px; overflow: hidden; background: #ff5a14; }
     .grain-sample .grain { position: absolute; inset: 0; opacity: 0.3; animation: none; }
+    .book h3 { font-family: var(--display); font-stretch: 125%; font-weight: 800; text-transform: uppercase; font-size: 18px; line-height: 1; }
+    .wb-index { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 16px; padding: 0; list-style: none; }
+    .wb-index a { color: var(--muted); }
+    .wb-index a:hover { color: var(--text); }
+    .wb-block { padding-top: 48px; }
+    .wb-block > p { margin-top: 10px; color: #d2d2d2; }
+    .bench { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px; margin-top: 20px; padding: 32px; border: 1px solid rgba(255, 255, 255, 0.14); }
+    .bench-film { position: relative; isolation: isolate; background: #111 url(media/hero.jpg) center / cover; }
+    .bench-film::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(5, 5, 5, 0.5); }
+    .bench-paper { background: var(--paper); color: var(--ink); border-color: transparent; }
+    .state { margin: 0; display: grid; gap: 10px; justify-items: start; }
+    .state > figcaption { font-size: 13px; color: var(--muted); }
+    .bench-film .state > figcaption { color: #d2d2d2; }
+    .bench-paper .state > figcaption { color: #55534f; }
+    .state-wide { width: 100%; justify-items: stretch; }
+    .state-panel { width: min(420px, 100%); justify-items: stretch; }
+    .rail-slot + .search-results { justify-self: end; }
+    .wb-form { width: min(520px, 100%); }
     table { width: 100%; border-collapse: collapse; font-size: 15px; }
     th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); vertical-align: top; }
     th { color: #a6a6a6; font-weight: 400; }
@@ -56,7 +74,7 @@
       <tr><th>Payments</th><td>Stripe and PayPal</td></tr>
       <tr><th>Browsers</th><td>Most expected visitors use Chrome or Android. The glass must still look the same in Safari and on iPhones, so the bend over the film is drawn with WebGL rather than CSS.</td></tr>
       <tr><th>Hosting</th><td>Cloudflare: Pages for the site, Workers for the checkout and admin APIs</td></tr>
-      <tr><th>Brandbook online</th><td>This stylebook and the components page are public at <a href="https://n041m.github.io/tesla-valves/">n041m.github.io/tesla-valves</a>, built from the public GitHub repository <a href="https://github.com/N041M/tesla-valves">N041M/tesla-valves</a>. Every push to main publishes them again. The landing page is not published there.</td></tr>
+      <tr><th>Brandbook online</th><td>This stylebook is public at <a href="https://n041m.github.io/tesla-valves/">n041m.github.io/tesla-valves</a>, built from the public GitHub repository <a href="https://github.com/N041M/tesla-valves">N041M/tesla-valves</a>. Every push to main publishes it again. The landing page is not published there.</td></tr>
       <tr><th>Stock editing</th><td>A password-protected admin page where the owner adds valves, prices and quantities</td></tr>
       <tr><th>Paths to the store</th><td>A button under the hero headline, a Shop button in the top rail, and a store preview section with a few valves</td></tr>
       <tr><th>Top rail</th><td>Name, section links (About, Valves, Contact), a search that expands to find individual valves, Shop button. The rail shows which section is in view.</td></tr>
@@ -119,7 +137,108 @@
 
   <section>
     <h2>Components</h2>
-    <p>Every component is built and checked on its own first, on the <a href="components.html">components page</a>, in each of its states. Only then is it placed on the landing page.</p>
+    <p>Each component is built and checked here on its own, in each of its states, before it goes on the landing page. Glass and grain have their own sections above and below.</p>
+    <ul class="wb-index">
+      <li><a href="#pill">Pill button</a></li>
+      <li><a href="#rail">Top rail</a></li>
+      <li><a href="#search-results">Search results</a></li>
+      <li><a href="#hero-search">Hero search</a></li>
+      <li><a href="#scroll-label">Scroll label</a></li>
+      <li><a href="#card">Valve card</a></li>
+      <li><a href="#contact">Contact form</a></li>
+    </ul>
+    <div class="wb-block" id="pill">
+      <h3>Pill button</h3>
+      <p>Orange with ink text for actions that lead to the store or send something. Glass for secondary links. Every button is fully rounded.</p>
+      <div class="bench bench-film">
+        <figure class="state"><figcaption>Orange</figcaption><a class="pill pill-orange" href="#pill">Browse the valves</a></figure>
+        <figure class="state"><figcaption>Orange, small</figcaption><a class="pill pill-orange pill-small" href="#pill">Shop</a></figure>
+        <figure class="state"><figcaption>Glass</figcaption><a class="pill pill-glass glass" href="#pill">See all valves</a></figure>
+      </div>
+      <div class="bench">
+        <figure class="state"><figcaption>Orange</figcaption><a class="pill pill-orange" href="#pill">Browse the valves</a></figure>
+        <figure class="state"><figcaption>Orange, small</figcaption><a class="pill pill-orange pill-small" href="#pill">Shop</a></figure>
+        <figure class="state"><figcaption>Glass</figcaption><a class="pill pill-glass glass" href="#pill">See all valves</a></figure>
+      </div>
+      <div class="bench bench-paper">
+        <figure class="state"><figcaption>Orange on paper</figcaption><button class="pill pill-orange" type="button">Send</button></figure>
+      </div>
+    </div>
+
+    <div class="wb-block" id="rail">
+      <h3>Top rail</h3>
+      <p>Name, section links, a search that expands, and the Shop button. A glass lens sits under the link of the section in view. It is hidden on the first screen. The rail turns light with ink text over paper. Phones hide the links and show an orange line along the bottom edge that fills as you scroll.</p>
+      <div class="bench bench-film">
+        <figure class="state state-wide"><figcaption>First screen</figcaption><div class="rail-slot"></div></figure>
+        <figure class="state state-wide"><figcaption>Scrolled, lens under Valves</figcaption><div class="rail-slot" data-state="scrolled" data-position="1"></div></figure>
+        <figure class="state state-wide"><figcaption>Search open with results</figcaption><div class="rail-slot" data-state="scrolled" data-search="x"></div><div class="search-results glass" hidden></div></figure>
+      </div>
+      <div class="bench bench-paper">
+        <figure class="state state-wide"><figcaption>On paper, lens under Contact</figcaption><div class="rail-slot" data-state="scrolled on-light" data-position="2"></div></figure>
+      </div>
+    </div>
+
+    <div class="wb-block" id="search-results">
+      <h3>Search results</h3>
+      <p>Glass panel under the top rail, 28 px corners, up to 5 rows. Picking a row opens that valve in the store.</p>
+      <div class="bench bench-film">
+        <figure class="state state-panel"><figcaption>Matches</figcaption>
+          <div class="search-results glass" id="results-matches"></div>
+        </figure>
+        <figure class="state state-panel"><figcaption>No matches</figcaption>
+          <div class="search-results glass" id="results-none"></div>
+        </figure>
+      </div>
+    </div>
+
+    <div class="wb-block" id="hero-search">
+      <h3>Hero search</h3>
+      <p>Glass pill as tall as the button beside it. Enter opens the store with the search term.</p>
+      <div class="bench bench-film">
+        <figure class="state state-wide"><figcaption>Beside the button, empty</figcaption>
+          <div class="hero-actions"><a class="pill pill-orange" href="#hero-search">Browse the valves</a><form class="hero-search glass" role="search" onsubmit="return false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input type="search" placeholder="Search by type" aria-label="Search valves"></form></div>
+        </figure>
+        <figure class="state state-wide"><figcaption>With a search term</figcaption>
+          <div class="hero-actions"><a class="pill pill-orange" href="#hero-search">Browse the valves</a><form class="hero-search glass" role="search" onsubmit="return false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input type="search" value="XX01" aria-label="Search valves"></form></div>
+        </figure>
+      </div>
+    </div>
+
+    <div class="wb-block" id="scroll-label">
+      <h3>Scroll label</h3>
+      <p>The word Scroll over a thin line with a light running down it, at the bottom right of the film. It links to About. The light stops for visitors who ask for reduced motion.</p>
+      <div class="bench bench-film">
+        <figure class="state"><figcaption>Running</figcaption><a class="scroll-hint" href="#scroll-label"><span>Scroll</span><i aria-hidden="true"></i></a></figure>
+      </div>
+    </div>
+
+    <div class="wb-block" id="card">
+      <h3>Valve card</h3>
+      <p>Glass, 32 px corners on desktop and 24 px on phones. Designation in the display font, then type and price. The store preview shows them four in a row, two on tablets and phones.</p>
+      <div class="bench">
+        <figure class="state state-wide"><figcaption>Four in a row</figcaption>
+          <div class="cards"></div>
+        </figure>
+      </div>
+    </div>
+
+    <div class="wb-block" id="contact">
+      <h3>Contact form</h3>
+      <p>Phone and postal address beside a form with name, email and message, on paper. The form does not send anything yet.</p>
+      <div class="bench bench-paper">
+        <figure class="state"><figcaption>Details</figcaption>
+          <dl class="contact-details"><dt>Phone</dt><dd>+44 0000 000000</dd><dt>Address</dt><dd>Lorem ipsum 00<br>Dolor sit<br>AB00 0CD<br>Scotland</dd></dl>
+        </figure>
+        <figure class="state wb-form"><figcaption>Filled in</figcaption>
+          <form class="contact-form wb-form" onsubmit="return false">
+            <label><span>Name</span><input type="text" value="Lorem Ipsum"></label>
+            <label><span>Email</span><input type="email" value="lorem@example.com"></label>
+            <label><span>Message</span><textarea rows="4">Dolor sit amet, consectetur adipiscing elit.</textarea></label>
+            <button class="pill pill-orange" type="submit">Send</button>
+          </form>
+        </figure>
+      </div>
+    </div>
   </section>
 
   <section>
@@ -138,7 +257,7 @@
       <tr><th>Previous hero</th><td>The WebGL valve render page is kept in <code>previous/webgl-hero/</code></td></tr>
       <tr><th>Grain</th><td><code>.grain</code> in <code>style.css</code></td></tr>
       <tr><th>Glass</th><td><code>.glass</code> in <code>style.css</code>, and <code>film.js</code> for the bend over the film. The earlier frosted glass is kept in <code>previous/frosted-glass/</code>.</td></tr>
-      <tr><th>Components</th><td><code>components.html</code> shows each component on its own. <code>components.js</code> holds the card, search and rail code that the landing page and the components page share. In <code>style.css</code> a component's own rules set how it looks, and rules that start with <code>body</code>, <code>main</code> or <code>.hero</code> place it on the landing page.</td></tr>
+      <tr><th>Components</th><td>The Components section of this stylebook shows each component on its own. <code>components.js</code> holds the card, search and rail code that the landing page and this stylebook share. In <code>style.css</code> a component's own rules set how it looks, and rules that start with <code>body</code>, <code>main</code>, <code>.hero</code> or <code>.contact</code> place it on the landing page.</td></tr>
       <tr><th>Logo</th><td>None yet</td></tr>
       <tr><th>Icons</th><td>Search magnifier, inline SVG in <code>index.html</code></td></tr>
       <tr><th>Sample stock</th><td><code>sample-stock.js</code>, placeholder valves until the admin page exists</td></tr>
@@ -177,5 +296,58 @@
     </ul>
   </section>
 
+  <template id="rail-template">
+    <header class="top-rail glass">
+      <a class="wordmark" href="#rail">Tesla Valves</a>
+      <nav class="section-links" aria-label="Sections">
+        <span class="rail-lens" aria-hidden="true"></span>
+        <a href="#rail">About</a>
+        <a href="#rail">Valves</a>
+        <a href="#rail">Contact</a>
+      </nav>
+      <div class="search">
+        <button class="search-toggle" type="button" aria-label="Search valves" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        </button>
+        <input type="search" placeholder="Search valves" autocomplete="off" aria-label="Search valves">
+      </div>
+      <a class="pill pill-orange pill-small" href="#rail">Shop</a>
+      <span class="rail-line" aria-hidden="true"><span class="rail-fill"></span></span>
+    </header>
+  </template>
+
+  <script src="sample-stock.js"></script>
+  <script src="components.js"></script>
+  <script>
+    {
+      document.querySelector('#card .cards').append(...sampleStock.slice(0, 4).map((valve) => valveRow(valve, 'card glass')));
+      showResults(document.getElementById('results-matches'), sampleStock.slice(0, 3));
+      showResults(document.getElementById('results-none'), []);
+
+      // Each rail state is the landing page's rail with the classes and lens position the landing page sets while you scroll.
+      const template = document.getElementById('rail-template');
+      const slots = [...document.querySelectorAll('.rail-slot')];
+      for (const slot of slots) {
+        const rail = template.content.firstElementChild.cloneNode(true);
+        for (const c of (slot.dataset.state || '').split(' ').filter(Boolean)) rail.classList.add(c);
+        slot.append(rail);
+        if (slot.dataset.search) {
+          const q = slot.dataset.search;
+          rail.querySelector('.search').classList.add('open');
+          rail.querySelector('.search-toggle').setAttribute('aria-expanded', 'true');
+          rail.querySelector('.search input').value = q;
+          const results = slot.nextElementSibling;
+          results.hidden = false;
+          showResults(results, findValves(sampleStock, q));
+        }
+      }
+      const placeAll = () => slots.forEach((slot) => {
+        if (slot.dataset.position) placeLens(slot.querySelector('.top-rail'), +slot.dataset.position);
+      });
+      placeAll();
+      document.fonts.ready.then(placeAll);
+      addEventListener('resize', placeAll);
+    }
+  </script>
 </body>
 </html>
