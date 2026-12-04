@@ -8,6 +8,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;125,800&display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <style>
     body { padding: 48px var(--edge) 96px; max-width: 1200px; margin: 0 auto; font-size: 16px; line-height: 1.55; }
     .book-title, .book h2 { font-family: var(--display); font-stretch: 125%; font-weight: 800; text-transform: uppercase; line-height: 0.95; }
@@ -52,11 +55,21 @@
     table { width: 100%; border-collapse: collapse; font-size: 15px; }
     th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); vertical-align: top; }
     th { color: #a6a6a6; font-weight: 400; }
+    .logo-large { font-size: clamp(16px, 5.4vw, 32px); }
+    .clear-space { padding: 1cap; outline: 1px dashed currentColor; }
     .open li { margin-bottom: 8px; }
     .open p { margin: 24px 0 12px; }
   </style>
 </head>
 <body class="book">
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="valve" viewBox="0 0 32 32">
+      <path fill="currentColor" d="M9 21V10a7 7 0 0 1 14 0v11zM16 11.7a2.8 2.8 0 0 1 0 5.6a2.8 2.8 0 0 1 0-5.6z"/>
+      <rect fill="currentColor" x="7.5" y="22.5" width="17" height="3.5" rx="0.8"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M12 26v3.5M16 26v3.5M20 26v3.5"/>
+      <circle style="fill: var(--glow)" cx="16" cy="14.5" r="2.8"/>
+    </symbol>
+  </svg>
   <h1 class="book-title">Stylebook</h1>
   <p class="updated">Tesla Valves. Updated 4 December 2026.</p>
 
@@ -117,11 +130,45 @@
     </table>
   </section>
 
+  <section id="logo">
+    <h2>Logo</h2>
+    <div class="bench bench-film">
+      <figure class="state"><figcaption>On the film</figcaption><span class="wordmark logo-large"><svg class="sym" aria-hidden="true"><use href="#valve"/></svg><span class="mark-name">Tesla Valves</span></span></figure>
+    </div>
+    <div class="bench">
+      <figure class="state"><figcaption>On black</figcaption><span class="wordmark logo-large"><svg class="sym" aria-hidden="true"><use href="#valve"/></svg><span class="mark-name">Tesla Valves</span></span></figure>
+      <figure class="state"><figcaption>One colour</figcaption><span class="wordmark logo-large sym-mono"><svg class="sym" aria-hidden="true"><use href="#valve"/></svg><span class="mark-name">Tesla Valves</span></span></figure>
+      <figure class="state"><figcaption>Clear space</figcaption><span class="wordmark logo-large clear-space"><svg class="sym" aria-hidden="true"><use href="#valve"/></svg><span class="mark-name">Tesla Valves</span></span></figure>
+      <figure class="state"><figcaption>Symbol alone, 16 px and 32 px</figcaption><span class="wordmark logo-large"><svg class="sym" style="width: 16px; height: 16px" aria-hidden="true"><use href="#valve"/></svg><svg class="sym" style="width: 32px; height: 32px" aria-hidden="true"><use href="#valve"/></svg></span></figure>
+    </div>
+    <div class="bench bench-paper">
+      <figure class="state"><figcaption>On paper</figcaption><span class="wordmark logo-large"><svg class="sym" aria-hidden="true"><use href="#valve"/></svg><span class="mark-name">Tesla Valves</span></span></figure>
+      <figure class="state"><figcaption>One colour on paper</figcaption><span class="wordmark logo-large sym-mono"><svg class="sym" aria-hidden="true"><use href="#valve"/></svg><span class="mark-name">Tesla Valves</span></span></figure>
+    </div>
+    <div class="bench">
+      <figure class="state"><figcaption>Browser tab, 16 px</figcaption><img src="icon.svg" width="16" height="16" alt=""></figure>
+      <figure class="state"><figcaption>Browser tab, 32 px</figcaption><img src="favicon.ico" width="32" height="32" alt=""></figure>
+      <figure class="state"><figcaption>Phone home screen, 180 px</figcaption><img src="apple-touch-icon.png" width="180" height="180" alt=""></figure>
+    </div>
+    <table>
+      <tr><th>Logo</th><td>Valve symbol C2 beside the name. The valve is a solid shape with an orange glow in it. Chosen on 4 December 2026 from five valve drawings (C1 to C5) and three other ideas: the name alone, the name stacked, and the name beside an orange TV tile.</td></tr>
+      <tr><th>Name</th><td>Live text in the display face, 15 px on the rail</td></tr>
+      <tr><th>Symbol</th><td>1.3 times the name's font size, set 0.6 of the font size before the name. It grows with the name.</td></tr>
+      <tr><th>Colour</th><td>The valve takes the text colour, white on black and ink on paper. The glow is orange.</td></tr>
+      <tr><th>One colour</th><td>The glow is cut out of the valve, so the background shows through it. Use it for printing in one ink.</td></tr>
+      <tr><th>Phones</th><td>At 760 px and narrower the rail shows the symbol without the name. The link keeps Tesla Valves as its label for screen readers.</td></tr>
+      <tr><th>Clear space</th><td>Keep a space as high as the capital letters of the name free on every side</td></tr>
+      <tr><th>Minimum size</th><td>16 px for the symbol</td></tr>
+      <tr><th>Icons</th><td>A simpler valve without pins, on a black tile. <code>icon.svg</code> for browsers that take SVG icons, <code>favicon.ico</code> at 32 px for the rest, and <code>apple-touch-icon.png</code> at 180 px with 20 px of black around the valve for phone home screens. The PNGs were drawn from the SVG in headless Chrome.</td></tr>
+      <tr><th>Other uses</th><td>The website only for now. The user may use the logo in print later, and the one-colour version is for that.</td></tr>
+    </table>
+  </section>
+
   <section>
     <h2>Hero film and glass</h2>
     <div class="stage">
       <video src="media/hero.mp4" poster="media/hero.jpg" muted loop autoplay playsinline aria-hidden="true"></video>
-      <div class="glass"><span class="wordmark">Tesla Valves</span></div>
+      <div class="glass"><span class="wordmark"><svg class="sym" aria-hidden="true"><use href="#valve"/></svg><span class="mark-name">Tesla Valves</span></span></div>
     </div>
     <table>
       <tr><th>Cut</th><td>10 shots from 4 films, 40.7 s, looping. The asset library lists each shot with its source and licence.</td></tr>
@@ -167,7 +214,7 @@
 
     <div class="wb-block" id="rail">
       <h3>Top rail</h3>
-      <p>Name, section links, a search that expands, and the Shop button. A glass lens sits under the link of the section in view. It is hidden on the first screen. The rail turns light with ink text over paper. Phones hide the links and show an orange line along the bottom edge that fills as you scroll. The line hides while the search is open.</p>
+      <p>Logo, section links, a search that expands, and the Shop button. A glass lens sits under the link of the section in view. It is hidden on the first screen. The rail turns light with ink text over paper. Phones hide the links and show an orange line along the bottom edge that fills as you scroll. The line hides while the search is open.</p>
       <div class="bench bench-film">
         <figure class="state state-wide"><figcaption>First screen</figcaption><div class="rail-slot"></div></figure>
         <figure class="state state-wide"><figcaption>Scrolled, lens under Valves</figcaption><div class="rail-slot" data-state="scrolled" data-position="1"></div></figure>
@@ -258,8 +305,8 @@
       <tr><th>Grain</th><td><code>.grain</code> in <code>style.css</code></td></tr>
       <tr><th>Glass</th><td><code>.glass</code> in <code>style.css</code>, and <code>film.js</code> for the bend over the film. The earlier frosted glass is kept in <code>previous/frosted-glass/</code>.</td></tr>
       <tr><th>Components</th><td>The Components section of this stylebook shows each component on its own. <code>components.js</code> holds the card, search and rail code that the landing page and this stylebook share. In <code>style.css</code> a component's own rules set how it looks, and rules that start with <code>body</code>, <code>main</code>, <code>.hero</code> or <code>.contact</code> place it on the landing page.</td></tr>
-      <tr><th>Logo</th><td>None yet</td></tr>
-      <tr><th>Icons</th><td>Search magnifier, inline SVG in <code>index.html</code></td></tr>
+      <tr><th>Logo</th><td>The valve drawing is inline SVG in <code>index.html</code> and in this stylebook. <code>.wordmark</code> and <code>.sym</code> in <code>style.css</code>.</td></tr>
+      <tr><th>Icons</th><td>Search magnifier, inline SVG in <code>index.html</code>. Site icons <code>icon.svg</code>, <code>favicon.ico</code> and <code>apple-touch-icon.png</code>.</td></tr>
       <tr><th>Sample stock</th><td><code>sample-stock.js</code>, placeholder valves until the admin page exists</td></tr>
       <tr><th>Photos</th><td>None. Tube photos are sent on request.</td></tr>
     </table>
@@ -283,7 +330,6 @@
     <h2>Open questions</h2>
     <p>Interface, in this order:</p>
     <ol>
-      <li>Logo or wordmark</li>
       <li>Valve card layout, the same card in the store preview and the store</li>
       <li>Footer</li>
       <li>The store page: catalogue layout, filters, cart</li>
@@ -298,7 +344,7 @@
 
   <template id="rail-template">
     <header class="top-rail glass">
-      <a class="wordmark" href="#rail">Tesla Valves</a>
+      <a class="wordmark" href="#rail" aria-label="Tesla Valves"><svg class="sym" aria-hidden="true"><use href="#valve"/></svg><span class="mark-name">Tesla Valves</span></a>
       <nav class="section-links" aria-label="Sections">
         <span class="rail-lens" aria-hidden="true"></span>
         <a href="#rail">About</a>

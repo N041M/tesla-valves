@@ -8,12 +8,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;125,800&display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
 
   <header class="top-rail glass">
-    <a class="wordmark" href="#">Tesla Valves</a>
+    <a class="wordmark" href="#" aria-label="Tesla Valves">
+      <svg class="sym" viewBox="0 0 32 32" aria-hidden="true">
+        <path fill="currentColor" d="M9 21V10a7 7 0 0 1 14 0v11zM16 11.7a2.8 2.8 0 0 1 0 5.6a2.8 2.8 0 0 1 0-5.6z"/>
+        <rect fill="currentColor" x="7.5" y="22.5" width="17" height="3.5" rx="0.8"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M12 26v3.5M16 26v3.5M20 26v3.5"/>
+        <circle style="fill: var(--glow)" cx="16" cy="14.5" r="2.8"/>
+      </svg>
+      <span class="mark-name">Tesla Valves</span>
+    </a>
     <nav class="section-links" aria-label="Sections">
       <span class="rail-lens" aria-hidden="true"></span>
       <a href="#about">About</a>

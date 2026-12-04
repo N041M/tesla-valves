@@ -140,7 +140,11 @@ body > .top-rail {
     inset 0 0 14px rgba(255, 255, 255, 0.5);
 }
 
-.wordmark { font-size: 15px; white-space: nowrap; }
+.wordmark { display: inline-flex; align-items: center; gap: 0.6em; font-size: 15px; white-space: nowrap; }
+
+/* The glow circle winds the same way as the valve body, so the body stays solid. The one-colour logo switches to evenodd, which cuts the glow out of the body. */
+.sym { flex: none; width: 1.3em; height: 1.3em; --glow: var(--orange); }
+.sym-mono .sym { --glow: none; fill-rule: evenodd; }
 
 .section-links { position: relative; display: flex; gap: 4px; margin-left: 16px; }
 
@@ -507,7 +511,7 @@ h2 {
     padding: 0 8px 0 20px;
   }
 
-  .section-links { display: none; }
+  .section-links, .top-rail .mark-name { display: none; }
   .rail-line { left: 20px; right: 20px; display: block; }
   .search.open input { width: 140px; }
   .top-rail:has(.search.open) .wordmark { display: none; }

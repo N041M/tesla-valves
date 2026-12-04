@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir -p _site/media
           cp stylebook.html _site/index.html
-          cp style.css components.js sample-stock.js _site/
+          cp style.css components.js sample-stock.js icon.svg favicon.ico apple-touch-icon.png _site/
           cp media/hero.mp4 media/hero.jpg _site/media/
       - uses: actions/upload-pages-artifact@v5
         with:
