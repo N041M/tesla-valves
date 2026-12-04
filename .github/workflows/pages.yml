@@ -1,6 +1,6 @@
 name: Brandbook on GitHub Pages
 
-# Publishes the stylebook only. The landing page is not ready for the web yet.
+# Publishes the stylebook at the site root and the landing page as landing.html.
 on:
   push:
     branches: [main]
@@ -24,7 +24,8 @@ jobs:
         run: |
           mkdir -p _site/media
           cp stylebook.html _site/index.html
-          cp style.css components.js sample-stock.js icon.svg favicon.ico apple-touch-icon.png _site/
+          cp index.html _site/landing.html
+          cp style.css components.js sample-stock.js page.js film.js icon.svg favicon.ico apple-touch-icon.png _site/
           cp media/hero.mp4 media/hero.jpg _site/media/
       - uses: actions/upload-pages-artifact@v5
         with:
