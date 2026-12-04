@@ -133,11 +133,37 @@
     let film = null;
     refused.then((no) => no && 'VideoDecoder' in window && decodedFilm(video.currentSrc).then((f) => (film = f)));
 
+    // The film runs at 30 frames a second, slower than most screens refresh. A video frame is drawn only once, unless the glass over it moves. Browsers without requestVideoFrameCallback do not say when a new frame arrives, so there every screen refresh counts as a new frame.
+    let newFrame = true;
+    if ('requestVideoFrameCallback' in video) {
+      const onFrame = () => {
+        newFrame = true;
+        video.requestVideoFrameCallback(onFrame);
+      };
+      video.requestVideoFrameCallback(onFrame);
+    }
+    let drawn = '';
+
     function draw(ms) {
+      const previous = source;
       if (film) source = film(ms) ?? source;
       else if (video.readyState >= 2) source = video;
       if (!source) return;
       const w = hero.clientWidth, h = hero.clientHeight;
+
+      const heroBox = hero.getBoundingClientRect();
+      const boxes = [], radii = [];
+      for (const el of glass) {
+        const b = el.getBoundingClientRect();
+        const over = b.width && b.bottom > heroBox.top && b.top < heroBox.bottom;
+        boxes.push(...(over ? [(b.left - heroBox.left + b.width / 2) * scale, (b.top - heroBox.top + b.height / 2) * scale, b.width / 2 * scale, b.height / 2 * scale] : [0, 0, 0, 0]));
+        radii.push(Math.min(b.width, b.height) / 2 * scale);
+      }
+      const layout = [w, h, ...boxes].join();
+      if (source === previous && layout === drawn && !(source === video && newFrame)) return;
+      drawn = layout;
+      if (source === video) newFrame = !('requestVideoFrameCallback' in video);
+
       if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
         canvas.width = Math.round(w * scale);
         canvas.height = Math.round(h * scale);
@@ -150,15 +176,6 @@
       gl.uniform2f(uSize, canvas.width, canvas.height);
       gl.uniform2f(uCover, w / (tw * cover), h / (th * cover));
       gl.uniform1f(uScale, scale);
-
-      const heroBox = hero.getBoundingClientRect();
-      const boxes = [], radii = [];
-      for (const el of glass) {
-        const b = el.getBoundingClientRect();
-        const over = b.width && b.bottom > heroBox.top && b.top < heroBox.bottom;
-        boxes.push(...(over ? [(b.left - heroBox.left + b.width / 2) * scale, (b.top - heroBox.top + b.height / 2) * scale, b.width / 2 * scale, b.height / 2 * scale] : [0, 0, 0, 0]));
-        radii.push(Math.min(b.width, b.height) / 2 * scale);
-      }
       gl.uniform4fv(uBox, boxes);
       gl.uniform1fv(uRadius, radii);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
