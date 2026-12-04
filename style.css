@@ -10,6 +10,9 @@
   --display: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --edge: 32px;
   --hero-height: calc(100svh - 136px);
+  --spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  --decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --accel: cubic-bezier(0.3, 0, 0.8, 0.15);
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -189,6 +192,10 @@ body > .rail-rim {
   border-radius: 999px;
   opacity: 0;
   pointer-events: none;
+}
+
+/* The phone rail's lens has the same glass. */
+.rail-lens, .lens-glass {
   background: rgba(255, 255, 255, 0.1);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.28),
@@ -197,7 +204,7 @@ body > .rail-rim {
     inset 0 -6px 10px -6px rgba(0, 0, 0, 0.45);
 }
 
-.on-light .rail-lens {
+.on-light .rail-lens, .on-light .lens-glass {
   background: rgba(255, 255, 255, 0.85);
   box-shadow:
     inset 0 0 0 1px rgba(0, 0, 0, 0.12),
@@ -299,6 +306,97 @@ body > .search-results {
 .valve-name { font-family: var(--display); font-stretch: 125%; font-weight: 800; }
 .valve-type { color: var(--muted); }
 .valve-price { font-variant-numeric: tabular-nums; }
+
+/* Phone lens: on phones the rail shows the shop name on the first screen and the name of the section in view after it. Tapping it opens the list of sections. */
+
+.lens {
+  position: relative;
+  justify-self: start;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  transition: padding 450ms var(--spring);
+}
+
+/* The tap area is 44 px tall although the lens is drawn 40 px tall, as tall as the Shop button. */
+.lens::after { content: ""; position: absolute; inset: -2px; }
+.lens:not(.glassy) { pointer-events: none; }
+.lens.glassy { padding: 0 12px 0 14px; cursor: pointer; }
+.lens .name { font-family: var(--display); font-stretch: 125%; font-weight: 800; text-transform: uppercase; }
+
+/* The glass covers the whole lens and fades in, so it springs from the shop name's width to the section's width. */
+.lens-glass { position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity 300ms; }
+.glassy > .lens-glass { opacity: 1; }
+
+/* The arrow shows only when the reader seems to want the sections, or while the list is open. It keeps its full size behind the lens's right edge, and the edge moves out over it as it fades in. It turns as a whole so every browser turns it about its centre. While hidden, the arrow and its margins take up 2 px, so the text keeps about 14 px to the right edge, as on the left. */
+.lens .chev {
+  flex: none;
+  position: relative;
+  width: 12px;
+  height: 12px;
+  margin-left: 6px;
+  margin-right: -16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  opacity: 0;
+  transition: margin-right 200ms var(--accel), opacity 100ms linear, transform 250ms var(--decel);
+}
+
+.lens.glassy.armed .chev, .lens.glassy.open .chev { margin-right: 0; opacity: 1; transition: margin-right 450ms var(--spring), opacity 150ms linear 50ms, transform 250ms var(--decel); }
+.lens.open .chev { transform: rotate(180deg); }
+
+.tx { position: relative; height: 22px; overflow-x: visible; overflow-y: clip; transition: width 450ms var(--spring); }
+.tx > span { position: absolute; top: 0; left: 0; height: 22px; display: flex; align-items: center; white-space: nowrap; transition: transform 450ms var(--spring) 100ms, opacity 320ms var(--decel) 100ms, filter 320ms var(--decel) 100ms; }
+.tx > .from-below { transform: translateY(70%); opacity: 0; filter: blur(3px); transition: none; }
+.tx > .from-above { transform: translateY(-70%); opacity: 0; filter: blur(3px); transition: none; }
+.tx > .to-above, .tx > .to-below { opacity: 0; filter: blur(3px); transition: transform 140ms var(--accel), opacity 140ms var(--accel), filter 140ms var(--accel); }
+.tx > .to-above { transform: translateY(-70%); }
+.tx > .to-below { transform: translateY(70%); }
+
+/* The shop name and a section name swap in place, so the wide shop name never flips up out of the pill. */
+.tx > .from-here { opacity: 0; filter: blur(3px); transition: none; }
+.tx > .to-here { opacity: 0; filter: blur(3px); transform: scale(0.96); transform-origin: left center; transition: transform 160ms var(--accel), opacity 160ms var(--accel), filter 160ms var(--accel); }
+
+/* The list sits outside the rail, because glass inside glass cannot blur the page under both. */
+.menu {
+  position: absolute;
+  top: 0;
+  left: 18px;
+  width: 200px;
+  padding: 8px;
+  display: grid;
+  border-radius: 28px;
+  color: var(--text);
+  background-color: rgba(12, 12, 12, 0.7);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transform-origin: 40px 0;
+  transform: scale(0.9) translateY(-8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 200ms var(--accel), opacity 150ms var(--accel), visibility 0s 200ms;
+}
+
+.menu.open { transform: none; opacity: 1; visibility: visible; transition: transform 250ms var(--decel), opacity 200ms var(--decel); }
+.menu.light { color: var(--ink); background-color: rgba(255, 255, 255, 0.85); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1), inset 1.5px 1.5px 1px -0.5px #fff; }
+
+/* The rows' 20 px corners are the panel's 28 px less its 8 px padding, as in the search results. */
+.menu a { height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 20px; opacity: 0.6; }
+.menu a[aria-current] { opacity: 1; background: rgba(255, 255, 255, 0.1); }
+.menu.light a[aria-current] { background: rgba(0, 0, 0, 0.06); }
+
+/* The lens and its list are only on phones. */
+@media not all and (max-width: 760px) {
+  .top-rail .lens, .menu-dock { display: none; }
+}
 
 /* Sections */
 
@@ -517,17 +615,32 @@ h2 {
 
   body > .top-rail { top: 10px; left: 10px; right: 10px; }
 
+  /* The gap after the logo is a margin rather than a grid gap, so the logo's column and its gap can both close to zero. */
   .top-rail {
     height: 56px;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: auto 1fr auto;
+    column-gap: 0;
+    container-type: inline-size;
     padding: 0 8px 0 20px;
+    transition: padding 450ms var(--spring), background-color 0.3s, color 0.3s, box-shadow 0.3s, backdrop-filter 0.3s, -webkit-backdrop-filter 0.3s;
   }
 
   .section-links, .top-rail .mark-name { display: none; }
+  .top-rail .wordmark { width: 1.3em; overflow: clip; margin-right: 10px; transition: width 450ms var(--spring), margin 450ms var(--spring); }
+  .top-rail .wordmark .sym { transition: transform 320ms var(--decel) 80ms, opacity 320ms var(--decel) 80ms; }
+
+  /* Once the lens shows a section, the logo folds away and the lens sits 8 px from the rail's left end, as Shop sits from the right end. */
+  .top-rail.logo-off { padding-left: 8px; }
+  .logo-off .wordmark { width: 0; margin-right: 0; }
+  .logo-off .wordmark .sym { transform: scale(0.4); opacity: 0; transition: transform 200ms var(--accel), opacity 200ms var(--accel); }
+
   .top-rail:has(.search.open) { grid-template-columns: minmax(0, 1fr); padding-left: 8px; }
-  .top-rail:has(.search.open) .wordmark { display: none; }
+  .top-rail:has(.search.open) .wordmark, .top-rail:has(.search.open) .lens { display: none; }
   .search.open { flex: 1; }
   body > .search-results { top: 74px; }
+
+  /* The list hangs 8 px under the rail. */
+  body > .menu-dock { position: fixed; top: 74px; left: 0; z-index: 3; }
 
   main > section { padding: 96px var(--edge); }
   .hero { align-content: end; padding-bottom: 120px; }
@@ -540,4 +653,15 @@ h2 {
   .card { min-height: 180px; padding: 20px; border-radius: 24px; }
   .card .valve-name { font-size: 26px; }
   .contact { grid-template-columns: 1fr; gap: 40px; }
+}
+
+/* When the phone rail has 304 px or less inside its padding, which is a screen narrower than about 350 px, the shop name does not fit beside the search and Shop. The rail then shows only the logo on the first screen. */
+@container (max-width: 304px) {
+  .lens .name { display: none; }
+}
+
+/* With reduced motion, the phone rail's parts fade in place and nothing moves, scales or blurs. */
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .top-rail, .top-rail .wordmark, .lens, .tx, .lens .chev { transition: none !important; }
+  .top-rail .wordmark .sym, .tx > span, .lens-glass, .menu { transform: none !important; filter: none !important; transition: opacity 150ms linear, visibility 0s !important; }
 }

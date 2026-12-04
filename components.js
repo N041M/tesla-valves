@@ -92,3 +92,38 @@ function placeLens(rail, p) {
   rail.classList.toggle('tracking', p > -0.5);
   links.forEach((link, k) => link.classList.toggle('current', p > -0.5 && k === Math.round(p)));
 }
+
+// Rolls the phone lens's label to new text. The old text leaves fast and the new text arrives slower and slightly later. Text that is still leaving is dropped at once when a newer change comes in.
+// dir is 1 when the reader moves down the page and -1 when they move up. With inPlace the texts swap where they stand.
+function rollLabel(tx, html, dir, inPlace) {
+  if (tx.dataset.html === html) return;
+  tx.dataset.html = html;
+  tx.querySelectorAll('.to-above, .to-below, .to-here').forEach((el) => el.remove());
+  const old = tx.querySelector('.cur');
+  const item = document.createElement('span');
+  item.innerHTML = html;
+  item.className = !old ? 'cur' : inPlace ? 'from-here' : dir > 0 ? 'from-below' : 'from-above';
+  tx.append(item);
+  tx.style.width = `${item.offsetWidth}px`;
+  if (!old) return;
+  item.getBoundingClientRect();
+  item.className = 'cur';
+  old.className = inPlace ? 'to-here' : dir > 0 ? 'to-above' : 'to-below';
+  setTimeout(() => old.remove(), 180);
+}
+
+// Sets the lens label's width from the text it shows. The width is measured again once Archivo has loaded, because the first width was measured in the fallback font.
+function fitLabel(tx) {
+  tx.style.width = `${tx.querySelector('.cur').offsetWidth}px`;
+}
+
+// Shows where the visitor is on the phone rail: -1 is the first screen, where the lens shows the shop name, and 0, 1, 2 are the sections of the links in order.
+// From the first section on, the lens turns to glass and the logo folds away. last is the place shown before, or null the first time.
+function placePhoneLens(rail, p, last) {
+  const lens = rail.querySelector('.lens');
+  const glass = p >= 0;
+  lens.classList.toggle('glassy', glass);
+  rail.classList.toggle('logo-off', glass);
+  const html = glass ? rail.querySelectorAll('.section-links a')[p].textContent : `<span class="name">${rail.querySelector('.mark-name').textContent}</span>`;
+  rollLabel(lens.querySelector('.tx'), html, last === null || p > last ? 1 : -1, p < 0 || last < 0);
+}

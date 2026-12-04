@@ -51,6 +51,9 @@
     .state-wide { width: 100%; justify-items: stretch; }
     .state-panel { width: min(420px, 100%); justify-items: stretch; }
     .rail-slot + .search-results { justify-self: start; }
+    .state-phone { width: min(390px, 100%); justify-items: stretch; }
+    .phone-frame { overflow: hidden; }
+    .phone-rail { display: block; width: 390px; border: 0; transform-origin: 0 0; }
     .wb-form { width: min(520px, 100%); }
     table { width: 100%; border-collapse: collapse; font-size: 15px; }
     th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); vertical-align: top; }
@@ -90,7 +93,7 @@
       <tr><th>Online</th><td>This stylebook is public at <a href="https://n041m.github.io/tesla-valves/">n041m.github.io/tesla-valves</a>, built from the public GitHub repository <a href="https://github.com/N041M/tesla-valves">N041M/tesla-valves</a>. The landing page as built so far is at <a href="https://n041m.github.io/tesla-valves/landing.html">n041m.github.io/tesla-valves/landing.html</a>. Every push to main publishes both again.</td></tr>
       <tr><th>Stock editing</th><td>A password-protected admin page where the owner adds valves, prices and quantities</td></tr>
       <tr><th>Paths to the store</th><td>A button under the hero headline, a Shop button in the top rail, and a store preview section with a few valves</td></tr>
-      <tr><th>Top rail</th><td>Name, section links (About, Valves, Contact), a search that expands to find individual valves, Shop button. The rail shows which section is in view.</td></tr>
+      <tr><th>Top rail</th><td>Name, section links (About, Valves, Contact), a search that expands to find individual valves, Shop button. The rail shows which section is in view. On phones a lens shows the section and opens the list of sections.</td></tr>
       <tr><th>Valve pages</th><td>Each valve gets its own page in the datasheet style: paper background, measured line drawing of the valve and its base, spec table. Sketch B in the directions page.</td></tr>
       <tr><th>Landing order</th><td>Hero, About, store preview, Contact</td></tr>
       <tr><th>About</th><td>Content not decided yet</td></tr>
@@ -156,7 +159,7 @@
       <tr><th>Symbol</th><td>1.3 times the name's font size, set 0.6 of the font size before the name. It grows with the name.</td></tr>
       <tr><th>Colour</th><td>The valve takes the text colour, white on black and ink on paper. The glow is orange.</td></tr>
       <tr><th>One colour</th><td>The glow is cut out of the valve, so the background shows through it. Use it for printing in one ink.</td></tr>
-      <tr><th>Phones</th><td>At 760 px and narrower the rail shows the symbol without the name. The link keeps Tesla Valves as its label for screen readers.</td></tr>
+      <tr><th>Phones</th><td>At 760 px and narrower the logo is the symbol alone. On the first screen the rail's lens shows the name beside it, and the symbol folds away once the lens shows a section. The link keeps Tesla Valves as its label for screen readers.</td></tr>
       <tr><th>Clear space</th><td>Keep a space as high as the capital letters of the name free on every side</td></tr>
       <tr><th>Minimum size</th><td>16 px for the symbol</td></tr>
       <tr><th>Icons</th><td>A simpler valve without pins, on a black tile. <code>icon.svg</code> for browsers that take SVG icons, <code>favicon.ico</code> at 32 px for the rest, and <code>apple-touch-icon.png</code> at 180 px with 20 px of black around the valve for phone home screens. The PNGs were drawn from the SVG in headless Chrome.</td></tr>
@@ -215,7 +218,7 @@
 
     <div class="wb-block" id="rail">
       <h3>Top rail</h3>
-      <p>Logo, section links, a search that expands, and the Shop button. A glass lens sits under the link of the section in view. It is hidden on the first screen. The rail turns light with ink text over paper. Phones hide the links. While the search is open, one dark capsule holds the search field and the Shop button, and the results under it are as wide as the capsule. To make room, the section links hide below 1020 px and the logo hides on phones. The user ruled out an orange scroll line along the bottom edge on 4 December 2026.</p>
+      <p>Logo, section links, a search that expands, and the Shop button. A glass lens sits under the link of the section in view. It is hidden on the first screen. The rail turns light with ink text over paper. While the search is open, one dark capsule holds the search field and the Shop button, and the results under it are as wide as the capsule. To make room, the section links hide below 1020 px. The user ruled out an orange scroll line along the bottom edge on 4 December 2026.</p>
       <div class="bench bench-film">
         <figure class="state state-wide"><figcaption>First screen</figcaption><div class="rail-slot"></div></figure>
         <figure class="state state-wide"><figcaption>Scrolled, lens under Valves</figcaption><div class="rail-slot" data-state="scrolled" data-position="1"></div></figure>
@@ -223,6 +226,16 @@
       </div>
       <div class="bench bench-paper">
         <figure class="state state-wide"><figcaption>On paper, lens under Contact</figcaption><div class="rail-slot" data-state="scrolled on-light" data-position="2"></div></figure>
+      </div>
+      <p>On phones the links give way to a lens beside the logo. On the first screen it shows the shop name. From About on, the logo folds away and the lens turns to glass with the name of the section in view. Tapping it opens the list of sections. Its arrow shows when the reader scrolls back up after reading at least a screen, or taps the page, and it hides after 24 px of scrolling down. The logo and the lens hide while the search is open. On screens narrower than about 350 px the shop name is left out, so the search and Shop still fit.</p>
+      <div class="bench bench-film">
+        <figure class="state state-phone"><figcaption>Phone, first screen</figcaption><div class="phone-frame"><iframe class="phone-rail" data-position="-1" data-height="76" title="Phone rail, first screen"></iframe></div></figure>
+        <figure class="state state-phone"><figcaption>Phone, scrolled to About</figcaption><div class="phone-frame"><iframe class="phone-rail" data-state="scrolled" data-position="0" data-height="76" title="Phone rail, scrolled to About"></iframe></div></figure>
+        <figure class="state state-phone"><figcaption>Phone, arrow shown</figcaption><div class="phone-frame"><iframe class="phone-rail" data-state="scrolled" data-lens="armed" data-position="1" data-height="76" title="Phone rail, arrow shown"></iframe></div></figure>
+        <figure class="state state-phone"><figcaption>Phone, list open</figcaption><div class="phone-frame"><iframe class="phone-rail" data-state="scrolled" data-lens="open" data-position="1" data-height="232" title="Phone rail, list open"></iframe></div></figure>
+      </div>
+      <div class="bench bench-paper">
+        <figure class="state state-phone"><figcaption>Phone, on paper, list open</figcaption><div class="phone-frame"><iframe class="phone-rail" data-state="scrolled on-light" data-lens="open" data-position="2" data-height="232" title="Phone rail on paper, list open"></iframe></div></figure>
       </div>
     </div>
 
@@ -352,6 +365,11 @@
         <a href="#rail">Valves</a>
         <a href="#rail">Contact</a>
       </nav>
+      <button class="lens" type="button" aria-haspopup="true" aria-expanded="false">
+        <span class="lens-glass"></span>
+        <span class="tx"></span>
+        <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
+      </button>
       <div class="rail-end">
         <div class="search">
           <button class="search-toggle" type="button" aria-label="Search valves" aria-expanded="false">
@@ -362,6 +380,13 @@
         <a class="pill pill-orange pill-small" href="#rail">Shop</a>
       </div>
     </header>
+    <div class="menu-dock">
+      <nav class="menu glass" aria-label="Sections">
+        <a href="#rail">About</a>
+        <a href="#rail">Valves</a>
+        <a href="#rail">Contact</a>
+      </nav>
+    </div>
   </template>
 
   <script src="sample-stock.js"></script>
@@ -378,7 +403,7 @@
       for (const slot of slots) {
         const rail = template.content.firstElementChild.cloneNode(true);
         for (const c of (slot.dataset.state || '').split(' ').filter(Boolean)) rail.classList.add(c);
-        slot.append(rail);
+        // The search opens before the rail is on the page, so it does not animate and its capsule can be measured at once.
         if (slot.dataset.search) {
           const q = slot.dataset.search;
           rail.querySelector('.search').classList.add('open');
@@ -388,9 +413,14 @@
           results.hidden = false;
           showResults(results, findValves(sampleStock, q));
         }
+        slot.append(rail);
+        placePhoneLens(rail, +(slot.dataset.position ?? -1), null);
       }
       const placeAll = () => slots.forEach((slot) => {
-        if (slot.dataset.position) placeLens(slot.querySelector('.top-rail'), +slot.dataset.position);
+        const rail = slot.querySelector('.top-rail');
+        if (slot.dataset.position) placeLens(rail, +slot.dataset.position);
+        // On a phone the stylebook itself is phone-width, so these rails take the phone layout and show the lens.
+        fitLabel(rail.querySelector('.tx'));
         // The results line up under the open search capsule, as they do on the landing page.
         if (slot.dataset.search) {
           const capsule = slot.querySelector('.rail-end').getBoundingClientRect();
@@ -399,9 +429,42 @@
           results.style.marginLeft = `${capsule.left - slot.getBoundingClientRect().left}px`;
         }
       });
+      // Each phone state is a phone-width page in a clear frame, so its rail takes the phone layout at any window width and the bench shows through. The frame shrinks to fit narrow screens.
+      const fonts = document.querySelector('link[href^="https://fonts.googleapis.com/css2"]').outerHTML;
+      const sprite = document.getElementById('valve').parentElement.outerHTML;
+      const phones = [...document.querySelectorAll('.phone-rail')];
+      const fitPhones = () => phones.forEach((frame) => {
+        const s = frame.parentElement.clientWidth / 390;
+        frame.style.height = `${frame.dataset.height}px`;
+        frame.style.transform = `scale(${s})`;
+        frame.parentElement.style.height = `${frame.dataset.height * s}px`;
+      });
+      for (const frame of phones) {
+        frame.srcdoc = `<!DOCTYPE html><html><head>${fonts}<link rel="stylesheet" href="style.css"><style>html { background: none; }</style></head><body>${sprite}</body></html>`;
+        frame.addEventListener('load', async () => {
+          const doc = frame.contentDocument;
+          doc.body.append(template.content.cloneNode(true));
+          const rail = doc.querySelector('.top-rail');
+          const menu = doc.querySelector('.menu');
+          for (const c of (frame.dataset.state || '').split(' ').filter(Boolean)) rail.classList.add(c);
+          // Laying out the rail starts the font loads that fonts.ready waits for.
+          rail.getBoundingClientRect();
+          await doc.fonts.ready;
+          const p = +frame.dataset.position;
+          placePhoneLens(rail, p, null);
+          if (frame.dataset.lens) rail.querySelector('.lens').classList.add(frame.dataset.lens);
+          if (frame.dataset.lens === 'open') {
+            menu.classList.add('open');
+            menu.classList.toggle('light', rail.classList.contains('on-light'));
+            menu.querySelectorAll('a')[p].setAttribute('aria-current', 'true');
+          }
+        });
+      }
+
       placeAll();
+      fitPhones();
       document.fonts.ready.then(placeAll);
-      addEventListener('resize', placeAll);
+      addEventListener('resize', () => { placeAll(); fitPhones(); });
     }
   </script>
 </body>

@@ -41,6 +41,121 @@
   addEventListener('resize', onScroll);
   onScroll();
 
+  // On phones the lens shows the section in view and opens the list of sections.
+  const lens = rail.querySelector('.lens');
+  const menu = document.querySelector('.menu');
+  let last = null;
+  let picking = false;
+
+  // Returns -1 on the first screen and 0 to 2 for the sections. The label only moves on once the section edge is 24 px past the reading line, so a slow scroll across an edge does not make it flicker.
+  // The scroll after a pick from the list skips that margin, because a pick lands on the section's top, and About is short enough on phones that its top falls inside that margin.
+  function phonePlace() {
+    const y = scrollY + innerHeight * 0.4;
+    const tops = sections.map((s) => s.getBoundingClientRect().top + scrollY);
+    const p = tops.reduce((at, top, k) => (top <= y ? k : at), -1);
+    if (last === null || p === last || picking) return p;
+    return Math.abs(y - tops[Math.max(p, last)]) >= 24 ? p : last;
+  }
+
+  function showPhone() {
+    const p = phonePlace();
+    if (p === last) return;
+    placePhoneLens(rail, p, last);
+    menu.querySelectorAll('a').forEach((a, k) => a.toggleAttribute('aria-current', k === p));
+    if (p < 0) setMenu(false);
+    last = p;
+  }
+
+  let openedAt = 0;
+  function setMenu(open) {
+    if (open) {
+      openedAt = scrollY;
+      menu.classList.toggle('light', rail.classList.contains('on-light'));
+    }
+    menu.classList.toggle('open', open);
+    lens.classList.toggle('open', open);
+    lens.setAttribute('aria-expanded', open);
+  }
+
+  lens.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+  document.addEventListener('click', (e) => { if (!lens.contains(e.target) && !menu.contains(e.target)) setMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+
+  // Picking a section closes the list, and the link scrolls there.
+  menu.addEventListener('click', (e) => {
+    const a = e.target.closest('a');
+    if (!a) return;
+    setMenu(false);
+    picking = Math.abs(document.querySelector(a.hash).getBoundingClientRect().top) > 1;
+  });
+
+  // The arrow shows only when the reader seems to want the sections. Scrolling up by more than 24 px shows it at the next stop, once the reader has been at least one screen below the place where the arrow last went away. A tap on the page while it rests shows it at once, and a second tap hides it. Scrolling 24 px down hides it too. The scroll after a pick from the list does not count.
+  // A small scroll, such as trackpad momentum, leaves the list open. It closes once the page has moved 48 px.
+  // Browsers without the scrollend event use a 150 ms pause to find the stop.
+  let restTimer;
+  let lastTop = scrollY;
+  let moved = 0;
+  let from = scrollY;
+  let deepest = from;
+  let wanted = false;
+  function rest() {
+    if (picking) showPhone();
+    lens.classList.add('resting');
+    if (wanted) lens.classList.add('armed');
+    wanted = false;
+    picking = false;
+  }
+
+  let queued = false;
+  addEventListener('scroll', () => {
+    if (!queued) requestAnimationFrame(() => { queued = false; showPhone(); });
+    queued = true;
+    if (menu.classList.contains('open') && Math.abs(scrollY - openedAt) > 48) setMenu(false);
+
+    lens.classList.remove('resting');
+    if (!('onscrollend' in window)) {
+      clearTimeout(restTimer);
+      restTimer = setTimeout(rest, 150);
+    }
+    const dy = scrollY - lastTop;
+    lastTop = scrollY;
+    if (!dy || picking) {
+      moved = 0;
+      return;
+    }
+    moved = Math.sign(dy) === Math.sign(moved) ? moved + dy : dy;
+    deepest = Math.max(deepest, scrollY);
+    if (moved <= -24 && deepest - from >= innerHeight) wanted = true;
+    if (moved >= 24) {
+      wanted = false;
+      if (lens.classList.contains('armed')) {
+        lens.classList.remove('armed');
+        from = deepest = scrollY;
+      }
+    }
+  }, { passive: true });
+  if ('onscrollend' in window) addEventListener('scrollend', rest);
+  rest();
+
+  // A tap counts when it moves less than 10 px, lasts under 500 ms, misses every link and control, and starts while the page rests, so a tap that stops a flick does nothing.
+  let press = null;
+  document.addEventListener('pointerdown', (e) => {
+    press = { x: e.clientX, y: e.clientY, t: e.timeStamp, still: lens.classList.contains('resting') };
+  });
+  document.addEventListener('pointerup', (e) => {
+    if (!press || !press.still || !lens.classList.contains('glassy') || menu.classList.contains('open')) return;
+    if (Math.hypot(e.clientX - press.x, e.clientY - press.y) >= 10 || e.timeStamp - press.t > 500) return;
+    if (e.target.closest('a, button, input, textarea, label, .top-rail, .menu, .search-results')) return;
+    lens.classList.toggle('armed');
+  });
+
+  // The label is measured again whenever the lens changes size, because a label set while the lens is hidden, with the search open or on a wider screen, measures 0.
+  const tx = lens.querySelector('.tx');
+  new ResizeObserver(() => fitLabel(tx)).observe(lens);
+  addEventListener('resize', showPhone);
+  document.fonts.ready.then(() => fitLabel(tx));
+  showPhone();
+
   // The form has nowhere to send yet.
   document.querySelector('.contact-form').addEventListener('submit', (e) => e.preventDefault());
 }
