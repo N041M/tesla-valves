@@ -315,6 +315,7 @@ body > .search-results {
 
 .lens {
   position: relative;
+  grid-column: 2;
   justify-self: start;
   height: 40px;
   display: inline-flex;
@@ -326,7 +327,7 @@ body > .search-results {
   color: inherit;
   font: inherit;
   font-size: 15px;
-  transition: padding 450ms var(--spring);
+  transition: padding 450ms var(--spring), opacity 0.25s, visibility 0.25s;
 }
 
 /* The tap area is 44 px tall although the lens is drawn 40 px tall, as tall as the Shop button. */
@@ -609,9 +610,10 @@ h2 {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Below 1020 px the section links and the open search do not fit side by side, so the links give way while the search is open. */
+/* Below 1020 px the section links and the open search do not fit side by side, so the links give way while the search is open. They return once the search has shrunk back. */
 @media (max-width: 1020px) {
-  .top-rail:has(.search.open) .section-links { display: none; }
+  .section-links { transition: position 0s 0.25s allow-discrete, visibility 0s 0.25s; }
+  .top-rail:has(.search.open) .section-links { position: absolute; visibility: hidden; transition: none; }
 }
 
 @media (max-width: 760px) {
@@ -622,11 +624,11 @@ h2 {
   /* The gap after the logo is a margin rather than a grid gap, so the logo's column and its gap can both close to zero. */
   .top-rail {
     height: 56px;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: min-content minmax(0, 1fr) auto;
     column-gap: 0;
     container-type: inline-size;
     padding: 0 8px 0 20px;
-    transition: padding 450ms var(--spring), background-color 0.3s, color 0.3s, box-shadow 0.3s, backdrop-filter 0.3s, -webkit-backdrop-filter 0.3s;
+    transition: padding 450ms var(--spring), grid-template-columns 0.25s, background-color 0.3s, color 0.3s, box-shadow 0.3s, backdrop-filter 0.3s, -webkit-backdrop-filter 0.3s;
   }
 
   .section-links, .top-rail .mark-name { display: none; }
@@ -638,9 +640,12 @@ h2 {
   .logo-off .wordmark { width: 0; margin-right: 0; }
   .logo-off .wordmark .sym { transform: scale(0.4); opacity: 0; transition: transform 200ms var(--accel), opacity 200ms var(--accel); }
 
-  .top-rail:has(.search.open) { grid-template-columns: minmax(0, 1fr); padding-left: 8px; }
-  .top-rail:has(.search.open) .wordmark, .top-rail:has(.search.open) .lens { display: none; }
-  .search.open { flex: 1; }
+  /* The search capsule grows over the lens as the lens fades out, and shrinks back the same way when the search closes. */
+  .top-rail:has(.search.open) { grid-template-columns: min-content minmax(0, 0fr) auto; padding-left: 8px; }
+  .top-rail:has(.search.open) .wordmark { display: none; }
+  .top-rail:has(.search.open) .lens { opacity: 0; visibility: hidden; }
+  .search { flex-grow: 1; }
+  .search.open { width: 40px; }
   body > .search-results { top: 74px; }
 
   /* The list hangs 8 px under the rail. */
@@ -667,5 +672,6 @@ h2 {
 /* With reduced motion, the phone rail's parts fade in place and nothing moves, scales or blurs. */
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
   .top-rail, .top-rail .wordmark, .lens, .tx, .lens .chev { transition: none !important; }
-  .top-rail .wordmark .sym, .tx > span, .lens-glass, .menu { transform: none !important; filter: none !important; transition: opacity 150ms linear, visibility 0s !important; }
+  .top-rail .wordmark .sym, .tx > span, .lens-glass, .menu { transform: none !important; filter: none !important; transition: opacity 150ms linear, visibility 0s 150ms !important; }
+  .menu.open { transition: opacity 150ms linear !important; }
 }

@@ -160,7 +160,7 @@
     lens.classList.toggle('armed');
   });
 
-  // The label is measured again whenever the lens changes size, because a label set while the lens is hidden, with the search open or on a wider screen, measures 0.
+  // The label is measured again whenever the lens changes size, because a label set on a wider screen, where the lens is not shown, measures 0.
   const tx = lens.querySelector('.tx');
   new ResizeObserver(() => fitLabel(tx)).observe(lens);
   addEventListener('resize', showPhone);
