@@ -79,7 +79,6 @@ function placeLens(rail, p) {
   lens.style.width = `${width}px`;
   lens.style.transform = `translateX(${centre - width / 2}px)`;
   lens.style.opacity = Math.max(0, Math.min(1, p + 1));
-  rail.querySelector('.rail-fill').style.width = `${((p + 1) / links.length) * 100}%`;
   rail.classList.toggle('tracking', p > -0.5);
   links.forEach((link, k) => link.classList.toggle('current', p > -0.5 && k === Math.round(p)));
 }
