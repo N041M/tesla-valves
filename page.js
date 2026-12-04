@@ -54,7 +54,9 @@
     const tops = sections.map((s) => s.getBoundingClientRect().top + scrollY);
     const p = tops.reduce((at, top, k) => (top <= y ? k : at), -1);
     if (last === null || p === last || picking) return p;
-    return Math.abs(y - tops[Math.max(p, last)]) >= 24 ? p : last;
+    // Within the margin the label keeps the place on the near side of the edge the reader just crossed, which is not always the last place when one scroll jumps several.
+    const down = p > last;
+    return Math.abs(y - tops[down ? p : p + 1]) >= 24 ? p : down ? p - 1 : p + 1;
   }
 
   function showPhone() {
