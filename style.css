@@ -512,6 +512,7 @@ h2 {
   .search.open input { width: 140px; }
   .top-rail:has(.search.open) .wordmark { display: none; }
   .top-rail:has(.search.open) { grid-template-columns: 1fr auto; }
+  .top-rail:has(.search.open) .rail-line { display: none; }
   .search.open { justify-self: start; }
   body > .search-results { top: 74px; right: 10px; width: calc(100% - 20px); }
 
