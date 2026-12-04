@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tesla Valves stylebook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;125,800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { padding: 48px var(--edge) 96px; max-width: 1200px; margin: 0 auto; font-size: 16px; line-height: 1.55; }
+    .book-title, .book h2 { font-family: var(--display); font-stretch: 125%; font-weight: 800; text-transform: uppercase; line-height: 0.95; }
+    .book-title { font-size: clamp(40px, 6vw, 72px); margin-bottom: 8px; }
+    .updated { color: #a6a6a6; }
+    .book section { padding: 56px 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+    .book h2 { font-size: 24px; margin-bottom: 24px; }
+    .book p { max-width: 64ch; }
+    .book p a { text-decoration: underline; }
+    .note { color: #a6a6a6; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 16px; }
+    .swatch { border: 1px solid rgba(255, 255, 255, 0.14); }
+    .chip { height: 120px; }
+    .swatch div:last-child { padding: 12px 14px; font-size: 14px; }
+    .swatch code { display: block; color: #a6a6a6; }
+    .sample { padding: 32px; border: 1px solid rgba(255, 255, 255, 0.14); }
+    .body-sample { max-width: 60ch; margin-top: 24px; font-size: 19px; line-height: 1.6; color: #d2d2d2; }
+    .display-sample { font-family: var(--display); font-stretch: 125%; font-weight: 800; text-transform: uppercase; font-size: clamp(36px, 6vw, 80px); line-height: 0.92; }
+    .stage { position: relative; height: 520px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.14); }
+    .stage video { position: absolute; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.5) contrast(1.15); }
+    .stage .glass { position: absolute; left: 16px; right: 16px; top: 62%; height: 56px; display: flex; align-items: center; padding: 0 24px; }
+    .grain-sample { position: relative; height: 200px; overflow: hidden; background: #ff5a14; }
+    .grain-sample .grain { position: absolute; inset: 0; opacity: 0.3; animation: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); vertical-align: top; }
+    th { color: #a6a6a6; font-weight: 400; }
+    .open li { margin-bottom: 8px; }
+    .open p { margin: 24px 0 12px; }
+  </style>
+</head>
+<body class="book">
+  <h1 class="book-title">Stylebook</h1>
+  <p class="updated">Tesla Valves. Updated 4 December 2026.</p>
+
+  <section>
+    <h2>Decisions</h2>
+    <table>
+      <tr><th>Stock</th><td>A large private stock of TESLA valves, made by the Czechoslovak company TESLA</td></tr>
+      <tr><th>Name</th><td>Tesla Valves, at teslavalves.com. The user also owns teslaetubes.com.</td></tr>
+      <tr><th>Wording</th><td>"Valves" in the site's text. Page titles and descriptions also say "tubes" so searches for either word find the shop.</td></tr>
+      <tr><th>Language</th><td>English only. The store is based in Scotland.</td></tr>
+      <tr><th>Buyers</th><td>Anyone</td></tr>
+      <tr><th>Buying</th><td>Prices are shown, with a cart and online payment. Photos of a specific valve are sent on request.</td></tr>
+      <tr><th>Platform</th><td>A custom-built site, not Shopify. Payments go through a payment provider's API. Shipping is decided when that part is built.</td></tr>
+      <tr><th>Stock list</th><td>Does not exist yet. The stock still needs counting and listing.</td></tr>
+      <tr><th>Payments</th><td>Stripe and PayPal</td></tr>
+      <tr><th>Browsers</th><td>Most expected visitors use Chrome or Android. The glass must still look the same in Safari and on iPhones, so the bend over the film is drawn with WebGL rather than CSS.</td></tr>
+      <tr><th>Hosting</th><td>Cloudflare: Pages for the site, Workers for the checkout and admin APIs</td></tr>
+      <tr><th>Stock editing</th><td>A password-protected admin page where the owner adds valves, prices and quantities</td></tr>
+      <tr><th>Paths to the store</th><td>A button under the hero headline, a Shop button in the top rail, and a store preview section with a few valves</td></tr>
+      <tr><th>Top rail</th><td>Name, section links (About, Valves, Contact), a search that expands to find individual valves, Shop button. The rail shows which section is in view.</td></tr>
+      <tr><th>Valve pages</th><td>Each valve gets its own page in the datasheet style: paper background, measured line drawing of the valve and its base, spec table. Sketch B in the directions page.</td></tr>
+      <tr><th>Landing order</th><td>Hero, About, store preview, Contact</td></tr>
+      <tr><th>About</th><td>Content not decided yet</td></tr>
+      <tr><th>Store preview</th><td>A selection of valves from the stock as cards. What each card shows and how many are not decided yet.</td></tr>
+      <tr><th>Search</th><td>Results drop down under the rail as you type. Picking one opens it in the store.</td></tr>
+      <tr><th>Paper section</th><td>Contact. The user left this choice open, and a form reads best on a light background.</td></tr>
+      <tr><th>Contact</th><td>Contact form, phone number, postal address in Scotland</td></tr>
+      <tr><th>First screen</th><td>Hero sketch 3 with a full-bleed film under the grain in place of the valve render. A headline, one line of text, the Browse the valves button and a search field the same height. The film fades into black at the bottom, a Scroll label sits at the bottom right, and the About heading shows above the bottom edge so people can see that the page goes on.</td></tr>
+      <tr><th>Hero film</th><td>Public-domain archive footage of American radio and record factories and valves, from the Prelinger collection on archive.org. It does not show TESLA, and the page must not say or suggest that it does.</td></tr>
+      <tr><th>Order of work</th><td>The details of the interface are settled before any content. Each component is built and checked on its own first, and only then placed on the page. The user decided both on 4 December 2026.</td></tr>
+      <tr><th>Structure</th><td>Two parts. A landing page holds the hero, About and Contact, and leads people to the store. A separate store holds the catalogue with filters and the cart.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Colour</h2>
+    <div class="grid">
+      <div class="swatch"><div class="chip" style="background:#050505"></div><div>Black<code>#050505</code>Page background</div></div>
+      <div class="swatch"><div class="chip" style="background:#ff5a14"></div><div>Orange<code>#ff5a14</code>Buttons and accents</div></div>
+      <div class="swatch"><div class="chip" style="background:#5c5c5c"></div><div>Gray light<code>#5c5c5c</code>The light in the removed valve render. Not used on the page now.</div></div>
+      <div class="swatch"><div class="chip" style="background:#f1f1f1"></div><div>White<code>#f1f1f1</code>Text on dark</div></div>
+      <div class="swatch"><div class="chip" style="background:#ebeae6"></div><div>Paper<code>#ebeae6</code>Light section after the hero</div></div>
+      <div class="swatch"><div class="chip" style="background:#0b0b0b"></div><div>Ink<code>#0b0b0b</code>Text on paper</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Type</h2>
+    <div class="sample">
+      <div class="display-sample">Lorem ipsum dolor</div>
+      <p class="body-sample">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. 0123456789 £1,234.50</p>
+    </div>
+    <table>
+      <tr><th>Display</th><td>Archivo, width 125%, weight 800, uppercase, from Google Fonts</td></tr>
+      <tr><th>Body</th><td>Archivo at normal width (100%), weight 400 for text and 500 for buttons, from Google Fonts. It is the same font file as the display face, so it adds no download. Chosen on 4 December 2026 over Helvetica Neue, IBM Plex Sans and Inter.</td></tr>
+      <tr><th>Licence</th><td>Archivo is by Omnibus-Type, under the SIL Open Font License</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Hero film and glass</h2>
+    <div class="stage">
+      <video src="media/hero.mp4" poster="media/hero.jpg" muted loop autoplay playsinline aria-hidden="true"></video>
+      <div class="glass"><span class="wordmark">Tesla Valves</span></div>
+    </div>
+    <table>
+      <tr><th>Cut</th><td>10 shots from 4 films, 40.7 s, looping. The asset library lists each shot with its source and licence.</td></tr>
+      <tr><th>File</th><td>640 × 480 H.264, 29.97 fps, grayscale, no sound, 4.6 MB. The sources are 640 × 480, so the film looks soft at full width on large screens.</td></tr>
+      <tr><th>Placement</th><td>Full width behind the hero, cropped to fill. Its height is the screen height minus 136 px. It fades into the page black over its last 200 px.</td></tr>
+      <tr><th>Look</th><td>Darkened to 50% brightness with 115% contrast so white text stays readable</td></tr>
+      <tr><th>Reduced motion</th><td>The film does not play and the poster stays as a still frame. The grain stops.</td></tr>
+      <tr><th>Glass shape</th><td>Pill, fully rounded ends</td></tr>
+      <tr><th>Glass material</th><td>Clear in the middle with a faint grey tint and a 2 px blur. The rim is bevelled: a thin bright line, a brighter top left edge, a fainter bottom right edge and a faint inner glow. At the top of the page the rail is as clear as the other glass. Once the page scrolls, it blurs 14 px and darkens so its links stay readable over headings.</td></tr>
+      <tr><th>Glass over the film</th><td>The film is drawn with WebGL (<code>film.js</code>). Where the rail or the hero search field sits over it, the rim frosts the picture, pulls it inwards and splits red, green and blue slightly, like a lens. Every browser with WebGL runs the same code. It has been checked in Chrome and in Safari on a Mac. Firefox and iPhone have not been checked yet. Without WebGL the plain film shows and the glass keeps its rim but does not bend.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Components</h2>
+    <p>Every component is built and checked on its own first, on the <a href="components.html">components page</a>, in each of its states. Only then is it placed on the landing page.</p>
+  </section>
+
+  <section>
+    <h2>Grain</h2>
+    <div class="grain-sample"><div class="grain"></div></div>
+    <table>
+      <tr><th>Texture</th><td>SVG fractal noise, grayscale, 240 px tile</td></tr>
+      <tr><th>On the page</th><td>11% opacity over the hero film and under the text. It jumps to a new position 6 times every 0.9 s.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Asset library</h2>
+    <table>
+      <tr><th>Hero film</th><td><code>media/hero.mp4</code>, poster <code>media/hero.jpg</code> (the first frame). Cut on a Mac with AVFoundation.</td></tr>
+      <tr><th>Previous hero</th><td>The WebGL valve render page is kept in <code>previous/webgl-hero/</code></td></tr>
+      <tr><th>Grain</th><td><code>.grain</code> in <code>style.css</code></td></tr>
+      <tr><th>Glass</th><td><code>.glass</code> in <code>style.css</code>, and <code>film.js</code> for the bend over the film. The earlier frosted glass is kept in <code>previous/frosted-glass/</code>.</td></tr>
+      <tr><th>Components</th><td><code>components.html</code> shows each component on its own. <code>components.js</code> holds the card, search and rail code that the landing page and the components page share. In <code>style.css</code> a component's own rules set how it looks, and rules that start with <code>body</code>, <code>main</code> or <code>.hero</code> place it on the landing page.</td></tr>
+      <tr><th>Logo</th><td>None yet</td></tr>
+      <tr><th>Icons</th><td>Search magnifier, inline SVG in <code>index.html</code></td></tr>
+      <tr><th>Sample stock</th><td><code>sample-stock.js</code>, placeholder valves until the admin page exists</td></tr>
+      <tr><th>Photos</th><td>None. Tube photos are sent on request.</td></tr>
+    </table>
+    <p class="note" style="margin: 40px 0 12px">Hero film shots. All four films are in the Prelinger collection on archive.org, which lists each with the Public Domain licence (creativecommons.org/licenses/publicdomain). The source file of each is its 640 × 480 h.264 mp4. Times are in the source film.</p>
+    <table>
+      <tr><th>Order</th><th>Film</th><th>Time</th><th>Shot</th></tr>
+      <tr><td>1</td><td><a href="https://archive.org/details/VoiceofV1944_2">Voice of Victory (Part II)</a>, 1944</td><td>3:44.4 to 3:49.4</td><td>Two glowing valves in the dark</td></tr>
+      <tr><td>2</td><td><a href="https://archive.org/details/Radioand1940">Radio and Television</a>, 1940</td><td>3:56.0 to 4:00.0</td><td>Women on a radio assembly line</td></tr>
+      <tr><td>3</td><td><a href="https://archive.org/details/VoiceofV1944_2">Voice of Victory (Part II)</a>, 1944</td><td>2:09.4 to 2:13.8</td><td>A hand seats a valve in a chassis</td></tr>
+      <tr><td>4</td><td><a href="https://archive.org/details/CommandP1942">Command Performance</a>, 1942</td><td>8:31.5 to 8:35.0</td><td>A worker among tanks and wire racks in a record factory</td></tr>
+      <tr><td>5</td><td><a href="https://archive.org/details/OntheAir1937">On the Air</a>, 1937</td><td>6:55.0 to 6:58.8</td><td>The camera tilts down from meters to valves on a bench</td></tr>
+      <tr><td>6</td><td><a href="https://archive.org/details/Radioand1940">Radio and Television</a>, 1940</td><td>4:09.5 to 4:13.5</td><td>Workers in headphones at a long bench</td></tr>
+      <tr><td>7</td><td><a href="https://archive.org/details/VoiceofV1944_2">Voice of Victory (Part II)</a>, 1944</td><td>3:04.4 to 3:08.4</td><td>A panel with large glass valves</td></tr>
+      <tr><td>8</td><td><a href="https://archive.org/details/VoiceofV1944_2">Voice of Victory (Part II)</a>, 1944</td><td>2:30.0 to 2:34.0</td><td>Factory floor, workers at large equipment cabinets</td></tr>
+      <tr><td>9</td><td><a href="https://archive.org/details/Radioand1940">Radio and Television</a>, 1940</td><td>7:14.5 to 7:18.5</td><td>An operator in headphones at a panel of valves</td></tr>
+      <tr><td>10</td><td><a href="https://archive.org/details/CommandP1942">Command Performance</a>, 1942</td><td>9:37.5 to 9:41.5</td><td>A worker lifts a disc out of a row of tanks</td></tr>
+    </table>
+  </section>
+
+  <section class="open">
+    <h2>Open questions</h2>
+    <p>Interface, in this order:</p>
+    <ol>
+      <li>Logo or wordmark</li>
+      <li>Valve card layout, the same card in the store preview and the store</li>
+      <li>Footer</li>
+      <li>The store page: catalogue layout, filters, cart</li>
+      <li>The datasheet page for each valve</li>
+    </ol>
+    <p>Content, after the interface:</p>
+    <ul>
+      <li>What About covers</li>
+      <li>The wording on the valve cards, and how many cards the store preview shows</li>
+    </ul>
+  </section>
+
+</body>
+</html>

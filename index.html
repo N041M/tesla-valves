@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tesla Valves</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;125,800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="top-rail glass">
+    <a class="wordmark" href="#">Tesla Valves</a>
+    <nav class="section-links" aria-label="Sections">
+      <span class="rail-lens" aria-hidden="true"></span>
+      <a href="#about">About</a>
+      <a href="#valves">Valves</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="search">
+      <button class="search-toggle" type="button" aria-label="Search valves" aria-expanded="false" aria-controls="search-input">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      </button>
+      <input id="search-input" type="search" placeholder="Search valves" autocomplete="off" aria-label="Search valves">
+    </div>
+    <a class="pill pill-orange pill-small" href="store/">Shop</a>
+    <span class="rail-line" aria-hidden="true"><span class="rail-fill"></span></span>
+  </header>
+  <div class="search-results glass" hidden></div>
+
+  <main>
+    <section class="hero">
+      <video class="hero-video" src="media/hero.mp4" poster="media/hero.jpg" muted loop playsinline aria-hidden="true"></video>
+      <h1>Lorem ipsum dolor</h1>
+      <p class="hero-sub">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+      <div class="hero-actions">
+        <a class="pill pill-orange" href="store/">Browse the valves</a>
+        <form class="hero-search glass" action="store/" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+          <input type="search" name="q" placeholder="Search by type" autocomplete="off" aria-label="Search valves">
+        </form>
+      </div>
+      <a class="scroll-hint" href="#about"><span>Scroll</span><i aria-hidden="true"></i></a>
+    </section>
+
+    <section class="about" id="about">
+      <h2>Lorem ipsum</h2>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+    </section>
+
+    <section class="preview" id="valves">
+      <div class="preview-head">
+        <h2>Lorem ipsum</h2>
+        <a class="pill pill-glass glass" href="store/">See all valves</a>
+      </div>
+      <div class="cards"></div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div>
+        <h2>Lorem ipsum dolor</h2>
+        <dl class="contact-details">
+          <dt>Phone</dt>
+          <dd>+44 0000 000000</dd>
+          <dt>Address</dt>
+          <dd>Lorem ipsum 00<br>Dolor sit<br>AB00 0CD<br>Scotland</dd>
+        </dl>
+      </div>
+      <form class="contact-form">
+        <label><span>Name</span><input type="text" autocomplete="name"></label>
+        <label><span>Email</span><input type="email" autocomplete="email"></label>
+        <label><span>Message</span><textarea rows="5"></textarea></label>
+        <button class="pill pill-orange" type="submit">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="sample-stock.js"></script>
+  <script src="components.js"></script>
+  <script src="page.js"></script>
+  <script src="film.js"></script>
+</body>
+</html>
