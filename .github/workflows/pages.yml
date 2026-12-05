@@ -1,7 +1,7 @@
 name: Brandbook on GitHub Pages
 
-# Publishes the stylebook at the site root, the landing page as landing.html
-# and the store page at store/.
+# Publishes the stylebook at the site root, the landing page as landing.html,
+# the store page at store/ and the valve page at valve/.
 on:
   push:
     branches: [main]
@@ -23,12 +23,13 @@ jobs:
       - uses: actions/checkout@v7
       - name: Assemble the brandbook
         run: |
-          mkdir -p _site/media _site/store
+          mkdir -p _site/media _site/store _site/valve
           cp stylebook.html _site/index.html
           cp index.html _site/landing.html
-          # The store page links to the landing page as ./, which is the stylebook here.
+          # The store and valve pages link to the landing page as ./, which is the stylebook here.
           sed 's|href="\./|href="landing.html|g' store/index.html > _site/store/index.html
-          cp style.css components.js sample-stock.js page.js lens.js film.js rail-rim.js store.js icon.svg favicon.ico apple-touch-icon.png _site/
+          sed 's|href="\./|href="landing.html|g' valve/index.html > _site/valve/index.html
+          cp style.css components.js sample-stock.js page.js lens.js film.js rail-rim.js store.js valve.js icon.svg favicon.ico apple-touch-icon.png _site/
           cp media/hero.mp4 media/hero.jpg _site/media/
       - uses: actions/upload-pages-artifact@v5
         with:
