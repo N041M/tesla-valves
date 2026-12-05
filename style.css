@@ -435,6 +435,9 @@ main > section { padding: 140px var(--edge); }
 /* A jump to the store preview puts its heading where the other sections' headings land, below the rail. */
 .hero + .preview { padding-top: 40px; scroll-margin-top: 100px; }
 
+/* About has no top padding after the store preview, so the space between the preview's controls and About is the preview's bottom padding alone. The scroll margin lands a jump to About with the photo 140 px below the top of the screen, level with the store preview's heading after a jump to the preview. */
+.preview + .about { padding-top: 0; scroll-margin-top: 140px; }
+
 .hero::before {
   content: "";
   position: absolute;
@@ -858,6 +861,7 @@ main.valve > section > .no-results { padding: 0; color: #55534f; }
   /* The hero keeps the height that leaves 80 px of cards on the first screen, and its text sits at the bottom of it, so any spare room goes above the title. */
   .hero { min-height: calc(100svh - 24px - clamp(30px, 4vw, 56px) * 0.95 - 36px - 80px); align-content: end; justify-items: stretch; padding-top: 82px; padding-bottom: 16px; }
   .hero + .preview { padding-top: 24px; scroll-margin-top: 72px; }
+  .preview + .about { scroll-margin-top: 96px; }
   .hero-actions .pill { flex: 1 1 100%; }
   .hero-sub { justify-self: center; font-size: 17px; }
   .about { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "text" "photo"; gap: 28px; }
