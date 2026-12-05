@@ -583,6 +583,28 @@ h2 {
 .card .pill-line { position: relative; z-index: 1; flex: 1 1 auto; border: 1px solid rgba(0, 0, 0, 0.35); color: var(--ink); }
 .card .pill-line:hover { background: rgba(0, 0, 0, 0.06); }
 
+/* A card opened from the store preview sits in a dialog in the middle of the screen, over the darkened page and rail. On phones it is a sheet along the bottom edge.
+   While it is open the page does not scroll. The gutter keeps the scrollbar's width, so the page does not shift sideways. */
+html:has(.valve-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
+.valve-sheet { width: min(600px, 100% - 32px); max-width: none; margin: auto; max-height: none; padding: 0; border: 0; background: none; overflow: visible; }
+.valve-sheet::backdrop { background: rgba(5, 5, 5, 0.72); }
+.card.open { grid-template-columns: 112px minmax(0, 1fr); gap: 6px 28px; padding: 28px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08); }
+.card.open:hover { background-color: var(--paper); }
+.card.open .head { padding-right: 52px; }
+.card.open .valve-name { font-size: 44px; }
+.card.open .valve-name::after { content: none; }
+.card.open .valve-type { font-size: 16px; }
+.card.open .outline { width: 112px; height: 210px; margin-top: 20px; stroke-width: 1; }
+.card.open .stock, .card.open .spec { font-size: 14px; }
+.card.open .spec { align-self: center; }
+.card.open .spec dt, .card.open .spec dd { padding: 9px 0; }
+.card.open .foot { gap: 10px; margin-top: 24px; }
+.card.open .valve-price { margin-right: auto; font-size: 24px; }
+.card.open .pill-line { flex: none; }
+.card .close { position: absolute; top: 20px; right: 20px; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(0, 0, 0, 0.35); border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+.card .close:hover { background: rgba(0, 0, 0, 0.06); }
+.card .close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
 /* The sale card peeks in from the right edge of the first screen, tilted, with 110 px of its 240 px width showing.
    Its lane is one screen tall from the top of the page and clips the card at the screen's right edge. The lane lies outside the hero, so on short screens the card can pass the hero's bottom edge instead of being cut off there. */
 .peek-lane { position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: 100svh; overflow: clip; pointer-events: none; }
@@ -732,6 +754,16 @@ h2 {
   .card .add { flex: 1 1 100%; }
   .card .tag { padding: 2px 8px; font-size: 11px; }
   .card .pill-line { flex: 1 1 0; padding: 0 14px; }
+  /* The open card rises from the bottom edge as a sheet. It shows all the spec rows and puts its buttons side by side under the price. */
+  .valve-sheet { inset: auto 0 0; width: 100%; margin: 0; }
+  .card.open { grid-template-columns: 72px minmax(0, 1fr); gap: 4px 16px; padding: 20px 20px max(20px, env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; }
+  .card.open .valve-name { font-size: 34px; }
+  .card.open .outline { width: 72px; height: 136px; }
+  .card.open .stock, .card.open .spec { font-size: 13px; }
+  .card.open .spec dt:nth-of-type(n+3), .card.open .spec dd:nth-of-type(n+3) { display: block; }
+  .card.open .valve-price { flex: 1 1 100%; }
+  .card.open .foot .pill { flex: 1 1 0; }
+  .card .close { top: 14px; right: 14px; }
   .contact { grid-template-columns: 1fr; gap: 40px; }
   /* On phones the links wrap under the logo, and each link is a 44 px tall tap target. */
   .site-foot { display: grid; justify-items: start; gap: 20px; }

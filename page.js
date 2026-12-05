@@ -16,6 +16,8 @@
     saleHoverIntent(lane.firstElementChild);
   }
 
+  valveSheet(document.querySelector('main'), sampleStock);
+
   const rail = document.querySelector('.top-rail');
   railSearch(rail, document.querySelector('.search-results'), sampleStock);
 

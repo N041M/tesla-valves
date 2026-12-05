@@ -66,6 +66,73 @@ function valveCarousel(carousel, valves) {
   carousel.querySelector('.next').addEventListener('click', () => go(1));
 }
 
+// Returns the open form of a valve card. It is larger, shows every spec row and has a close button. It has its own link to the valve in the store, because a click on a card opens this form instead of the store.
+function openValveCard(valve, sale) {
+  const card = valveCard(valve, sale);
+  card.classList.add('open');
+  const link = document.createElement('a');
+  link.className = 'pill pill-small pill-line';
+  link.href = storeLink(valve.name);
+  link.textContent = 'Open in the store';
+  card.querySelector('.add').before(link);
+  card.insertAdjacentHTML('afterbegin', '<button class="close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button>');
+  return card;
+}
+
+// A plain click on a card in a carousel opens the card in a dialog over the darkened page. A click with Cmd, Ctrl, Shift or Alt still follows the designation's link to the store.
+// The dialog sits inside the container, so a click on its Add to cart reaches the container's click handler.
+function valveSheet(container, stock) {
+  const sheet = document.createElement('dialog');
+  sheet.className = 'valve-sheet';
+  sheet.setAttribute('aria-label', 'Valve');
+  container.append(sheet);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let from = null;
+  let closing = false;
+
+  // Grows the open card out of the closed card's place and size, or shrinks it back, and fades the dark page with it. It settles without overshoot.
+  function grow(back) {
+    const a = from.getBoundingClientRect();
+    const b = sheet.getBoundingClientRect();
+    const opts = { duration: still.matches ? 150 : 320, easing: 'cubic-bezier(0.05, 0.7, 0.1, 1)', direction: back ? 'reverse' : 'normal', fill: back ? 'forwards' : 'none' };
+    const frames = still.matches
+      ? [{ opacity: 0 }, { opacity: 1 }]
+      : [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`, opacity: 0.6 }, { transform: 'none', opacity: 1 }];
+    sheet.style.transformOrigin = 'top left';
+    return [sheet.animate(frames, opts), sheet.animate([{ opacity: 0 }, { opacity: 1 }], { ...opts, pseudoElement: '::backdrop' })];
+  }
+
+  function open(card) {
+    const valve = stock.find((v) => v.name === card.querySelector('.valve-name').textContent);
+    sheet.replaceChildren(openValveCard(valve, card.classList.contains('sale') ? 'beside' : undefined));
+    from = card;
+    sheet.showModal();
+    card.style.visibility = 'hidden';
+    grow(false);
+  }
+
+  async function close() {
+    if (!sheet.open || closing) return;
+    closing = true;
+    const run = grow(true);
+    await run[1].finished;
+    sheet.close();
+    run.forEach((a) => a.cancel());
+    from.style.visibility = '';
+    from.querySelector('.valve-name').focus({ preventScroll: true });
+    closing = false;
+  }
+
+  container.addEventListener('click', (e) => {
+    const card = e.target.closest('.track .card');
+    if (!card || !e.target.closest('.valve-name') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    open(card);
+  });
+  sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target.closest('.close')) close(); });
+  sheet.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+}
+
 // Opens the sale card in the hero when the pointer slows to under 6 px in 100 ms over it, so a pointer passing on its way elsewhere leaves it alone. It closes 400 ms after the pointer leaves. Keyboard focus inside it opens it through CSS.
 function saleHoverIntent(peek) {
   let x = 0, y = 0, lastX = 0, lastY = 0, poll = null, close = null;

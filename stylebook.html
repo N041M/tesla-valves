@@ -57,6 +57,7 @@
     .phone-frame { overflow: hidden; }
     .phone-rail { display: block; width: 390px; border: 0; transform-origin: 0 0; }
     .wb-form { width: min(520px, 100%); }
+    .open-figure { width: min(600px, 100%); justify-items: stretch; }
     table { width: 100%; border-collapse: collapse; font-size: 15px; }
     th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); vertical-align: top; }
     th { color: #a6a6a6; font-weight: 400; }
@@ -100,7 +101,7 @@
       <tr><th>Valve data</th><td>For each valve the owner can give the information that is public for its designation, and his own test results for the valves in stock. The user said so on 5 December 2026. The fields on the cards and pages are not chosen yet.</td></tr>
       <tr><th>Landing order</th><td>Hero, store preview, About, Contact. The user moved the store preview up on 5 December 2026, so the tops of its valve cards show at the bottom of the first screen and people can see that the page goes on.</td></tr>
       <tr><th>About</th><td>The heading on the left and the text on the right, on black (S1 Two columns, chosen from the artifact "About options" on 5 December 2026). The text will say who owns the stock and how it came together. It waits for those facts.</td></tr>
-      <tr><th>Store preview</th><td>Eight valves from the stock as valve cards in a carousel, with See all valves and the arrows under it. On phones the first valve on sale leads the row. The Valve card component shows both.</td></tr>
+      <tr><th>Store preview</th><td>Eight valves from the stock as valve cards in a carousel, with See all valves and the arrows under it. On phones the first valve on sale leads the row. A click on a card opens it larger over the darkened page, in the middle of the screen or as a sheet along the bottom edge on phones (5 December 2026). The Valve card component shows all of these.</td></tr>
       <tr><th>Search</th><td>Results drop down under the rail as you type. Picking one opens it in the store.</td></tr>
       <tr><th>Paper section</th><td>Contact. The user left this choice open, and a form reads best on a light background.</td></tr>
       <tr><th>Contact</th><td>Contact form, phone number, postal address in Scotland</td></tr>
@@ -274,7 +275,7 @@
 
     <div class="wb-block" id="card">
       <h3>Valve card</h3>
-      <p>The valve card is a paper sheet with a 16 px measuring grid, like the datasheet pages. It shows the designation and stock count, the type, the outline drawing beside the spec rows, and the price with an Add to cart button. The designation links to the valve in the store, and its link covers the card. The corners are 20 px on desktop and 16 px on phones. On phones the outline shrinks, the stock count moves under the designation and only the first two spec rows show. The user chose this card on 5 December 2026 as take A from the artifact "Sheet card takes". It replaced the glass placeholder card, which the user turned down the same day.</p>
+      <p>The valve card is a paper sheet with a 16 px measuring grid, like the datasheet pages. It shows the designation and stock count, the type, the outline drawing beside the spec rows, and the price with an Add to cart button. The designation links to the valve in the store, and its link covers the card. In the store preview a plain click on it opens the card instead, as described below. The corners are 20 px on desktop and 16 px on phones. On phones the outline shrinks, the stock count moves under the designation and only the first two spec rows show. The user chose this card on 5 December 2026 as take A from the artifact "Sheet card takes". It replaced the glass placeholder card, which the user turned down the same day.</p>
       <p>The store preview is a carousel of eight cards. It moves only when the visitor swipes or scrolls it or uses the arrows. See all valves sits at the left end of the row under the cards and the arrows at the right end. The user chose this as M5 from the artifact "More valves and the sale card" on 5 December 2026. On phones a card is 72% of the screen wide, and the first valve on sale leads the row. Its card shows the On sale tag beside the designation and the old price struck through, so it is as tall as the other cards.</p>
       <p>On wider screens the first valve on sale peeks in from the right edge of the first screen instead. The card is tilted by 8 degrees and 110 px of its 240 px width shows. It stays at least 44 px under the rail. When the pointer slows to a stop on it, or keyboard focus enters it, the whole card slides in to 24 px from the edge and may cover the hero's text. A pointer that only passes over it leaves it alone, and it slides back 400 ms after the pointer leaves. It always shows the full spec rows, with the On sale tag in its top padding. When more than one valve is on sale it has a round cart button that adds the valve shown and See more for the valves on sale. When only one is on sale it has Add to cart alone. The user chose this as P1 from the artifact "Corners, carousel and peeking card" on 5 December 2026, further off the screen than drawn.</p>
       <div class="bench">
@@ -291,6 +292,10 @@
         <figure class="state"><figcaption>On sale, first in the phone carousel</figcaption><div class="sale-slot" data-sale="beside"></div></figure>
         <figure class="state"><figcaption>On sale in the hero, several on sale</figcaption><div class="sale-slot" data-sale="above-more"></div></figure>
         <figure class="state"><figcaption>On sale in the hero, one on sale</figcaption><div class="sale-slot" data-sale="above"></div></figure>
+      </div>
+      <p>A plain click on a card in the store preview opens it larger over the darkened page and rail. The card grows out of its place in the row over 320 ms and settles in the middle of the screen. On phones it rises as a sheet along the bottom edge. The open card shows every spec row, a close button and an Open in the store button, because the click no longer opens the store. A click with Cmd, Ctrl, Shift or Alt still opens the valve in the store. The close button, Esc and a click on the dark page close it. With reduced motion it only fades in and out. The sale card in the hero does not open. The user chose X1 Lift to centre and Phone B Sheet from the bottom from the artifact "Open valve card options" on 5 December 2026. A click on a card in the carousel above opens it here too.</p>
+      <div class="bench">
+        <figure class="state open-figure"><figcaption>Open</figcaption><div class="open-slot"></div></figure>
       </div>
     </div>
 
@@ -432,6 +437,8 @@
     {
       valveCarousel(document.querySelector('#card .carousel'), sampleStock.slice(0, 8));
       for (const slot of document.querySelectorAll('#card .sale-slot')) slot.append(valveCard(sampleStock.find((valve) => valve.was), slot.dataset.sale));
+      valveSheet(document.getElementById('card'), sampleStock);
+      document.querySelector('#card .open-slot').append(openValveCard(sampleStock[1]));
       showResults(document.getElementById('results-matches'), sampleStock.slice(0, 3));
       showResults(document.getElementById('results-none'), []);
 
