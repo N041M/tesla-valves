@@ -27,7 +27,7 @@ html {
 
 a { color: inherit; text-decoration: none; }
 
-/* Components set how they look. The page places them: rules that start with body, main, .hero or .contact position a component on the landing page. */
+/* Components set how they look. The pages place them: rules that start with body, main, .hero or .contact position a component on the landing page or the store page. */
 
 body > .grain {
   position: fixed;
@@ -704,6 +704,27 @@ html:has(.valve-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .site-foot nav a:hover { text-decoration: underline; }
 .foot-copy { font-size: 13px; opacity: 0.8; }
 
+/* Store catalogue: the heading, search and sort over a column of filters and a grid of valve cards. On phones the filters sit behind a Filters button. */
+.store-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 28px; }
+.store-head h1 { max-width: none; margin-right: auto; font-size: clamp(30px, 4vw, 56px); line-height: 0.95; }
+.store-head .hero-search { flex: 0 1 480px; }
+.store-tools { display: none; gap: 8px; margin-bottom: 20px; }
+.store-tools .pill { flex: 1; }
+.sort svg { width: 12px; height: 12px; margin-left: 8px; fill: none; stroke: currentColor; stroke-width: 2; }
+.store-body { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; align-items: start; }
+
+.filters { display: grid; gap: 24px; }
+.filters fieldset { margin: 0; padding: 0; border: 0; }
+.filters legend { margin-bottom: 4px; padding: 0; font-size: 14px; font-weight: 500; color: var(--muted); }
+.check { display: flex; align-items: center; gap: 12px; min-height: 40px; font-size: 15px; cursor: pointer; }
+.check input { appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border: 1.5px solid rgba(255, 255, 255, 0.45); border-radius: 6px; cursor: pointer; }
+.check input:checked { border-color: var(--orange); background: var(--orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 6.5' fill='none' stroke='%230b0b0b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat; }
+
+/* A card narrower than about 290 px wraps its stock count and spec rows, so the grid fits as many 290 px columns as it can and shares out the rest. */
+.catalogue { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+
+main.store > section { min-height: 100svh; padding: 112px var(--edge) 96px; }
+
 /* Below 1020 px the section links and the open search do not fit side by side, so the links give way while the search is open. They return once the search has shrunk back. */
 @media (max-width: 1020px) {
   .section-links { transition: position 0s 0.25s allow-discrete, visibility 0s 0.25s; }
@@ -784,6 +805,14 @@ html:has(.valve-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .site-foot { display: grid; justify-items: start; gap: 20px; }
   .site-foot nav { row-gap: 0; }
   .site-foot nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* On phones the cards are two across, and the Filters and Sort buttons take the place of the filter column and the sort button. */
+  .store-head { gap: 12px; margin-bottom: 20px; }
+  .store-head h1, .store-head .hero-search { flex: 1 1 100%; }
+  .store-head .sort, .filters { display: none; }
+  .store-tools { display: flex; }
+  .store-body { display: block; }
+  .catalogue { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  main.store > section { padding: 88px var(--edge) 64px; }
 }
 
 /* On phones shorter than 680 px the hero's text would push the cards below the first screen, so its gaps close a little. */

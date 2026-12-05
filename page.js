@@ -127,20 +127,7 @@
     tuckSearch();
   }
 
-  let openedAt = 0;
-  function setMenu(open) {
-    if (open) {
-      openedAt = scrollY;
-      menu.classList.toggle('light', rail.classList.contains('on-light'));
-    }
-    menu.classList.toggle('open', open);
-    lens.classList.toggle('open', open);
-    lens.setAttribute('aria-expanded', open);
-  }
-
-  lens.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
-  document.addEventListener('click', (e) => { if (!lens.contains(e.target) && !menu.contains(e.target)) setMenu(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  const setMenu = sectionMenu(rail, menu);
 
   // Picking a section closes the list, and the link scrolls there.
   menu.addEventListener('click', (e) => {
@@ -152,7 +139,6 @@
   });
 
   // The arrow shows only when the reader seems to want the sections. Scrolling up by more than 24 px shows it at the next stop, once the reader has been at least one screen below the place where the arrow last went away. A tap on the page while it rests shows it at once, and a second tap hides it. Scrolling 24 px down hides it too. The scroll after a pick from the list does not count.
-  // A small scroll, such as trackpad momentum, leaves the list open. It closes once the page has moved 48 px.
   // Browsers without the scrollend event use a 150 ms pause to find the stop.
   let restTimer;
   let lastTop = scrollY;
@@ -172,7 +158,6 @@
   addEventListener('scroll', () => {
     if (!queued) requestAnimationFrame(() => { queued = false; showPhone(); });
     queued = true;
-    if (menu.classList.contains('open') && Math.abs(scrollY - openedAt) > 48) setMenu(false);
 
     lens.classList.remove('resting');
     if (!('onscrollend' in window)) {

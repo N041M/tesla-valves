@@ -58,6 +58,8 @@
     .phone-rail { display: block; width: 390px; border: 0; transform-origin: 0 0; }
     .wb-form { width: min(520px, 100%); }
     .open-figure { width: min(600px, 100%); justify-items: stretch; }
+    /* On phones the catalogue bench has less padding, so its cards are nearly as wide as on the store page at 360 px, where the spec rows still fit on one line. */
+    @media (max-width: 760px) { #catalogue .bench { padding: 16px; } }
     table { width: 100%; border-collapse: collapse; font-size: 15px; }
     th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); vertical-align: top; }
     th { color: #a6a6a6; font-weight: 400; }
@@ -108,8 +110,10 @@
       <tr><th>First screen</th><td>Hero sketch 3 with a full-bleed film under the grain in place of the valve render. A headline, one line of text, the Browse the valves button and a search field the same height, all centred on the screen. The centred layout was chosen on 5 December 2026 over a left column and a split layout. The hero ends above the bottom of the first screen, so the store preview heading and the top 80 px of its valve cards show under it. On phones the hero's text sits at the bottom of the hero, so any spare room goes above the title (G1, chosen 5 December 2026). On phones shorter than 680 px the gaps in the hero close from 28 px to 20 px, so the cards still show. The film fades into black at the bottom of the hero. The user ruled out a Scroll label and showing the start of About on the first screen on 5 December 2026.</td></tr>
       <tr><th>Hero film</th><td>Public-domain archive footage of American radio and record factories and valves, from the Prelinger collection on archive.org. It does not show TESLA, and the page must not say or suggest that it does.</td></tr>
       <tr><th>Order of work</th><td>The details of the interface are settled before any content. Each component is built and checked on its own first, and only then placed on the page. The user decided both on 4 December 2026.</td></tr>
-      <tr><th>Footer</th><td>One row on an orange band under Contact: the one-colour logo, links to Shop, Valves, About, Contact, Delivery, Returns, Terms and Privacy, and the copyright line. The user chose this as E1 on orange from the artifact "Footer options" on 5 December 2026. The user asked for the Delivery, Returns, Terms and Privacy links now, so they lead to pages that do not exist yet. Whether the store and datasheet pages get the same footer is not decided yet.</td></tr>
+      <tr><th>Footer</th><td>One row on an orange band under Contact: the one-colour logo, links to Shop, Valves, About, Contact, Delivery, Returns, Terms and Privacy, and the copyright line. The user chose this as E1 on orange from the artifact "Footer options" on 5 December 2026. The user asked for the Delivery, Returns, Terms and Privacy links now, so they lead to pages that do not exist yet. The store page has the same footer (Y1, chosen 5 December 2026). Whether the datasheet pages get it too is not decided yet.</td></tr>
       <tr><th>Structure</th><td>Two parts. A landing page holds the hero, a store preview, About and Contact, and leads people to the store. A separate store holds the catalogue with filters and the cart.</td></tr>
+      <tr><th>Store catalogue</th><td>Valve cards in a grid on black, with the filters in a column on the left. The heading, a search field and a sort button sit above them. On phones the cards are two across, and a Filters button opens the filters as a sheet from the bottom. The user chose this as Q1 Filter column from the artifact "Store page options" on 5 December 2026, over a ruled list on paper (Q2) and cards under a filter bar (Q3). The store page has the landing page's rail, with the lens under Valves, and About and Contact leading back to the landing page. Its search button appears once the page's search field has scrolled away, as it does after the hero on the landing page. The user chose this rail as H1 from the artifact "Store rail and footer" on 5 December 2026, over a rail with only the logo and cart (H2) and a search field in the rail (H3). The store page ends with the landing page's orange footer (Y1 from the same artifact, chosen over a slim line). The filters themselves and the sort orders are not decided yet.</td></tr>
+      <tr><th>Cart</th><td>A drawer along the right edge of the screen, over the darkened catalogue and rail, opened by the rail's cart button. It is a paper sheet like the valve card. Each valve in it has a quantity control and Remove, and under them are the totals and a button each for card and PayPal. It closes with the close button, Esc or a click on the dark page. On phones it rises from the bottom edge, as the open valve card does. The user chose this as W1 Drawer from the artifact "Cart options" on 5 December 2026, over a cart page (W2) and an order column beside the cards (W3). Delivery, the checkout steps and the button labels are not decided yet.</td></tr>
     </table>
   </section>
 
@@ -200,6 +204,7 @@
       <li><a href="#search-results">Search results</a></li>
       <li><a href="#hero-search">Hero search</a></li>
       <li><a href="#card">Valve card</a></li>
+      <li><a href="#catalogue">Store catalogue</a></li>
       <li><a href="#about">About</a></li>
       <li><a href="#contact">Contact form</a></li>
       <li><a href="#footer">Footer</a></li>
@@ -299,6 +304,34 @@
       </div>
     </div>
 
+    <div class="wb-block" id="catalogue">
+      <h3>Store catalogue</h3>
+      <p>The store page is one section on black. The heading Valves, a search field and a sort button sit at the top. Under them a column of filters sits beside a grid of valve cards. The grid fits as many columns of at least 290 px as it can, so the store page shows three cards across in windows 1440 and 1366 px wide and two in a window 1024 px wide. On phones the cards are two across, and a Filters button and a Sort button take the place of the column and the sort button. The filter groups and their values are placeholders until the valve data is settled, and the filters, search field and sort button do not act yet. A plain click on a card opens it larger, as in the store preview, without the Open in the store button.</p>
+      <p>The store page has the landing page's rail with the lens under Valves. About and Contact lead back to the landing page, and on phones the lens reads Valves with its arrow always showing. The rail's search appears once the page's search field has passed under the rail. With nothing in the cart, the rail's button reads Cart. The page ends with the orange footer.</p>
+      <div class="bench">
+        <figure class="state state-wide"><figcaption>Store catalogue</figcaption>
+          <div>
+            <div class="store-head">
+              <h1>Valves</h1>
+              <form class="hero-search glass" role="search" onsubmit="return false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input type="search" placeholder="Search by type" aria-label="Search valves"></form>
+              <button class="pill pill-small pill-glass glass sort" type="button">Sort: Designation<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+            </div>
+            <div class="store-tools">
+              <button class="pill pill-small pill-glass glass" type="button">Filters</button>
+              <button class="pill pill-small pill-glass glass sort" type="button">Sort<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+            </div>
+            <div class="store-body">
+              <form class="filters" aria-label="Filters">
+                <fieldset><legend>Type</legend><label class="check"><input type="checkbox">Lorem ipsum</label><label class="check"><input type="checkbox" checked>Dolor sit</label><label class="check"><input type="checkbox">Amet consectetur</label></fieldset>
+                <fieldset><legend>Stock</legend><label class="check"><input type="checkbox">In stock only</label><label class="check"><input type="checkbox">On sale</label></fieldset>
+              </form>
+              <div class="catalogue"></div>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </div>
+
     <div class="wb-block" id="about">
       <h3>About</h3>
       <p>The heading and the text under it sit on the left, on black, centred against the height of the owner's photo on the right. The text column is about 60 characters wide and the photo is a 4 by 5 portrait up to 440 px wide, with the valve cards' corners. The pair is centred in the section, so the space on either side is equal. Until the photo arrives, a grey frame with a person icon holds its place. On phones the photo comes after the text.</p>
@@ -365,7 +398,7 @@
       <tr><th>Previous hero</th><td>The WebGL valve render page is kept in <code>previous/webgl-hero/</code></td></tr>
       <tr><th>Grain</th><td><code>.grain</code> in <code>style.css</code></td></tr>
       <tr><th>Glass</th><td><code>.glass</code> in <code>style.css</code>, and <code>film.js</code> for the bend over the film. The earlier frosted glass is kept in <code>previous/frosted-glass/</code>.</td></tr>
-      <tr><th>Components</th><td>The Components section of this stylebook shows each component on its own. <code>components.js</code> holds the card, search and rail code that the landing page and this stylebook share. In <code>style.css</code> a component's own rules set how it looks, and rules that start with <code>body</code>, <code>main</code>, <code>.hero</code> or <code>.contact</code> place it on the landing page.</td></tr>
+      <tr><th>Components</th><td>The Components section of this stylebook shows each component on its own. <code>components.js</code> holds the card, search and rail code that the landing page, the store page and this stylebook share. <code>page.js</code> runs the landing page and <code>store.js</code> the store page at <code>store/index.html</code>. In <code>style.css</code> a component's own rules set how it looks, and rules that start with <code>body</code>, <code>main</code>, <code>.hero</code> or <code>.contact</code> place it on the landing page or the store page.</td></tr>
       <tr><th>Logo</th><td>The valve drawing is inline SVG in <code>index.html</code> and in this stylebook. <code>.wordmark</code> and <code>.sym</code> in <code>style.css</code>.</td></tr>
       <tr><th>Icons</th><td>Search magnifier, inline SVG in <code>index.html</code>. Site icons <code>icon.svg</code>, <code>favicon.ico</code> and <code>apple-touch-icon.png</code>.</td></tr>
       <tr><th>Sample stock</th><td><code>sample-stock.js</code>, placeholder valves until the admin page exists</td></tr>
@@ -391,13 +424,14 @@
     <h2>Open questions</h2>
     <p>Interface, in this order:</p>
     <ol>
-      <li>The store page: catalogue layout, filters, cart, and whether it has the same footer as the landing page</li>
+      <li>The store page: the filters and the sort orders</li>
+      <li>Delivery and the checkout steps after the cart</li>
       <li>The datasheet page for each valve</li>
     </ol>
     <p>Content, after the interface:</p>
     <ul>
       <li>The owner's photo for About</li>
-      <li>Whether the owner tests the valve types the Orange tester cannot take, and what test result each valve shows</li>
+      <li>Which tester the owner uses for the valve types the Orange tester cannot take, and what test result each valve shows. The user does not know and assumes he tests them too (5 December 2026).</li>
       <li>The wording on the valve cards, and how many cards the store preview shows</li>
     </ul>
   </section>
@@ -440,6 +474,8 @@
       valveCarousel(document.querySelector('#card .carousel'), sampleStock.slice(0, 8));
       for (const slot of document.querySelectorAll('#card .sale-slot')) slot.append(valveCard(sampleStock.find((valve) => valve.was), slot.dataset.sale));
       valveSheet(document.getElementById('card'), sampleStock);
+      valveCatalogue(document.querySelector('#catalogue .catalogue'), sampleStock.slice(0, 6));
+      valveSheet(document.getElementById('catalogue'), sampleStock, true);
       document.querySelector('#card .open-slot').append(openValveCard(sampleStock[1]));
       showResults(document.getElementById('results-matches'), sampleStock.slice(0, 3));
       showResults(document.getElementById('results-none'), []);

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Valves and tubes | Tesla Valves</title>
+  <!-- Links and files resolve from the site root, as they do on the landing page. -->
+  <base href="../">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;125,800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="top-rail glass">
+    <a class="wordmark" href="./" aria-label="Tesla Valves">
+      <svg class="sym" viewBox="0 0 32 32" aria-hidden="true">
+        <path fill="currentColor" d="M9 21V10a7 7 0 0 1 14 0v11zM16 11.7a2.8 2.8 0 0 1 0 5.6a2.8 2.8 0 0 1 0-5.6z"/>
+        <rect fill="currentColor" x="7.5" y="22.5" width="17" height="3.5" rx="0.8"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M12 26v3.5M16 26v3.5M20 26v3.5"/>
+        <circle style="fill: var(--glow)" cx="16" cy="14.5" r="2.8"/>
+      </svg>
+      <span class="mark-name">Tesla Valves</span>
+    </a>
+    <nav class="section-links" aria-label="Sections">
+      <a href="store/" aria-current="page">Valves</a>
+      <a href="./#about">About</a>
+      <a href="./#contact">Contact</a>
+    </nav>
+    <button class="lens" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="sections-menu">
+      <span class="tx"></span>
+      <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
+    </button>
+    <div class="rail-end">
+      <div class="search tucked">
+        <button class="search-toggle" type="button" aria-label="Search valves" aria-expanded="false" aria-controls="search-input">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        </button>
+        <input id="search-input" type="search" placeholder="Search valves" autocomplete="off" aria-label="Search valves">
+      </div>
+      <a class="pill pill-orange pill-small" href="store/" data-idle="Cart">Cart</a>
+    </div>
+  </header>
+  <div class="search-results glass" hidden></div>
+  <div class="menu-dock">
+    <nav class="menu glass" id="sections-menu" aria-label="Sections">
+      <a href="store/" aria-current="page">Valves</a>
+      <a href="./#about">About</a>
+      <a href="./#contact">Contact</a>
+    </nav>
+  </div>
+
+  <main class="store">
+    <section>
+      <div class="store-head">
+        <h1>Valves</h1>
+        <form class="hero-search glass" action="store/" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+          <input type="search" name="q" placeholder="Search by type" autocomplete="off" aria-label="Search valves">
+        </form>
+        <button class="pill pill-small pill-glass glass sort" type="button">Sort: Designation<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+      </div>
+      <div class="store-tools">
+        <button class="pill pill-small pill-glass glass" type="button">Filters</button>
+        <button class="pill pill-small pill-glass glass sort" type="button">Sort<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+      </div>
+      <div class="store-body">
+        <form class="filters" aria-label="Filters">
+          <fieldset><legend>Type</legend>
+            <label class="check"><input type="checkbox">Lorem ipsum</label>
+            <label class="check"><input type="checkbox">Dolor sit</label>
+            <label class="check"><input type="checkbox">Amet consectetur</label>
+            <label class="check"><input type="checkbox">Adipiscing elit</label>
+            <label class="check"><input type="checkbox">Sed do eiusmod</label>
+          </fieldset>
+          <fieldset><legend>Base</legend>
+            <label class="check"><input type="checkbox">XX</label>
+            <label class="check"><input type="checkbox">XY</label>
+            <label class="check"><input type="checkbox">XZ</label>
+          </fieldset>
+          <fieldset><legend>Heater</legend>
+            <label class="check"><input type="checkbox">X.X V</label>
+            <label class="check"><input type="checkbox">XX.X V</label>
+            <label class="check"><input type="checkbox">XX V</label>
+          </fieldset>
+          <fieldset><legend>Stock</legend>
+            <label class="check"><input type="checkbox">In stock only</label>
+            <label class="check"><input type="checkbox">On sale</label>
+          </fieldset>
+        </form>
+        <div class="catalogue"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <a class="wordmark sym-mono" href="./" aria-label="Tesla Valves">
+      <svg class="sym" viewBox="0 0 32 32" aria-hidden="true">
+        <path fill="currentColor" d="M9 21V10a7 7 0 0 1 14 0v11zM16 11.7a2.8 2.8 0 0 1 0 5.6a2.8 2.8 0 0 1 0-5.6z"/>
+        <rect fill="currentColor" x="7.5" y="22.5" width="17" height="3.5" rx="0.8"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M12 26v3.5M16 26v3.5M20 26v3.5"/>
+        <circle style="fill: var(--glow)" cx="16" cy="14.5" r="2.8"/>
+      </svg>
+      <span class="mark-name">Tesla Valves</span>
+    </a>
+    <nav aria-label="Footer">
+      <a href="store/">Shop</a>
+      <a href="./#valves">Valves</a>
+      <a href="./#about">About</a>
+      <a href="./#contact">Contact</a>
+      <a href="delivery/">Delivery</a>
+      <a href="returns/">Returns</a>
+      <a href="terms/">Terms</a>
+      <a href="privacy/">Privacy</a>
+    </nav>
+    <p class="foot-copy">© 2026 Tesla Valves</p>
+  </footer>
+
+  <script src="sample-stock.js"></script>
+  <script src="components.js"></script>
+  <script src="store.js"></script>
+  <script src="lens.js"></script>
+  <script src="rail-rim.js"></script>
+</body>
+</html>

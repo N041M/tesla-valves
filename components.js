@@ -66,22 +66,30 @@ function valveCarousel(carousel, valves) {
   carousel.querySelector('.next').addEventListener('click', () => go(1));
 }
 
-// Returns the open form of a valve card. It is larger, shows every spec row and has a close button. It has its own link to the valve in the store, because a click on a card opens this form instead of the store.
-function openValveCard(valve, sale) {
+// Fills the store catalogue with a card for each valve. A valve on sale has the On sale tag beside its designation.
+function valveCatalogue(catalogue, valves) {
+  catalogue.append(...valves.map((valve) => valveCard(valve, valve.was ? 'beside' : undefined)));
+}
+
+// Returns the open form of a valve card. It is larger, shows every spec row and has a close button.
+// Outside the store it has its own link to the valve in the store, because a click on a card opens this form instead of the store. In the store it has none until the datasheet pages exist.
+function openValveCard(valve, sale, inStore) {
   const card = valveCard(valve, sale);
   card.classList.add('open');
-  const link = document.createElement('a');
-  link.className = 'pill pill-small pill-line';
-  link.href = storeLink(valve.name);
-  link.textContent = 'Open in the store';
-  card.querySelector('.add').before(link);
+  if (!inStore) {
+    const link = document.createElement('a');
+    link.className = 'pill pill-small pill-line';
+    link.href = storeLink(valve.name);
+    link.textContent = 'Open in the store';
+    card.querySelector('.add').before(link);
+  }
   card.insertAdjacentHTML('afterbegin', '<button class="close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button>');
   return card;
 }
 
-// A plain click on a card in a carousel opens the card in a dialog over the darkened page. A click with Cmd, Ctrl, Shift or Alt still follows the designation's link to the store.
-// The dialog sits inside the container, so a click on its Add to cart reaches the container's click handler.
-function valveSheet(container, stock) {
+// A plain click on a card in a carousel or in the store catalogue opens the card in a dialog over the darkened page. A click with Cmd, Ctrl, Shift or Alt still follows the designation's link to the store.
+// The dialog sits inside the container, so a click on its Add to cart reaches the container's click handler. inStore is true on the store page.
+function valveSheet(container, stock, inStore) {
   const sheet = document.createElement('dialog');
   sheet.className = 'valve-sheet';
   sheet.setAttribute('aria-label', 'Valve');
@@ -104,7 +112,7 @@ function valveSheet(container, stock) {
 
   function open(card) {
     const valve = stock.find((v) => v.name === card.querySelector('.valve-name').textContent);
-    sheet.replaceChildren(openValveCard(valve, card.classList.contains('sale') ? 'beside' : undefined));
+    sheet.replaceChildren(openValveCard(valve, card.classList.contains('sale') ? 'beside' : undefined, inStore));
     from = card;
     sheet.showModal();
     card.style.visibility = 'hidden';
@@ -124,7 +132,7 @@ function valveSheet(container, stock) {
   }
 
   container.addEventListener('click', (e) => {
-    const card = e.target.closest('.track .card');
+    const card = e.target.closest('.track .card, .catalogue .card');
     if (!card || !e.target.closest('.valve-name') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     open(card);
@@ -174,7 +182,7 @@ function showResults(results, matches) {
   for (const valve of matches.slice(0, 5)) results.append(valveRow(valve, 'result'));
 }
 
-// The rail's button reads Shop, or shows a cart icon with the number of valves in the cart once something is in it. While the rail search is open it reads Search and opens the store with the search term.
+// The rail's button reads Shop, or Cart on the store page, where its data-idle sets the word. It shows a cart icon with the number of valves in the cart once something is in it. While the rail search is open it reads Search and opens the store with the search term.
 const cartFace = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10.3L20 8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span class="count"><span>${n}</span></span>`;
 const cartLabel = (n) => `Cart, ${n} ${n === 1 ? 'valve' : 'valves'}`;
 
@@ -183,10 +191,11 @@ function setSearchOpen(rail, open) {
   rail.querySelector('.search-toggle').setAttribute('aria-expanded', open);
   const shop = rail.querySelector('.rail-end .pill');
   const n = Number(shop.dataset.count || 0);
-  const face = open ? 'Search' : n ? cartFace(n) : 'Shop';
+  const idle = shop.dataset.idle || 'Shop';
+  const face = open ? 'Search' : n ? cartFace(n) : idle;
   if (open || !n) shop.removeAttribute('aria-label');
   else shop.setAttribute('aria-label', cartLabel(n));
-  if ((shop.dataset.face || 'Shop') !== face) changeFace(shop, face);
+  if ((shop.dataset.face || idle) !== face) changeFace(shop, face);
   const q = open ? rail.querySelector('.search input').value.trim() : '';
   shop.href = q ? storeLink(q) : 'store/';
 }
@@ -481,6 +490,27 @@ function placePhoneLens(rail, p, last) {
     state.draw(t === 1 ? lens.offsetWidth : R);
     if (t === 1) state.jumping = false;
   });
+}
+
+// Opens and closes the phone list of sections from the rail's lens. A tap outside the lens and the list closes it, and so does Esc.
+// A small scroll, such as trackpad momentum, leaves the list open. It closes once the page has moved 48 px. Returns setMenu(open).
+function sectionMenu(rail, menu) {
+  const lens = rail.querySelector('.lens');
+  let openedAt = 0;
+  function setMenu(open) {
+    if (open) {
+      openedAt = scrollY;
+      menu.classList.toggle('light', rail.classList.contains('on-light'));
+    }
+    menu.classList.toggle('open', open);
+    lens.classList.toggle('open', open);
+    lens.setAttribute('aria-expanded', open);
+  }
+  lens.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+  document.addEventListener('click', (e) => { if (!lens.contains(e.target) && !menu.contains(e.target)) setMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  addEventListener('scroll', () => { if (menu.classList.contains('open') && Math.abs(scrollY - openedAt) > 48) setMenu(false); }, { passive: true });
+  return setMenu;
 }
 
 // Gives each row of the phone section list its own lens glass, which style.css shows under the current row only.
