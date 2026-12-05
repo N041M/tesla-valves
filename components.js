@@ -571,6 +571,7 @@ function cartPanel(inStore, delivery) {
   panel.className = 'cart paper';
   panel.innerHTML = `
     <div class="cart-head"><h2>Cart</h2><span class="cart-count"></span>${closeButton}</div>
+    <p class="cart-note" hidden>Payment cancelled. Nothing was paid, and your cart is as you left it.</p>
     <ul class="cart-lines"></ul>
     <p class="cart-empty">Your cart is empty</p>
     <div class="cart-delivery">
@@ -618,6 +619,48 @@ function fillCart(panel, cart, find, ship) {
   return n;
 }
 
+// Returns one row of an order: the cart's row without Remove and the quantity buttons, with the quantity as text.
+function orderLine(valve, qty) {
+  const line = cartLine(valve, qty);
+  line.querySelector('.remove').remove();
+  const fixed = document.createElement('span');
+  fixed.className = 'qty-fixed';
+  fixed.textContent = `× ${qty}`;
+  line.querySelector('.qty').replaceWith(fixed);
+  return line;
+}
+
+// Returns the thank-you page for a paid order: its number, where it goes, and a sheet with the valves, the delivery and the total.
+// order holds the number, the name and address, the destination and method by name, and the lines of the cart.
+function orderPage(order, stock, delivery) {
+  const find = (name) => stock.find((v) => v.name === name);
+  const ship = pickShip(delivery, order.country, order.method);
+  const valves = order.lines.reduce((sum, line) => sum + valvePrice(find(line.name)) * line.qty, 0);
+  const page = document.createElement('div');
+  page.className = 'order-page';
+  page.innerHTML = `
+    <h1>Thank you</h1>
+    <p>Your order is paid.</p>
+    <p class="order-number"></p>
+    <p class="order-address"><b></b><br><span></span></p>
+    <div class="cart paper">
+      <h2>Your order</h2>
+      <ul class="cart-lines"></ul>
+      <div class="cart-sums"><div><span>Valves</span><span></span></div><div><span>Delivery</span><span></span></div></div>
+      <div class="cart-total"><span>Total</span><span></span></div>
+    </div>
+    <a class="pill pill-orange" href="store/">Back to the valves</a>`;
+  page.querySelector('.order-number').textContent = `Order ${order.number}`;
+  page.querySelector('.order-address b').textContent = `${ship.method.name} delivery to`;
+  page.querySelector('.order-address span').textContent = `${order.name}, ${order.address}, ${ship.zone.country}`;
+  page.querySelector('.cart-lines').append(...order.lines.map((line) => orderLine(find(line.name), line.qty)));
+  const [valvesSum, shipSum] = page.querySelectorAll('.cart-sums span:last-child');
+  valvesSum.textContent = money(valves);
+  shipSum.textContent = money(ship.method.price);
+  page.querySelector('.cart-total span:last-child').textContent = money(valves + ship.method.price);
+  return page;
+}
+
 // Runs the cart. Add to cart on any card or valve page adds one more of that valve, up to the number in stock.
 // Once something is in the cart the rail's button opens it in a drawer along the right edge, or a sheet from the bottom on phones. On the store page the button opens it even when the cart is empty.
 function cartDrawer(rail, stock, delivery, inStore) {
@@ -634,7 +677,8 @@ function cartDrawer(rail, stock, delivery, inStore) {
   drawer.append(panel);
   document.body.append(drawer);
   const phone = matchMedia('(max-width: 760px)');
-  const motion = slidingSheet(drawer, () => (phone.matches ? 'translateY(100%)' : 'translateX(calc(100% + 16px))'));
+  const note = panel.querySelector('.cart-note');
+  const motion = slidingSheet(drawer, () => (phone.matches ? 'translateY(100%)' : 'translateX(calc(100% + 16px))'), () => { note.hidden = true; });
 
   // Cards are drawn by several components after the cart is set up, and the store draws them again after each filter, so every change to the page checks the buttons again.
   function markAllInCart() {
@@ -661,6 +705,16 @@ function cartDrawer(rail, stock, delivery, inStore) {
     setFace(shop, cartFace(n));
   }
   render();
+
+  // A buyer who leaves the payment page without paying comes back with ?cancelled. The cart opens with a line saying nothing was paid, and the address drops the flag so a reload does not show the line again.
+  const params = new URLSearchParams(location.search);
+  if (params.has('cancelled')) {
+    params.delete('cancelled');
+    const query = params.toString();
+    history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
+    note.hidden = false;
+    motion.open();
+  }
 
   document.addEventListener('click', (e) => {
     const add = e.target.closest('.card .add, .valve-page .add');
@@ -699,6 +753,29 @@ function cartDrawer(rail, stock, delivery, inStore) {
     render();
     if (radio) drawer.querySelector('.ship input:checked').focus();
   });
+}
+
+// Sets up the rail of a page that is paper from top to bottom, as the valve and thank-you pages are. The rail stays light, the lens stays under Valves, and the search and the cart work as in the store.
+// On phones the rail starts with the logo and the shop name and opens the list of sections, as on the store page.
+function paperRail(rail, stock, delivery) {
+  railSearch(rail, document.querySelector('.search-results'), stock);
+  cartDrawer(rail, stock, delivery, true);
+  rail.classList.add('tracking', 'on-light');
+  const placeDesktopLens = () => moveLens(rail, 0);
+  document.fonts.ready.then(placeDesktopLens);
+  addEventListener('resize', placeDesktopLens);
+
+  const lens = rail.querySelector('.lens');
+  const menu = document.querySelector('.menu');
+  menuLenses(menu);
+  sectionMenu(rail, menu);
+  placeValvesLens(rail);
+  lens.classList.add('armed');
+  const tx = lens.querySelector('.tx');
+  new ResizeObserver(() => fitLabel(tx)).observe(lens);
+  document.fonts.ready.then(() => fitLabel(tx));
+
+  addEventListener('scroll', () => rail.classList.toggle('scrolled', scrollY > 8), { passive: true });
 }
 
 // The rail search expands on click and lists matching valves in the results panel as you type.

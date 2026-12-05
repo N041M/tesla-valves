@@ -19,6 +19,9 @@ for (const valve of sampleStock) {
   valve.tests = Array.from({ length: parseInt(valve.stock, 10) }, (_, i) => sampleTests[i % sampleTests.length]);
 }
 
+// Placeholder order for the thank-you page until the payment providers send the real one.
+const sampleOrder = { number: 'TV-0000', name: 'Jane Doe', address: '1 Lorem Street, Edinburgh EH1 1AA', country: 'United Kingdom', method: 'Tracked', lines: [{ name: 'XX02', qty: 2 }, { name: 'XY05', qty: 1 }] };
+
 // Placeholder destinations, delivery methods and prices until delivery is decided. Prices are in pounds.
 const sampleDelivery = [
   { country: 'United Kingdom', methods: [{ name: 'Standard', time: '3 to 5 working days', price: 4 }, { name: 'Tracked', time: '1 to 2 working days', price: 7.5 }] },

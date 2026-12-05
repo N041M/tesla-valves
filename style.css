@@ -780,7 +780,7 @@ html:has(.valve-sheet[open], .filter-sheet[open], .cart-drawer[open]) { overflow
 .cart-line .valve-price { grid-area: price; display: grid; justify-items: end; min-width: 64px; font-weight: 500; }
 .cart-line .was { color: #55534f; font-size: 13px; font-weight: 400; text-decoration: line-through; }
 .cart-empty { padding: 16px 0; color: #55534f; }
-.cart:not(.empty) .cart-empty, .cart.empty :is(.cart-count, .cart-delivery, .cart-sums, .cart-total, .cart-foot > button), .cart.empty .cart-foot:not(:has(.browse)) { display: none; }
+.cart:not(.empty) .cart-empty, .cart.empty :is(.cart-note, .cart-count, .cart-delivery, .cart-sums, .cart-total, .cart-foot > button), .cart.empty .cart-foot:not(:has(.browse)) { display: none; }
 .cart-delivery { display: grid; gap: 10px; padding-top: 16px; }
 .cart .cart-delivery h3 { font: 500 16px/1.3 var(--sans); letter-spacing: normal; text-transform: none; }
 .send-to { display: grid; gap: 6px; font-size: 13px; color: #55534f; }
@@ -796,13 +796,28 @@ html:has(.valve-sheet[open], .filter-sheet[open], .cart-drawer[open]) { overflow
 .ship-price { margin-left: auto; font-weight: 500; }
 .cart-sums { display: grid; gap: 6px; margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(0, 0, 0, 0.22); font-size: 15px; }
 .cart-sums div, .cart-total { display: flex; justify-content: space-between; }
-/* Chrome keeps a sticky element clear of the scroll box's padding, so the foot sticks 24 px lower to reach the sheet's bottom edge. */
+/* A sticky element stays clear of its scroll box's padding, so the foot sticks 24 px lower to reach the sheet's bottom edge. */
 .cart-foot { position: sticky; bottom: -24px; display: grid; gap: 12px; margin: auto -24px -24px; padding: 16px 24px 24px; background: var(--paper); box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.22); }
 .cart.empty .cart-foot { background: none; box-shadow: none; }
 .cart-total { font-size: 20px; }
 .cart .pill { width: 100%; }
 .cart .pill-line { border: 1px solid rgba(0, 0, 0, 0.35); background: none; color: var(--ink); }
 .cart .pill-line:hover { background: rgba(0, 0, 0, 0.06); }
+.cart-note { margin: 4px 0 8px; padding: 12px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.06); font-size: 14px; line-height: 1.4; }
+
+/* The thank-you page is paper from top to bottom, like the valve page. The order sits on the cart's paper sheet, with the quantity as text where the cart has its buttons. */
+main.order { color: var(--ink); }
+main.order > section { max-width: 1240px; min-height: 100svh; margin: 0 auto; padding: 112px var(--edge) 96px; }
+.order-page { display: grid; justify-items: start; gap: 16px; max-width: 560px; }
+.order-page h1 { max-width: none; font-size: clamp(48px, 7vw, 96px); line-height: 0.9; }
+.order-page p { font-size: 17px; color: #55534f; }
+.order-page .order-number { font-family: var(--mono); font-size: 15px; color: var(--ink); }
+.order-address b { font-weight: 500; color: var(--ink); }
+.order-page .cart { justify-self: stretch; height: auto; max-height: none; margin: 8px 0; border-radius: 20px; overflow: visible; }
+.order-page .cart h2 { font-size: 24px; line-height: 1; }
+.order-page .cart-sums { margin-top: 0; border-top: 0; }
+.order-page .cart-total { margin-top: 12px; }
+.qty-fixed { grid-area: qty; font-size: 15px; color: #55534f; }
 
 /* A card narrower than about 290 px wraps its stock count and spec rows, so the grid fits as many 290 px columns as it can and shares out the rest. */
 .catalogue { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
@@ -949,6 +964,9 @@ main.valve > section > .no-results { padding: 0; color: #55534f; }
   .cart { height: auto; max-height: 88svh; padding: 20px 20px max(20px, env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; }
   .cart-foot { bottom: calc(-1 * max(20px, env(safe-area-inset-bottom))); margin: auto -20px calc(-1 * max(20px, env(safe-area-inset-bottom))); padding: 14px 20px max(20px, env(safe-area-inset-bottom)); }
   .cart-line { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "draw who price" "draw who qty"; gap: 8px 12px; }
+  .qty-fixed { justify-self: end; }
+  main.order > section { padding: 84px var(--edge) 64px; }
+  .order-page .cart { padding: 20px; border-radius: 16px; }
   /* On phones the valve page is one column, with the price and Add to cart before the drawing. */
   main.valve > section { padding: 84px var(--edge) 64px; }
   .valve-back { margin-bottom: 14px; }
