@@ -1,12 +1,13 @@
 // Components shared by the landing page and the stylebook. Each function takes the elements it works on, so both pages run the same code.
 
 const storeLink = (q) => `store/?q=${encodeURIComponent(q)}`;
+const valveLink = (name) => `valve/?v=${encodeURIComponent(name)}`;
 
-// A search result row shows the designation, type and price, and links to the valve in the store.
+// A search result row shows the designation, type and price, and links to the valve's page.
 function valveRow(valve, className) {
   const a = document.createElement('a');
   a.className = className;
-  a.href = storeLink(valve.name);
+  a.href = valveLink(valve.name);
   for (const [cls, text] of [['valve-name', valve.name], ['valve-type', valve.type], ['valve-price', valve.price]]) {
     const span = document.createElement('span');
     span.className = cls;
@@ -24,7 +25,7 @@ const valveOutlines = {
 };
 
 // Returns a valve card: a paper sheet with the designation and stock count, the type, the outline beside the spec rows, and the price with Add to cart.
-// The designation links to the valve in the store and its link covers the card, while Add to cart stays a separate control on top.
+// The designation links to the valve's page and its link covers the card, while Add to cart stays a separate control on top.
 // For a valve on sale, sale is 'beside', which puts the On sale tag beside the designation, or 'above' or 'above-more', which put it above the designation. Each shows the old price struck through.
 // 'above-more' is for the sale card in the hero when more than one valve is on sale: a round cart button adds the valve shown, and See more opens the valves on sale.
 function valveCard(valve, sale) {
@@ -36,7 +37,7 @@ function valveCard(valve, sale) {
     ? `<button class="pill pill-orange pill-small add cart-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10.3L20 8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></button><a class="pill pill-small pill-line" href="store/?sale">See more</a>`
     : '<button class="pill pill-orange pill-small add" type="button">Add to cart</button>';
   card.innerHTML = `
-    <div class="head"><span class="who"><a class="valve-name" href="${storeLink(valve.name)}"></a>${tag}</span><span class="stock"></span></div>
+    <div class="head"><span class="who"><a class="valve-name" href="${valveLink(valve.name)}"></a>${tag}</span><span class="stock"></span></div>
     <span class="valve-type"></span>
     <svg class="outline" viewBox="0 0 62 120" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${valveOutlines[valve.shape]}</svg>
     <dl class="spec"><dt>Heater</dt><dd></dd><dt>Base</dt><dd></dd><dt>Equivalent</dt><dd></dd></dl>
@@ -289,24 +290,22 @@ function filterSheet(root, update) {
 const closeButton = '<button class="close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button>';
 
 // Returns the open form of a valve card. It is larger, shows every spec row and has a close button.
-// Outside the store it has its own link to the valve in the store, because a click on a card opens this form instead of the store. In the store it has none until the datasheet pages exist.
-function openValveCard(valve, sale, inStore) {
+// Full details leads to the valve's page, because a plain click on a card opens this form instead of following the designation's link.
+function openValveCard(valve, sale) {
   const card = valveCard(valve, sale);
   card.classList.add('open');
-  if (!inStore) {
-    const link = document.createElement('a');
-    link.className = 'pill pill-small pill-line';
-    link.href = storeLink(valve.name);
-    link.textContent = 'Open in the store';
-    card.querySelector('.add').before(link);
-  }
+  const link = document.createElement('a');
+  link.className = 'pill pill-small pill-line';
+  link.href = valveLink(valve.name);
+  link.textContent = 'Full details';
+  card.querySelector('.add').before(link);
   card.insertAdjacentHTML('afterbegin', closeButton);
   return card;
 }
 
-// A plain click on a card in a carousel or in the store catalogue opens the card in a dialog over the darkened page. A click with Cmd, Ctrl, Shift or Alt still follows the designation's link to the store.
-// The dialog sits inside the container, so a click on its Add to cart reaches the container's click handler. inStore is true on the store page.
-function valveSheet(container, stock, inStore) {
+// A plain click on a card in a carousel or in the store catalogue opens the card in a dialog over the darkened page. A click with Cmd, Ctrl, Shift or Alt still follows the designation's link to the valve's page.
+// The dialog sits inside the container, so a click on its Add to cart reaches the container's click handler.
+function valveSheet(container, stock) {
   const sheet = document.createElement('dialog');
   sheet.className = 'valve-sheet';
   sheet.setAttribute('aria-label', 'Valve');
@@ -329,7 +328,7 @@ function valveSheet(container, stock, inStore) {
 
   function open(card) {
     const valve = stock.find((v) => v.name === card.querySelector('.valve-name').textContent);
-    sheet.replaceChildren(openValveCard(valve, card.classList.contains('sale') ? 'beside' : undefined, inStore));
+    sheet.replaceChildren(openValveCard(valve, card.classList.contains('sale') ? 'beside' : undefined));
     from = card;
     sheet.showModal();
     card.style.visibility = 'hidden';
@@ -498,7 +497,7 @@ function cartLine(valve, qty) {
   const most = parseInt(valve.stock, 10);
   line.innerHTML = `
     <svg class="outline" viewBox="0 0 62 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${valveOutlines[valve.shape]}</svg>
-    <div class="cart-who"><span class="valve-name"></span><span class="valve-type"></span><button class="remove" type="button">Remove</button></div>
+    <div class="cart-who"><a class="valve-name" href="${valveLink(valve.name)}"></a><span class="valve-type"></span><button class="remove" type="button">Remove</button></div>
     <div class="qty"><button class="less" type="button" aria-label="One fewer" aria-disabled="${qty <= 1}">−</button><span></span><button class="more" type="button" aria-label="One more" aria-disabled="${qty >= most}">+</button></div>
     <span class="valve-price">${valve.was ? '<span class="was"></span>' : ''}<span></span></span>`;
   line.querySelector('.valve-name').textContent = valve.name;

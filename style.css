@@ -751,6 +751,7 @@ html:has(.valve-sheet[open], .filter-sheet[open], .cart-drawer[open]) { overflow
 .cart-line .outline .dim { stroke: var(--orange); stroke-width: 1.4; }
 .cart-who { grid-area: who; display: grid; justify-items: start; }
 .cart-who .valve-name { font-size: 24px; line-height: 1; }
+.cart-who a.valve-name:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
 .cart-who .valve-type { color: #55534f; font-size: 14px; }
 .remove { font-size: 13px; }
 .qty { grid-area: qty; display: flex; align-items: center; height: 40px; border: 1px solid rgba(0, 0, 0, 0.35); border-radius: 999px; }

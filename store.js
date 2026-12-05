@@ -12,7 +12,7 @@
   });
   main.querySelector('.filters').elements.sale.checked = params.has('sale');
   filterSheet(main, update);
-  valveSheet(main, sampleStock, true);
+  valveSheet(main, sampleStock);
 
   const rail = document.querySelector('.top-rail');
   railSearch(rail, document.querySelector('.search-results'), sampleStock);
