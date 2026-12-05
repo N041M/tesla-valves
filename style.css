@@ -181,42 +181,35 @@ body > .rail-rim {
 .tracking.on-light .section-links a { color: #6b6965; }
 .tracking.on-light .section-links a.current, .tracking.on-light .section-links a:hover { color: var(--ink); }
 
-/* The lens sits under the link of the section in view. page.js moves it with the scroll and lets it settle when the scroll stops. */
-.rail-lens {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 40px;
-  border-radius: 999px;
-  opacity: 0;
-  pointer-events: none;
+/* The lens is the SVG shape that components.js draws under the link of the section in view, and inside the phone rail's lens. It is darker than the rail, with a bright bevelled rim, red and blue fringes at its ends and a highlight at the top left. */
+.lens-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 0.3s; }
+.lens-shape .body { fill: var(--lens-fill); }
+.lens-shape .ring { stroke: var(--lens-ring); }
+.lens-shape .clear { stop-color: #fff; stop-opacity: 0; }
+.lens-shape .shine { stop-color: var(--lens-shine); }
+.lens-shape .rim-lit { stop-color: var(--lens-rim-lit); }
+.lens-shape .rim-dim { stop-color: var(--lens-rim-dim); }
+.lens-shape .red { stop-color: var(--lens-red); }
+.lens-shape .blue { stop-color: var(--lens-blue); }
+
+.top-rail {
+  --lens-fill: rgba(0, 0, 0, 0.42);
+  --lens-ring: rgba(255, 255, 255, 0.14);
+  --lens-shine: rgba(255, 255, 255, 0.2);
+  --lens-rim-lit: rgba(255, 255, 255, 0.85);
+  --lens-rim-dim: rgba(255, 255, 255, 0.3);
+  --lens-red: rgba(255, 80, 50, 0.7);
+  --lens-blue: rgba(60, 150, 255, 0.7);
 }
 
-/* The phone rail's lens has the same glass. */
-.rail-lens, .lens-glass {
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.28),
-    inset 1.5px 1.5px 1px -0.5px rgba(255, 255, 255, 0.9),
-    inset -1.5px -1.5px 1px -0.5px rgba(255, 255, 255, 0.35),
-    inset 0 -6px 10px -6px rgba(0, 0, 0, 0.45);
-}
-
-.on-light .rail-lens, .on-light .lens-glass {
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.12),
-    inset 1.5px 1.5px 1px -0.5px #fff,
-    inset -1.5px -1.5px 1px -0.5px rgba(0, 0, 0, 0.14),
-    inset 0 -6px 10px -6px rgba(0, 0, 0, 0.14);
-}
-
-.settling .rail-lens {
-  transition:
-    transform 0.45s cubic-bezier(0.3, 1.35, 0.5, 1),
-    width 0.45s cubic-bezier(0.3, 1.35, 0.5, 1),
-    opacity 0.3s, background-color 0.3s, box-shadow 0.3s;
+.top-rail.on-light {
+  --lens-fill: rgba(0, 0, 0, 0.1);
+  --lens-ring: rgba(0, 0, 0, 0.12);
+  --lens-shine: rgba(255, 255, 255, 0.7);
+  --lens-rim-lit: #fff;
+  --lens-rim-dim: rgba(0, 0, 0, 0.14);
+  --lens-red: rgba(255, 80, 50, 0.45);
+  --lens-blue: rgba(60, 150, 255, 0.45);
 }
 
 /* While the search is open, one dark capsule holds the search field and the Shop button. The results panel under it has the capsule's width. */
@@ -335,9 +328,8 @@ body > .search-results {
 .lens.glassy { padding: 0 12px 0 14px; cursor: pointer; }
 .lens .name { font-family: var(--display); font-stretch: 125%; font-weight: 800; text-transform: uppercase; }
 
-/* The glass covers the whole lens and fades in, so it springs from the shop name's width to the section's width. */
-.lens-glass { position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity 300ms; }
-.glassy > .lens-glass { opacity: 1; }
+/* The glass covers the whole lens and fades in, so it follows the lens from the shop name's width to the section's width. */
+.lens:not(.glassy) > .lens-shape { opacity: 0; }
 
 /* The arrow shows only when the reader seems to want the sections, or while the list is open. It keeps its full size behind the lens's right edge, and the edge moves out over it as it fades in. It turns as a whole so every browser turns it about its centre. While hidden, the arrow and its margins take up 2 px, so the text keeps about 14 px to the right edge, as on the left. */
 .lens .chev {
@@ -358,6 +350,7 @@ body > .search-results {
 .lens.open .chev { transform: rotate(180deg); }
 
 .tx { position: relative; height: 22px; overflow-x: visible; overflow-y: clip; transition: width 450ms var(--spring); }
+.tx.jumping { transition: none; }
 .tx > span { position: absolute; top: 0; left: 0; height: 22px; display: flex; align-items: center; white-space: nowrap; transition: transform 450ms var(--spring) 100ms, opacity 320ms var(--decel) 100ms, filter 320ms var(--decel) 100ms; }
 .tx > .from-below { transform: translateY(70%); opacity: 0; filter: blur(3px); transition: none; }
 .tx > .from-above { transform: translateY(-70%); opacity: 0; filter: blur(3px); transition: none; }
@@ -648,6 +641,6 @@ h2 {
 /* With reduced motion, the phone rail's parts fade in place and nothing moves, scales or blurs. */
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
   .top-rail, .top-rail .wordmark, .lens, .tx, .lens .chev { transition: none !important; }
-  .top-rail .wordmark .sym, .tx > span, .lens-glass, .menu { transform: none !important; filter: none !important; transition: opacity 150ms linear, visibility 0s 150ms !important; }
+  .top-rail .wordmark .sym, .tx > span, .lens-shape, .menu { transform: none !important; filter: none !important; transition: opacity 150ms linear, visibility 0s 150ms !important; }
   .menu.open { transition: opacity 150ms linear !important; }
 }

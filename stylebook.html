@@ -217,16 +217,17 @@
 
     <div class="wb-block" id="rail">
       <h3>Top rail</h3>
-      <p>The rail holds the logo, the section links, a search that expands and the Shop button. A glass lens sits under the link of the section in view. It is hidden on the first screen. The rail turns light with ink text over paper. The rail hides its search on the first screen, where the hero search is. The search appears together with the glass lens. While the search is open, one dark capsule holds the search field and the Shop button, and the results under it are as wide as the capsule. The Shop button then reads Search and opens the store with the search term. Below 1020 px the section links hide while the search is open, to make room, and return once the search has shrunk back. The user ruled out an orange scroll line along the bottom edge on 4 December 2026.</p>
+      <p>The rail holds the logo, the section links, a search that expands and the Shop button. A dark glass lens sits under the link of the section in view. It is darker than the rail and has a bright bevelled rim, red and blue fringes at its ends and a highlight at the top left. It is hidden on the first screen. When the section changes, the lens jumps to the next link. Its leading edge leaves first, and it pinches in at the middle as it crosses. It arrives narrower and taller than at rest and settles in 500 ms. A click on a link sends it straight to that link, past the sections the page scrolls through. With reduced motion it moves at once. On 5 December 2026 the user chose this look, L2, and this motion from the artifact "Rail section indicator". The motion follows Chris Gannon's Stretchy Toggle, which the user pointed to, with the concave middle the user asked for. The rail turns light with ink text over paper. The rail hides its search on the first screen, where the hero search is. The search appears together with the lens. While the search is open, one dark capsule holds the search field and the Shop button, and the results under it are as wide as the capsule. The Shop button then reads Search and opens the store with the search term. Below 1020 px the section links hide while the search is open, to make room, and return once the search has shrunk back. The user ruled out an orange scroll line along the bottom edge on 4 December 2026.</p>
       <div class="bench bench-film">
         <figure class="state state-wide"><figcaption>First screen</figcaption><div class="rail-slot" data-tucked="yes"></div></figure>
         <figure class="state state-wide"><figcaption>Scrolled, lens under Valves</figcaption><div class="rail-slot" data-state="scrolled" data-position="0"></div></figure>
+        <figure class="state state-wide"><figcaption>Click a link to see the jump</figcaption><div class="rail-slot" data-state="scrolled" data-position="1" data-live="yes"></div></figure>
         <figure class="state state-wide"><figcaption>Search open with results</figcaption><div class="rail-slot" data-state="scrolled" data-search="x"></div><div class="search-results glass" hidden></div></figure>
       </div>
       <div class="bench bench-paper">
         <figure class="state state-wide"><figcaption>On paper, lens under Contact</figcaption><div class="rail-slot" data-state="scrolled on-light" data-position="2"></div></figure>
       </div>
-      <p>On phones the links give way to a lens beside the logo. On the first screen it shows the shop name. From the store preview on, the logo folds away and the lens turns to glass with the name of the section in view. The search appears at the same moment, so it never sits beside the shop name. Tapping it opens the list of sections. Its arrow shows when the reader scrolls back up after reading at least a screen, or taps the page, and it hides after 24 px of scrolling down. When the search opens, its capsule grows over the lens and the lens fades out. On close the capsule shrinks back the same way and the lens fades in. On screens narrower than 304 px the shop name is left out, so Shop still fits.</p>
+      <p>On phones the links give way to a lens beside the logo. On the first screen it shows the shop name. From the store preview on, the logo folds away and the lens turns to glass with the name of the section in view. When the section changes, the glass stretches past the new name, pinches in and settles. The search appears at the same moment, so it never sits beside the shop name. Tapping it opens the list of sections. Its arrow shows when the reader scrolls back up after reading at least a screen, or taps the page, and it hides after 24 px of scrolling down. When the search opens, its capsule grows over the lens and the lens fades out. On close the capsule shrinks back the same way and the lens fades in. On screens narrower than 304 px the shop name is left out, so Shop still fits.</p>
       <div class="bench bench-film">
         <figure class="state state-phone"><figcaption>Phone, first screen</figcaption><div class="phone-frame"><iframe class="phone-rail" data-position="-1" data-tucked="yes" data-height="76" title="Phone rail, first screen"></iframe></div></figure>
         <figure class="state state-phone"><figcaption>Phone, scrolled to Valves</figcaption><div class="phone-frame"><iframe class="phone-rail" data-state="scrolled" data-position="0" data-height="76" title="Phone rail, scrolled to Valves"></iframe></div></figure>
@@ -266,7 +267,7 @@
 
     <div class="wb-block" id="card">
       <h3>Valve card</h3>
-      <p>Glass, 32 px corners on desktop and 24 px on phones. Designation in the display font, then type and price. The store preview shows them four in a row, two on tablets and phones.</p>
+      <p>Glass, 32 px corners on desktop and 24 px on phones. Designation in the display font, then type and price. The store preview shows them four in a row, two on tablets and phones. This is a placeholder. On 5 December 2026 the user turned it down and pointed to the datasheet sketch (B in <code>directions.html</code>) as inspiration. The variants are in the artifact "Valve card variants". The same day the user chose the paper Sheet card, take A from the artifact "Sheet card takes". It shows the designation and stock count, the type, the outline drawing beside the spec rows, and the price with an Add to cart button. Its corners are 20 px on desktop and 16 px on phones. The store preview is a carousel of eight cards that moves only when the visitor moves it. See all valves sits at the left end of the row under the cards and the arrows at the right end (M5 in the artifact "More valves and the sale card", chosen 5 December 2026).</p>
       <div class="bench">
         <figure class="state state-wide"><figcaption>Four in a row</figcaption>
           <div class="cards"></div>
@@ -335,7 +336,8 @@
     <h2>Open questions</h2>
     <p>Interface, in this order:</p>
     <ol>
-      <li>Valve card layout, the same card in the store preview and the store</li>
+      <li>The sale card on the first screen and on phones</li>
+      <li>Build the rail button change: Add to cart on the landing page turns Shop into a cart icon with the count, and the button reads Search while the rail search is open and returns to the cart when it closes. Every change uses C3 Stretch from the artifact "Shop turns into Cart" (chosen 5 December 2026): the button stretches 22 px past its new width, thins a little and snaps back in 520 ms while the labels blur across.</li>
       <li>Footer</li>
       <li>The store page: catalogue layout, filters, cart</li>
       <li>The datasheet page for each valve</li>
@@ -345,9 +347,9 @@
       <li>What About covers</li>
       <li>The wording on the valve cards, and how many cards the store preview shows</li>
     </ul>
-    <p>Ideas to come back to:</p>
+    <p>Peeking card:</p>
     <ul>
-      <li>A store card that pokes in at an angle from the right edge of the first screen, to point to valves on sale or other offers. The user set it aside on 5 December 2026 and kept the current landing page.</li>
+      <li>A store card that pokes in at an angle from the right edge of the first screen, to point to valves on sale. On 5 December 2026 the user chose P1 from the artifact "Corners, carousel and peeking card", with the card further off the screen than drawn. It slides fully onto the screen only when the pointer rests on it on purpose, and then it may cover other parts of the hero. It must stay clear of the rail at every screen size. It has a cart button that adds the valve shown and a See more button for the other valves on sale. When only one valve is on sale it has the Add to cart button alone. It always shows the full spec rows. On phones the sale card comes first in the store preview instead, with Add to cart alone, because See all valves sits right under the carousel. On that phone card the On sale tag sits beside the designation, so the card is as tall as the other cards. The sale card in the hero on desktop keeps the tag in its top padding. On phones the hero keeps its height and its text sits at the bottom of it, so the space goes above the title rather than under the search (G1, chosen 5 December 2026).</li>
     </ul>
   </section>
 
@@ -355,13 +357,11 @@
     <header class="top-rail glass">
       <a class="wordmark" href="#rail" aria-label="Tesla Valves"><svg class="sym" aria-hidden="true"><use href="#valve"/></svg><span class="mark-name">Tesla Valves</span></a>
       <nav class="section-links" aria-label="Sections">
-        <span class="rail-lens" aria-hidden="true"></span>
         <a href="#rail">Valves</a>
         <a href="#rail">About</a>
         <a href="#rail">Contact</a>
       </nav>
       <button class="lens" type="button" aria-haspopup="true" aria-expanded="false">
-        <span class="lens-glass"></span>
         <span class="tx"></span>
         <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
       </button>
@@ -410,6 +410,16 @@
         }
         slot.append(rail);
         placePhoneLens(rail, +(slot.dataset.position ?? -1), null);
+        if (slot.dataset.live) {
+          const links = [...rail.querySelectorAll('.section-links a')];
+          rail.querySelector('.section-links').addEventListener('click', (e) => {
+            const a = e.target.closest('a');
+            if (!a) return;
+            e.preventDefault();
+            slot.dataset.position = links.indexOf(a);
+            moveLens(rail, +slot.dataset.position);
+          });
+        }
       }
       const placeAll = () => slots.forEach((slot) => {
         const rail = slot.querySelector('.top-rail');

@@ -5,14 +5,14 @@
   const rail = document.querySelector('.top-rail');
   railSearch(rail, document.querySelector('.search-results'), sampleStock);
 
-  // The rail shows which section is in view. The lens follows the scroll and settles on the nearest section when the scroll stops.
+  // The rail shows which section is in view. The lens jumps to the next link as the scroll passes from one section to the next, and to the nearest section's link when the scroll stops.
   const sections = ['valves', 'about', 'contact'].map((id) => document.getElementById(id));
 
   // Returns -1 at the top of the hero, 0 at the store preview, 1 at About and 2 at Contact.
   function scrollPosition() {
     const y = scrollY + innerHeight * 0.4;
     const tops = sections.map((s) => s.getBoundingClientRect().top + scrollY);
-    // The lens fades in over the last half screen before the reading line reaches the store preview. Its fade starts no earlier than the top of the page, because the preview starts less than half a screen below the reading line there.
+    // Between the hero and the store preview the position runs from -1 to 0 over the last half screen before the reading line reaches the preview. That stretch starts no earlier than the top of the page, because the preview starts less than half a screen below the reading line there. The lens appears halfway through it.
     const fadeIn = Math.max(tops[0] - innerHeight * 0.5, innerHeight * 0.4);
     if (y < tops[0]) return -1 + Math.max(0, (y - fadeIn) / (tops[0] - fadeIn));
     for (let i = 0; i < tops.length - 1; i++) {
@@ -31,21 +31,40 @@
   // The top rail switches to its light style while the paper section is under the middle of the rail.
   const contact = document.querySelector('.contact');
 
+  // A click on a section link sends the lens straight to that link, so it does not stop at the sections the page scrolls past. The scroll takes the lens back once the page reaches that section or stops scrolling.
+  const links = [...rail.querySelectorAll('.section-links a')];
+  let heading = null;
+  rail.querySelector('.section-links').addEventListener('click', (e) => {
+    const a = e.target.closest('a');
+    if (!a) return;
+    heading = links.indexOf(a);
+    moveLens(rail, heading);
+    tuckSearch();
+  });
+
   let settle;
+  function place(p) {
+    if (heading !== null && (p <= -0.5 || Math.round(p) !== heading)) return;
+    heading = null;
+    placeLens(rail, p);
+    tuckSearch();
+  }
   function onScroll() {
     const paper = contact.getBoundingClientRect();
     rail.classList.toggle('on-light', paper.top <= 40 && paper.bottom > 40);
-    rail.classList.remove('settling');
     rail.classList.toggle('scrolled', scrollY > 8);
-    placeLens(rail, scrollPosition());
-    tuckSearch();
+    place(scrollPosition());
     clearTimeout(settle);
     settle = setTimeout(() => {
-      rail.classList.add('settling');
-      placeLens(rail, Math.round(scrollPosition()));
-      tuckSearch();
+      if (!('onscrollend' in window)) heading = null;
+      place(Math.round(scrollPosition()));
     }, 140);
   }
+  // A smooth scroll can pause for longer than the settle timer, so browsers with the scrollend event wait for it before the scroll takes the lens back.
+  addEventListener('scrollend', () => {
+    heading = null;
+    place(Math.round(scrollPosition()));
+  });
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
   onScroll();
