@@ -17,7 +17,7 @@
     .book-title { font-size: clamp(40px, 6vw, 72px); margin-bottom: 8px; }
     .updated { color: #a6a6a6; }
     .book section { padding: 56px 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
-    .book h2 { font-size: 24px; margin-bottom: 24px; }
+    .book section > h2 { font-size: 24px; margin-bottom: 24px; }
     .book p { max-width: 64ch; }
     .book p a, .book td a { text-decoration: underline; }
     .note { color: #a6a6a6; }
@@ -99,7 +99,7 @@
       <tr><th>Valve pages</th><td>Each valve gets its own page in the datasheet style: paper background, measured line drawing of the valve and its base, spec table. Sketch B in the directions page.</td></tr>
       <tr><th>Valve data</th><td>For each valve the owner can give the information that is public for its designation, and his own test results for the valves in stock. The user said so on 5 December 2026. The fields on the cards and pages are not chosen yet.</td></tr>
       <tr><th>Landing order</th><td>Hero, store preview, About, Contact. The user moved the store preview up on 5 December 2026, so the tops of its valve cards show at the bottom of the first screen and people can see that the page goes on.</td></tr>
-      <tr><th>About</th><td>Content not decided yet</td></tr>
+      <tr><th>About</th><td>The heading on the left and the text on the right, on black (S1 Two columns, chosen from the artifact "About options" on 5 December 2026). The text will say who owns the stock and how it came together. It waits for those facts.</td></tr>
       <tr><th>Store preview</th><td>Eight valves from the stock as valve cards in a carousel, with See all valves and the arrows under it. On phones the first valve on sale leads the row. The Valve card component shows both.</td></tr>
       <tr><th>Search</th><td>Results drop down under the rail as you type. Picking one opens it in the store.</td></tr>
       <tr><th>Paper section</th><td>Contact. The user left this choice open, and a form reads best on a light background.</td></tr>
@@ -199,6 +199,7 @@
       <li><a href="#search-results">Search results</a></li>
       <li><a href="#hero-search">Hero search</a></li>
       <li><a href="#card">Valve card</a></li>
+      <li><a href="#about">About</a></li>
       <li><a href="#contact">Contact form</a></li>
       <li><a href="#footer">Footer</a></li>
     </ul>
@@ -293,6 +294,22 @@
       </div>
     </div>
 
+    <div class="wb-block" id="about">
+      <h3>About</h3>
+      <p>The heading on the left and the text on the right, on black. On phones the text goes under the heading. The text will say who owns the stock and how it came together.</p>
+      <div class="bench">
+        <figure class="state state-wide"><figcaption>About</figcaption>
+          <div class="about">
+            <h2>Lorem ipsum</h2>
+            <div class="about-text">
+              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+              <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.</p>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </div>
+
     <div class="wb-block" id="contact">
       <h3>Contact form</h3>
       <p>Phone and postal address beside a form with name, email and message, on paper. The message field has no resize handle. It grows with its text from five lines to twelve, and then scrolls. The form does not send anything yet.</p>
@@ -373,7 +390,7 @@
     </ol>
     <p>Content, after the interface:</p>
     <ul>
-      <li>What About covers</li>
+      <li>The facts for About: who owns the stock and how it came together</li>
       <li>The wording on the valve cards, and how many cards the store preview shows</li>
     </ul>
   </section>
