@@ -58,7 +58,7 @@ body > .grain {
   .peek { transition: none; }
 }
 
-header, main { position: relative; z-index: 2; }
+header, main, footer { position: relative; z-index: 2; }
 
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--orange);
@@ -648,6 +648,22 @@ h2 {
 .contact-form input { border-radius: 999px; }
 .contact-form .pill { justify-self: start; }
 
+/* Footer: one row on an orange band. The text is ink, because white on the orange fails WCAG AA contrast. */
+.site-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 40px;
+  padding: 28px var(--edge) 32px;
+  background: var(--orange);
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.site-foot nav { display: flex; flex-wrap: wrap; gap: 8px 24px; flex: 1 1 auto; }
+.site-foot nav a:hover { text-decoration: underline; }
+.foot-copy { font-size: 13px; opacity: 0.8; }
+
 /* Below 1020 px the section links and the open search do not fit side by side, so the links give way while the search is open. They return once the search has shrunk back. */
 @media (max-width: 1020px) {
   .section-links { transition: position 0s 0.25s allow-discrete, visibility 0s 0.25s; }
@@ -712,6 +728,10 @@ h2 {
   .card .tag { padding: 2px 8px; font-size: 11px; }
   .card .pill-line { flex: 1 1 0; padding: 0 14px; }
   .contact { grid-template-columns: 1fr; gap: 40px; }
+  /* On phones the links wrap under the logo, and each link is a 44 px tall tap target. */
+  .site-foot { display: grid; justify-items: start; gap: 20px; }
+  .site-foot nav { row-gap: 0; }
+  .site-foot nav a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
 /* On phones shorter than 680 px the hero's text would push the cards below the first screen, so its gaps close a little. */

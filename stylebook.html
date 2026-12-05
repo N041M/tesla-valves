@@ -107,6 +107,7 @@
       <tr><th>First screen</th><td>Hero sketch 3 with a full-bleed film under the grain in place of the valve render. A headline, one line of text, the Browse the valves button and a search field the same height, all centred on the screen. The centred layout was chosen on 5 December 2026 over a left column and a split layout. The hero ends above the bottom of the first screen, so the store preview heading and the top 80 px of its valve cards show under it. On phones the hero's text sits at the bottom of the hero, so any spare room goes above the title (G1, chosen 5 December 2026). On phones shorter than 680 px the gaps in the hero close from 28 px to 20 px, so the cards still show. The film fades into black at the bottom of the hero. The user ruled out a Scroll label and showing the start of About on the first screen on 5 December 2026.</td></tr>
       <tr><th>Hero film</th><td>Public-domain archive footage of American radio and record factories and valves, from the Prelinger collection on archive.org. It does not show TESLA, and the page must not say or suggest that it does.</td></tr>
       <tr><th>Order of work</th><td>The details of the interface are settled before any content. Each component is built and checked on its own first, and only then placed on the page. The user decided both on 4 December 2026.</td></tr>
+      <tr><th>Footer</th><td>One row on an orange band under Contact: the one-colour logo, links to Shop, Valves, About, Contact, Delivery, Returns, Terms and Privacy, and the copyright line. The user chose this as E1 on orange from the artifact "Footer options" on 5 December 2026. The user asked for the Delivery, Returns, Terms and Privacy links now, so they lead to pages that do not exist yet. Whether the store and datasheet pages get the same footer is not decided yet.</td></tr>
       <tr><th>Structure</th><td>Two parts. A landing page holds the hero, a store preview, About and Contact, and leads people to the store. A separate store holds the catalogue with filters and the cart.</td></tr>
     </table>
   </section>
@@ -161,7 +162,7 @@
       <tr><th>Name</th><td>Live text in the display face, 15 px on the rail</td></tr>
       <tr><th>Symbol</th><td>1.3 times the name's font size, set 0.6 of the font size before the name. It grows with the name.</td></tr>
       <tr><th>Colour</th><td>The valve takes the text colour, white on black and ink on paper. The glow is orange.</td></tr>
-      <tr><th>One colour</th><td>The glow is cut out of the valve, so the background shows through it. Use it for printing in one ink.</td></tr>
+      <tr><th>One colour</th><td>The glow is cut out of the valve, so the background shows through it. Use it for printing in one ink. The footer uses it too, because the glow would disappear on the orange band.</td></tr>
       <tr><th>Phones</th><td>At 760 px and narrower the logo is the symbol alone. On the first screen the rail's lens shows the name beside it, and the symbol folds away once the lens shows a section. The link keeps Tesla Valves as its label for screen readers.</td></tr>
       <tr><th>Clear space</th><td>Keep a space as high as the capital letters of the name free on every side</td></tr>
       <tr><th>Minimum size</th><td>16 px for the symbol</td></tr>
@@ -199,6 +200,7 @@
       <li><a href="#hero-search">Hero search</a></li>
       <li><a href="#card">Valve card</a></li>
       <li><a href="#contact">Contact form</a></li>
+      <li><a href="#footer">Footer</a></li>
     </ul>
     <div class="wb-block" id="pill">
       <h3>Pill button</h3>
@@ -308,6 +310,20 @@
         </figure>
       </div>
     </div>
+
+    <div class="wb-block" id="footer">
+      <h3>Footer</h3>
+      <p>One row on an orange band at the bottom of the page. The text is ink, because white on the orange fails WCAG AA contrast. The logo is the one-colour version, because its orange glow would disappear on the band. On phones the links wrap under the logo and each link is a 44 px tall tap target.</p>
+      <div class="bench">
+        <figure class="state state-wide"><figcaption>Footer</figcaption>
+          <footer class="site-foot">
+            <a class="wordmark sym-mono" href="#footer" aria-label="Tesla Valves"><svg class="sym" aria-hidden="true"><use href="#valve"/></svg><span class="mark-name">Tesla Valves</span></a>
+            <nav aria-label="Footer"><a href="#footer">Shop</a><a href="#footer">Valves</a><a href="#footer">About</a><a href="#footer">Contact</a><a href="#footer">Delivery</a><a href="#footer">Returns</a><a href="#footer">Terms</a><a href="#footer">Privacy</a></nav>
+            <p class="foot-copy">© 2026 Tesla Valves</p>
+          </footer>
+        </figure>
+      </div>
+    </div>
   </section>
 
   <section>
@@ -352,8 +368,7 @@
     <h2>Open questions</h2>
     <p>Interface, in this order:</p>
     <ol>
-      <li>Footer</li>
-      <li>The store page: catalogue layout, filters, cart</li>
+      <li>The store page: catalogue layout, filters, cart, and whether it has the same footer as the landing page</li>
       <li>The datasheet page for each valve</li>
     </ol>
     <p>Content, after the interface:</p>
