@@ -11,3 +11,10 @@ const sampleStock = [
   { name: 'XY07', type: 'Dolor sit', price: '£6.50', heater: 'X.X V', base: 'XZ', equiv: 'XX00', stock: '9 in stock', shape: 'mini' },
   { name: 'XY08', type: 'Lorem ipsum', price: '£15.00', heater: 'XX V', base: 'XX', equiv: 'XX00', stock: '1 in stock', shape: 'tall' },
 ];
+
+// Placeholder valve page values until the valve data exists. Each valve in stock gets a made-up Orange tester result: Good, Worn or Fail with a value from 1 to 15.
+const sampleTests = [['Good', 13], ['Good', 12], ['Worn', 7], ['Good', 11], ['Good', 14], ['Worn', 6], ['Good', 10], ['Fail', 3]];
+for (const valve of sampleStock) {
+  Object.assign(valve, { anode: 'XXX V', current: 'XX mA', dissipation: 'X.X W' });
+  valve.tests = Array.from({ length: parseInt(valve.stock, 10) }, (_, i) => sampleTests[i % sampleTests.length]);
+}

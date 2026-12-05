@@ -774,6 +774,44 @@ html:has(.valve-sheet[open], .filter-sheet[open], .cart-drawer[open]) { overflow
 
 main.store > section { min-height: 100svh; padding: 112px var(--edge) 96px; }
 
+/* Valve page: paper from top to bottom. The outline and base sit on the left, and the designation, price, Add to cart and specifications on the right. The test results run across the page under them. */
+main.valve { color: var(--ink); }
+main.valve > section { max-width: 1240px; min-height: 100svh; margin: 0 auto; padding: 112px var(--edge) 96px; }
+.valve-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 20px; font-size: 15px; color: #55534f; }
+.valve-back:hover { color: var(--ink); }
+.valve-back svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+main.valve > section > .no-results { padding: 0; color: #55534f; }
+.valve-page { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; align-items: start; }
+.valve-page h1 { max-width: none; font-size: clamp(48px, 7vw, 96px); line-height: 0.9; }
+.valve-page h2 { margin-bottom: 12px; font-size: 20px; }
+.valve-page figure { margin: 0; }
+.valve-page figcaption { margin-top: 8px; font-family: var(--mono); font-size: 12px; color: #55534f; }
+.valve-page svg { display: block; fill: none; stroke: currentColor; }
+.valve-page svg :is(path, rect, circle) { vector-effect: non-scaling-stroke; stroke-width: 1.4px; }
+.valve-page svg .dim { stroke: var(--orange); stroke-width: 1px; }
+.valve-page svg text { fill: currentColor; stroke: none; font-family: var(--mono); }
+.valve-page .outline text { font-size: 4px; }
+.valve-page .base text { font-size: 6.5px; }
+.valve-art { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 32px 24px; }
+.valve-page .outline { width: auto; height: 400px; }
+.valve-page .base { width: 160px; height: 160px; }
+.valve-page .valve-type { margin-top: 10px; font-size: 20px; color: var(--ink); }
+.valve-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 28px; }
+.valve-buy .valve-price { font-size: 28px; font-weight: 500; }
+.valve-buy .was { margin-right: 10px; color: #55534f; font-weight: 400; text-decoration: line-through; }
+.valve-buy .stock { font-family: var(--mono); font-size: 14px; color: #55534f; }
+.valve-buy .add { margin-left: auto; }
+.valve-specs { margin-top: 40px; }
+.valve-page .spec { display: grid; grid-template-columns: auto 1fr; font-family: var(--mono); font-size: 14px; }
+.valve-page .spec :is(dt, dd) { padding: 10px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.22); }
+.valve-page .spec dd { margin: 0; text-align: right; }
+.valve-tests { grid-column: 1 / -1; }
+.valve-tests p { margin: -4px 0 12px; font-size: 14px; color: #55534f; }
+.valve-tests table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 14px; }
+.valve-tests th { padding: 8px 0; border-bottom: 1px solid var(--ink); font: 500 13px var(--sans); color: #55534f; text-align: left; }
+.valve-tests td { padding: 10px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.22); }
+.valve-tests :is(th, td):last-child { text-align: right; }
+
 /* Below 1020 px the section links and the open search do not fit side by side, so the links give way while the search is open. They return once the search has shrunk back. */
 @media (max-width: 1020px) {
   .section-links { transition: position 0s 0.25s allow-discrete, visibility 0s 0.25s; }
@@ -866,6 +904,21 @@ main.store > section { min-height: 100svh; padding: 112px var(--edge) 96px; }
   .cart-drawer { inset: auto 0 0; width: 100%; max-height: 88svh; }
   .cart { height: auto; max-height: 88svh; padding: 20px 20px max(20px, env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; }
   .cart-line { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "draw who price" "draw who qty"; gap: 8px 12px; }
+  /* On phones the valve page is one column, with the price and Add to cart before the drawing. */
+  main.valve > section { padding: 84px var(--edge) 64px; }
+  .valve-back { margin-bottom: 14px; }
+  .valve-page { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .valve-info { display: contents; }
+  .valve-title, .valve-buy { order: 1; }
+  .valve-buy { margin-top: -12px; }
+  .valve-art { order: 2; }
+  .valve-specs { order: 3; margin-top: 0; }
+  .valve-tests { order: 4; margin-top: 8px; }
+  .valve-page h1 { font-size: 52px; }
+  .valve-page .valve-type { margin-top: 6px; font-size: 17px; }
+  .valve-buy .valve-price { font-size: 24px; }
+  .valve-page .outline { height: 300px; }
+  .valve-page .base { width: 110px; height: 110px; }
 }
 
 /* On phones shorter than 680 px the hero's text would push the cards below the first screen, so its gaps close a little. */

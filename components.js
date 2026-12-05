@@ -77,6 +77,57 @@ function valveCatalogue(catalogue, valves) {
   }
 }
 
+// The number of pins on the base of each outline in valveOutlines.
+const outlinePins = { tall: 4, mini: 5, bulb: 4 };
+
+// Draws a base seen from below, with its pins spread round a ring and numbered in order. Like the outlines, it is a drawing of a kind of base, not a measured one.
+function baseDrawing(pins) {
+  const ring = Array.from({ length: pins }, (_, i) => {
+    const a = ((-120 + (i * 240) / (pins - 1)) * Math.PI) / 180;
+    const x = (50 + 28 * Math.sin(a)).toFixed(1);
+    const y = (50 - 28 * Math.cos(a)).toFixed(1);
+    return `<circle cx="${x}" cy="${y}" r="6.5"/><text x="${x}" y="${(+y + 2.2).toFixed(1)}" text-anchor="middle">${i + 1}</text>`;
+  }).join('');
+  return `<svg class="base" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><path d="M50 6v8"/>${ring}</svg>`;
+}
+
+// Returns the content of a valve's page: the outline and base on the left, and the designation, type, price, stock, Add to cart and specifications on the right.
+// Under them a table gives the test result of each valve in stock. The measurements on the outline read XX mm until the valve data exists.
+function valvePage(valve) {
+  const page = document.createElement('div');
+  page.className = 'valve-page';
+  page.innerHTML = `
+    <div class="valve-art">
+      <figure><svg class="outline" viewBox="0 0 84 126" aria-hidden="true">${valveOutlines[valve.shape]}<text x="59" y="58">XX mm</text><text x="30" y="124" text-anchor="middle">XX mm</text></svg><figcaption>Outline</figcaption></figure>
+      <figure>${baseDrawing(outlinePins[valve.shape])}<figcaption>Base from below</figcaption></figure>
+    </div>
+    <div class="valve-info">
+      <div class="valve-title"><h1 class="valve-name"></h1><p class="valve-type"></p></div>
+      <div class="valve-buy"><span class="valve-price">${valve.was ? '<span class="was"></span>' : ''}<span></span></span><span class="stock"></span><button class="pill pill-orange add" type="button">Add to cart</button></div>
+      <div class="valve-specs"><h2>Specifications</h2><dl class="spec"></dl></div>
+    </div>
+    <div class="valve-tests"><h2>Test results</h2><p>Orange Valve Tester MKII, values from 1 to 15</p><table><thead><tr><th>Valve</th><th>Result</th><th>Value</th></tr></thead><tbody></tbody></table></div>`;
+  page.querySelector('.valve-name').textContent = valve.name;
+  page.querySelector('.valve-type').textContent = valve.type;
+  page.querySelector('.valve-price > span:last-child').textContent = valve.price;
+  if (valve.was) page.querySelector('.was').textContent = valve.was;
+  page.querySelector('.stock').textContent = valve.stock;
+  const rows = [['Heater', valve.heater], ['Anode voltage', valve.anode], ['Anode current', valve.current], ['Dissipation', valve.dissipation], ['Base', valve.base], ['Equivalents', valve.equiv]];
+  page.querySelector('.spec').append(...rows.flatMap(([term, value]) => {
+    const dt = document.createElement('dt');
+    const dd = document.createElement('dd');
+    dt.textContent = term;
+    dd.textContent = value;
+    return [dt, dd];
+  }));
+  page.querySelector('tbody').append(...valve.tests.map((test, i) => {
+    const tr = document.createElement('tr');
+    for (const text of [i + 1, ...test]) tr.insertCell().textContent = text;
+    return tr;
+  }));
+  return page;
+}
+
 // The store's filter groups and the valve field each one reads. The groups are placeholders until the valve data is settled.
 const filterGroups = [['Type', 'type'], ['Base', 'base'], ['Heater', 'heater']];
 
@@ -486,7 +537,7 @@ function fillCart(panel, cart, find) {
   return n;
 }
 
-// Runs the cart. Add to cart on any card adds one more of that valve, up to the number in stock.
+// Runs the cart. Add to cart on any card or valve page adds one more of that valve, up to the number in stock.
 // Once something is in the cart the rail's button opens it in a drawer along the right edge, or a sheet from the bottom on phones. On the store page the button opens it even when the cart is empty.
 function cartDrawer(rail, stock, inStore) {
   const find = (name) => stock.find((v) => v.name === name);
@@ -516,9 +567,9 @@ function cartDrawer(rail, stock, inStore) {
   render();
 
   document.addEventListener('click', (e) => {
-    const add = e.target.closest('.card .add');
+    const add = e.target.closest('.card .add, .valve-page .add');
     if (!add) return;
-    const name = add.closest('.card').querySelector('.valve-name').textContent;
+    const name = add.closest('.card, .valve-page').querySelector('.valve-name').textContent;
     const line = cart.find((l) => l.name === name);
     if (!line) cart.push({ name, qty: 1 });
     else if (line.qty < parseInt(find(name).stock, 10)) line.qty += 1;
