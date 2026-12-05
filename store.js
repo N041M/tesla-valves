@@ -6,7 +6,8 @@
   const catalogue = main.querySelector('.catalogue');
   const params = new URLSearchParams(location.search);
   main.querySelector('.store-head .hero-search').elements.q.value = params.get('q') ?? '';
-  const update = storeCatalogue(main, sampleStock, document.getElementById('sort-menu'), () => {
+  // The catalogue runs from the body, so the rail's Sort opens the same sort list as the page's.
+  const update = storeCatalogue(document.body, sampleStock, document.getElementById('sort-menu'), () => {
     onScroll();
     dispatchEvent(new Event('pagechange'));
   });
@@ -24,21 +25,35 @@
   document.fonts.ready.then(placeDesktopLens);
   addEventListener('resize', placeDesktopLens);
 
-  // On phones the lens reads Valves once the page has scrolled, and it opens the list of sections. Its arrow always shows on the Valves lens, because the list is the way back to the landing page.
+  // On phones the rail shows the logo and the shop name until the tools take their place.
   const lens = rail.querySelector('.lens');
-  const menu = document.querySelector('.menu');
-  menuLenses(menu);
-  sectionMenu(rail, menu);
-  placeValvesLens(rail);
-  lens.classList.add('armed');
   const tx = lens.querySelector('.tx');
+  placePhoneLens(rail, -1, null);
   new ResizeObserver(() => fitLabel(tx)).observe(lens);
   document.fonts.ready.then(() => fitLabel(tx));
 
-  // The rail's search appears once the page's own search field has passed under the rail.
+  // Once the page's own search and Sort have passed under the rail, or its Filters and Sort on phones, the rail shows its search, Filters and Sort in their place.
+  // The rail's Filters opens the filter column in a list under it on desktop, and the Filters sheet on phones.
   const search = rail.querySelector('.search');
-  const pageSearch = main.querySelector('.store-head .hero-search');
-  new IntersectionObserver(([entry]) => search.classList.toggle('tucked', entry.isIntersecting), { rootMargin: '-80px 0px 0px 0px' }).observe(pageSearch);
+  const phone = matchMedia('(max-width: 760px)');
+  const pageTools = () => main.querySelector(phone.matches ? '.store-tools' : '.store-head .hero-search');
+  function placeTools() {
+    const passed = pageTools().getBoundingClientRect().bottom < 80;
+    search.classList.toggle('tucked', !passed);
+    rail.classList.toggle('tools-on', passed);
+    rail.classList.toggle('logo-off', passed && phone.matches);
+    if (!passed) setFilterList(false);
+  }
+  menuLenses(rail.querySelector('.rail-tools'));
+  const railFilters = rail.querySelector('.rail-filters');
+  const setFilterList = filterList(railFilters, document.getElementById('filter-menu'), main);
+  railFilters.addEventListener('click', () => {
+    if (phone.matches) main.querySelector('.store-tools .open-filters').click();
+    else setFilterList(railFilters.getAttribute('aria-expanded') !== 'true');
+  });
+  addEventListener('scroll', placeTools, { passive: true });
+  addEventListener('resize', placeTools);
+  placeTools();
 
   // The rail blurs once the page scrolls, and turns light while the cards are under its middle.
   function onScroll() {

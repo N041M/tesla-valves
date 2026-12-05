@@ -187,7 +187,7 @@ function sortList(menu, current) {
 
 // Runs a store catalogue: fills its filters from the stock and shows the valves that match its search field and ticked filters, in the chosen sort order, again whenever one of them changes.
 // The search field filters as you type, so the search form does not leave the page. Returns the function that shows the matches, which calls onChange after each change.
-// The sort list opens under the Sort button that was pressed, with its right edge under the button's, and scrolls with the page. A pick, Esc and a click elsewhere close it.
+// The sort list opens under the Sort button that was pressed, with its right edge under the button's, and scrolls with the page. Opened from the rail it stays under the rail and closes once the page has moved 48 px. A pick, Esc and a click elsewhere close it.
 function storeCatalogue(root, stock, menu, onChange) {
   const filters = root.querySelector('.filters');
   const search = root.querySelector('.store-head .hero-search');
@@ -195,6 +195,7 @@ function storeCatalogue(root, stock, menu, onChange) {
   const sorts = [...root.querySelectorAll('.sort')];
   let order = 0;
   let from = null;
+  let openedAt = 0;
   valveFilters(filters, stock);
   sortList(menu, order);
 
@@ -208,9 +209,12 @@ function storeCatalogue(root, stock, menu, onChange) {
     menu.classList.toggle('open', Boolean(button));
     for (const b of sorts) b.setAttribute('aria-expanded', b === button);
     if (!button) return;
+    openedAt = scrollY;
+    const pinned = Boolean(button.closest('.top-rail'));
+    menu.classList.toggle('pinned', pinned);
     const r = button.getBoundingClientRect();
-    const p = menu.offsetParent.getBoundingClientRect();
-    menu.style.top = `${r.bottom + 8 - p.top}px`;
+    const p = pinned ? { top: 0, left: 0 } : menu.offsetParent.getBoundingClientRect();
+    menu.style.top = `${(pinned ? button.closest('.top-rail') : button).getBoundingClientRect().bottom + 8 - p.top}px`;
     menu.style.left = `${Math.max(16, r.right - menu.offsetWidth) - p.left}px`;
   }
 
@@ -221,7 +225,7 @@ function storeCatalogue(root, stock, menu, onChange) {
     const rows = [...menu.children];
     order = rows.indexOf(row);
     for (const r of rows) r === row ? r.setAttribute('aria-current', 'true') : r.removeAttribute('aria-current');
-    root.querySelector('.store-head .sort').firstChild.data = `Sort: ${sortOrders[order][0]}`;
+    for (const name of root.querySelectorAll('.sort-name')) name.textContent = `: ${sortOrders[order][0]}`;
     const button = from;
     openSort(null);
     button.focus();
@@ -235,6 +239,7 @@ function storeCatalogue(root, stock, menu, onChange) {
     button.focus();
   });
   addEventListener('resize', () => openSort(null));
+  addEventListener('scroll', () => { if (menu.classList.contains('pinned') && from && Math.abs(scrollY - openedAt) > 48) openSort(null); }, { passive: true });
 
   filters.addEventListener('change', update);
   search.addEventListener('input', update);
@@ -285,6 +290,32 @@ function filterSheet(root, update) {
   });
   sheet.querySelector('.show').addEventListener('click', motion.close);
   sheet.querySelector('.clear').addEventListener('click', () => { filters.reset(); update(); });
+}
+
+// The rail's Filters button opens the filter column in a list under the button. A blank box of the column's height keeps the cards in place while the column is in the list.
+// The list hangs 8 px under the rail and closes once the page has moved 48 px. A tick can shorten the page and so move it, which does not count. Esc and a click elsewhere close the list too. Returns setOpen(open).
+function filterList(button, menu, root) {
+  const filters = root.querySelector('.filters');
+  const slot = document.createElement('div');
+  let openedAt = 0;
+  function setOpen(open) {
+    button.setAttribute('aria-expanded', open);
+    menu.classList.toggle('open', open);
+    if (open) {
+      openedAt = scrollY;
+      slot.style.height = `${filters.offsetHeight}px`;
+      filters.replaceWith(slot);
+      menu.append(filters);
+      menu.style.top = `${button.closest('.top-rail').getBoundingClientRect().bottom + 8}px`;
+      menu.style.left = `${button.getBoundingClientRect().left}px`;
+    } else if (menu.contains(filters)) slot.replaceWith(filters);
+  }
+  document.addEventListener('click', (e) => { if (!button.contains(e.target) && !menu.contains(e.target)) setOpen(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  addEventListener('resize', () => setOpen(false));
+  filters.addEventListener('change', () => { openedAt = scrollY; });
+  addEventListener('scroll', () => { if (menu.classList.contains('open') && Math.abs(scrollY - openedAt) > 48) setOpen(false); }, { passive: true });
+  return setOpen;
 }
 
 const closeButton = '<button class="close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button>';

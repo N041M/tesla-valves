@@ -187,6 +187,21 @@ body > .rail-rim {
 .tracking.on-light .section-links a { color: #6b6965; }
 .tracking.on-light .section-links a.current, .tracking.on-light .section-links a:hover { color: var(--ink); }
 
+/* On the store page the rail's Filters and Sort take the place of the section links once the page's own controls have passed under the rail. */
+.top-rail > :is(.section-links, .rail-tools, .lens) { grid-row: 1; grid-column: 2; }
+.rail-tools { justify-self: start; display: flex; gap: 4px; margin-left: 16px; opacity: 0; visibility: hidden; }
+.tools-on > .rail-tools { opacity: 1; visibility: visible; transition: opacity 0.25s; }
+.tools-on > .section-links { visibility: hidden; }
+
+/* Filters and Sort look like the section links. The button whose list is open has the lens glass, as the current section's link has. */
+.rail-tools button { position: relative; isolation: isolate; height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 15px; cursor: pointer; }
+.rail-tools button::after { content: ""; position: absolute; inset: -2px; }
+.rail-tools button:hover { background: rgba(255, 255, 255, 0.1); }
+.on-light .rail-tools button:hover { background: rgba(0, 0, 0, 0.06); }
+/* The Sort button's rule for its arrow also reaches the glass, so the glass takes back its own size and stroke. */
+.rail-tools .lens-shape { z-index: -1; width: 100%; height: 100%; margin: 0; stroke: none; }
+.rail-tools button:not([aria-expanded="true"]) > .lens-shape { opacity: 0; }
+
 /* The lens is the SVG shape that components.js draws under the link of the section in view, inside the phone rail's lens, and under the current row of the phone section list. It has a soft bright rim and faint red and blue fringes at its ends. It is darker than the rail on dark sections and lighter than the rail on paper. */
 .lens-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 0.3s; }
 .lens-shape .body { fill: var(--lens-fill); }
@@ -404,6 +419,10 @@ body > .search-results {
 
 /* The sort list opens under the Sort button and is nearly opaque, so its rows read over the paper cards. */
 .sort-menu { z-index: 2; width: 240px; transform-origin: top right; background-color: rgba(18, 18, 18, 0.96); }
+
+/* Opened from the rail, the sort list and the filter list stay under the rail while the page scrolls. The filter list scrolls inside itself where the window is short. */
+.sort-menu.pinned { position: fixed; }
+.filter-menu { position: fixed; z-index: 2; width: 280px; max-height: calc(100vh - 104px); overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px; transform-origin: top left; background-color: rgba(18, 18, 18, 0.96); }
 
 /* The lens and its list are only on phones. */
 @media not all and (max-width: 760px) {
@@ -828,6 +847,11 @@ main.valve > section > .no-results { padding: 0; color: #55534f; }
 .valve-tests td { padding: 10px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.22); }
 .valve-tests :is(th, td):last-child { text-align: right; }
 
+/* Below 1100 px the rail's Filters and Sort and the open search do not fit side by side with the longest sort order, so Filters and Sort give way while the search is open. */
+@media (max-width: 1100px) {
+  .top-rail:has(.search.open) > .rail-tools { opacity: 0; visibility: hidden; transition: none; }
+}
+
 /* Below 1020 px the section links and the open search do not fit side by side, so the links give way while the search is open. They return once the search has shrunk back. */
 @media (max-width: 1020px) {
   .section-links { transition: position 0s 0.25s allow-discrete, visibility 0s 0.25s; }
@@ -850,6 +874,9 @@ main.valve > section > .no-results { padding: 0; color: #55534f; }
   }
 
   .section-links, .top-rail .mark-name { display: none; }
+  .rail-tools { margin-left: 0; }
+  .sort-name { display: none; }
+  .tools-on > .lens { opacity: 0; visibility: hidden; }
   .top-rail .wordmark { width: 1.3em; overflow: clip; margin-right: 10px; transition: width 450ms var(--spring), margin 450ms var(--spring); }
   .top-rail .wordmark .sym { transition: transform 320ms var(--decel) 80ms, opacity 320ms var(--decel) 80ms; }
 
