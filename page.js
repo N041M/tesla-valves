@@ -57,7 +57,13 @@
     const a = e.target.closest('a');
     if (!a) return;
     heading = links.indexOf(a);
+    // A click on the first screen shows the lens at once. Its 300 ms fade is for the lens appearing while the visitor scrolls, and a smooth scroll to a section takes about as long, so a faded lens would only show once the page had arrived.
+    const shape = rail.querySelector('.lens-shape');
+    shape.style.transition = 'none';
     moveLens(rail, heading);
+    // Reading the opacity makes the browser apply it before the transition comes back.
+    getComputedStyle(shape).opacity;
+    shape.style.transition = '';
     tuckSearch();
   });
 
