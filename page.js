@@ -101,6 +101,7 @@
   // On phones the lens shows the section in view and opens the list of sections.
   const lens = rail.querySelector('.lens');
   const menu = document.querySelector('.menu');
+  menuLenses(menu);
   let last = null;
   let picking = false;
 

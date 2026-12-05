@@ -192,7 +192,7 @@ body > .rail-rim {
 .tracking.on-light .section-links a { color: #6b6965; }
 .tracking.on-light .section-links a.current, .tracking.on-light .section-links a:hover { color: var(--ink); }
 
-/* The lens is the SVG shape that components.js draws under the link of the section in view, and inside the phone rail's lens. It has a soft bright rim and faint red and blue fringes at its ends. It is darker than the rail on dark sections and lighter than the rail on paper. */
+/* The lens is the SVG shape that components.js draws under the link of the section in view, inside the phone rail's lens, and under the current row of the phone section list. It has a soft bright rim and faint red and blue fringes at its ends. It is darker than the rail on dark sections and lighter than the rail on paper. */
 .lens-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 0.3s; }
 .lens-shape .body { fill: var(--lens-fill); }
 .lens-shape .ring { stroke: var(--lens-ring); }
@@ -203,7 +203,7 @@ body > .rail-rim {
 .lens-shape .red { stop-color: var(--lens-red); }
 .lens-shape .blue { stop-color: var(--lens-blue); }
 
-.top-rail {
+.top-rail, .menu {
   --lens-fill: rgba(0, 0, 0, 0.42);
   --lens-ring: rgba(255, 255, 255, 0.14);
   --lens-shine: rgba(255, 255, 255, 0.06);
@@ -213,7 +213,7 @@ body > .rail-rim {
   --lens-blue: rgba(60, 150, 255, 0.25);
 }
 
-.top-rail.on-light {
+.top-rail.on-light, .menu.light {
   --lens-fill: rgba(255, 255, 255, 0.6);
   --lens-ring: rgba(0, 0, 0, 0.1);
   --lens-shine: transparent;
@@ -397,9 +397,12 @@ body > .search-results {
 .menu.light { color: var(--ink); background-color: rgba(255, 255, 255, 0.85); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1), inset 1.5px 1.5px 1px -0.5px #fff; }
 
 /* The rows' 20 px corners are the panel's 28 px less its 8 px padding, as in the search results. */
-.menu a { height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 20px; opacity: 0.6; }
-.menu a[aria-current] { opacity: 1; background: rgba(255, 255, 255, 0.1); }
-.menu.light a[aria-current] { background: rgba(0, 0, 0, 0.06); }
+.menu a { position: relative; isolation: isolate; height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 20px; opacity: 0.6; }
+.menu a[aria-current] { opacity: 1; }
+
+/* Every row has its own lens glass, and only the current row shows it, so the list marks the section in view with the same glass as the rail's lens. */
+.menu a > .lens-shape { z-index: -1; }
+.menu a:not([aria-current]) > .lens-shape { opacity: 0; }
 
 /* The lens and its list are only on phones. */
 @media not all and (max-width: 760px) {

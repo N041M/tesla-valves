@@ -482,3 +482,14 @@ function placePhoneLens(rail, p, last) {
     if (t === 1) state.jumping = false;
   });
 }
+
+// Gives each row of the phone section list its own lens glass, which style.css shows under the current row only.
+// The list is not laid out on wide screens, so each glass is drawn again whenever its row changes size.
+function menuLenses(menu) {
+  for (const a of menu.querySelectorAll('a')) {
+    const draw = lensShape(a);
+    new a.ownerDocument.defaultView.ResizeObserver(() => {
+      draw(0, a.offsetWidth, a.offsetHeight / 2, a.offsetHeight, a.offsetHeight);
+    }).observe(a, { box: 'border-box' });
+  }
+}
