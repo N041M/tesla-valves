@@ -444,21 +444,21 @@ function fitLabel(tx) {
 
 // Shows where the visitor is on the phone rail: -1 is the first screen, where the lens shows the shop name, and 0, 1, 2 are the sections of the links in order.
 // From the first section on, the lens turns to glass and the logo folds away. last is the place shown before, or null the first time.
-// The phone lens does not travel. When it changes from one section to another, its glass stretches 18 px past the new name and pinches in, comes back narrower and taller, and settles.
+// The phone lens does not travel. When it changes from one section to another, its glass eases to the new name's width in 300 ms and keeps its pill shape.
 function placePhoneLens(rail, p, last) {
   const lens = rail.querySelector('.lens');
   if (!lensStates.has(lens)) {
     const shape = lensShape(lens);
-    // now is the glass as drawn: its right edge, height and neck. A jump starts from it, so a jump that interrupts another does not snap back to a pill first.
+    // now is the glass's right edge as drawn. A change starts from it, so a change that interrupts another does not jump to the old width first.
     const state = { jumping: false, stop: () => {}, now: null };
-    state.draw = (L, R, cy, h, neck) => {
-      state.now = { R, h, neck };
-      shape(L, R, cy, h, neck);
+    state.draw = (R) => {
+      state.now = R;
+      shape(0, R, LENS_HEIGHT / 2, LENS_HEIGHT, LENS_HEIGHT);
     };
     lensStates.set(lens, state);
     // The lens also changes width when its padding springs open and when its arrow shows or hides, so its glass follows whenever no jump is playing. The padding changes only the border box.
     new lens.ownerDocument.defaultView.ResizeObserver(() => {
-      if (!state.jumping) state.draw(0, lens.offsetWidth, LENS_HEIGHT / 2, LENS_HEIGHT, LENS_HEIGHT);
+      if (!state.jumping) state.draw(lens.offsetWidth);
     }).observe(lens, { box: 'border-box' });
   }
   const state = lensStates.get(lens);
@@ -469,20 +469,16 @@ function placePhoneLens(rail, p, last) {
   const jump = glass && lens.classList.contains('glassy') && tx.dataset.html !== html && !calmMotion();
   lens.classList.toggle('glassy', glass);
   rail.classList.toggle('logo-off', glass);
-  // During a jump the label's width changes at once and the glass alone carries the stretch.
+  // During a change the label's width changes at once and the glass alone eases to it.
   tx.classList.toggle('jumping', jump);
   rollLabel(tx, html, last === null || p > last ? 1 : -1, p < 0 || last < 0);
   const w1 = lens.offsetWidth;
-  const H = LENS_HEIGHT;
   state.stop();
   state.jumping = jump;
-  if (!jump) return state.draw(0, w1, H / 2, H, H);
-  const from = state.now ?? { R: w0, h: H, neck: H };
-  state.stop = playFrames([
-    [0, from.R, from.h, from.neck], [0.4, w1 + 18, 0.92 * H, 0.55 * H], [0.7, w1 - 4, 1.1 * H, 1.08 * H], [0.88, w1 + 1, 0.97 * H, 0.99 * H], [1, w1, H, H],
-  ], LENS_JUMP, (R, h, neck, t) => {
-    // The arrow may have shown or hidden during the jump, so the last frame takes the lens's width as it is then.
-    state.draw(0, t === 1 ? lens.offsetWidth : R, H / 2, h, neck);
+  if (!jump) return state.draw(w1);
+  state.stop = playFrames([[0, state.now ?? w0], [1, w1]], 300, (R, t) => {
+    // The arrow may have shown or hidden during the change, so the last frame takes the lens's width as it is then.
+    state.draw(t === 1 ? lens.offsetWidth : R);
     if (t === 1) state.jumping = false;
   });
 }

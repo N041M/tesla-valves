@@ -192,7 +192,7 @@ body > .rail-rim {
 .tracking.on-light .section-links a { color: #6b6965; }
 .tracking.on-light .section-links a.current, .tracking.on-light .section-links a:hover { color: var(--ink); }
 
-/* The lens is the SVG shape that components.js draws under the link of the section in view, and inside the phone rail's lens. It is darker than the rail, with a bright bevelled rim, red and blue fringes at its ends and a highlight at the top left. */
+/* The lens is the SVG shape that components.js draws under the link of the section in view, and inside the phone rail's lens. It has a soft bright rim and faint red and blue fringes at its ends. It is darker than the rail on dark sections and lighter than the rail on paper. */
 .lens-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 0.3s; }
 .lens-shape .body { fill: var(--lens-fill); }
 .lens-shape .ring { stroke: var(--lens-ring); }
@@ -206,21 +206,21 @@ body > .rail-rim {
 .top-rail {
   --lens-fill: rgba(0, 0, 0, 0.42);
   --lens-ring: rgba(255, 255, 255, 0.14);
-  --lens-shine: rgba(255, 255, 255, 0.2);
-  --lens-rim-lit: rgba(255, 255, 255, 0.85);
+  --lens-shine: rgba(255, 255, 255, 0.06);
+  --lens-rim-lit: rgba(255, 255, 255, 0.5);
   --lens-rim-dim: rgba(255, 255, 255, 0.3);
-  --lens-red: rgba(255, 80, 50, 0.7);
-  --lens-blue: rgba(60, 150, 255, 0.7);
+  --lens-red: rgba(255, 80, 50, 0.25);
+  --lens-blue: rgba(60, 150, 255, 0.25);
 }
 
 .top-rail.on-light {
-  --lens-fill: rgba(0, 0, 0, 0.1);
-  --lens-ring: rgba(0, 0, 0, 0.12);
-  --lens-shine: rgba(255, 255, 255, 0.7);
-  --lens-rim-lit: #fff;
-  --lens-rim-dim: rgba(0, 0, 0, 0.14);
-  --lens-red: rgba(255, 80, 50, 0.45);
-  --lens-blue: rgba(60, 150, 255, 0.45);
+  --lens-fill: rgba(255, 255, 255, 0.6);
+  --lens-ring: rgba(0, 0, 0, 0.1);
+  --lens-shine: transparent;
+  --lens-rim-lit: rgba(255, 255, 255, 0.9);
+  --lens-rim-dim: rgba(0, 0, 0, 0.06);
+  --lens-red: rgba(255, 80, 50, 0.12);
+  --lens-blue: rgba(60, 150, 255, 0.12);
 }
 
 /* While the search is open, one dark capsule holds the search field and the Shop button. The results panel under it has the capsule's width. */
