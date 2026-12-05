@@ -1,7 +1,8 @@
 name: Brandbook on GitHub Pages
 
 # Publishes the stylebook at the site root, the landing page as landing.html,
-# the store page at store/, the valve page at valve/ and the thank-you page at order/.
+# the store page at store/, the valve page at valve/, the thank-you page at order/
+# and the footer pages at delivery/, returns/, terms/ and privacy/.
 on:
   push:
     branches: [main]
@@ -23,14 +24,15 @@ jobs:
       - uses: actions/checkout@v7
       - name: Assemble the brandbook
         run: |
-          mkdir -p _site/media _site/store _site/valve _site/order
+          mkdir -p _site/media
           cp stylebook.html _site/index.html
           cp index.html _site/landing.html
-          # The store, valve and thank-you pages link to the landing page as ./, which is the stylebook here.
-          sed 's|href="\./|href="landing.html|g' store/index.html > _site/store/index.html
-          sed 's|href="\./|href="landing.html|g' valve/index.html > _site/valve/index.html
-          sed 's|href="\./|href="landing.html|g' order/index.html > _site/order/index.html
-          cp style.css components.js sample-stock.js page.js lens.js film.js rail-rim.js store.js valve.js order.js icon.svg favicon.ico apple-touch-icon.png _site/
+          # The pages in their own folders link to the landing page as ./, which is the stylebook here.
+          for page in store valve order delivery returns terms privacy; do
+            mkdir -p _site/$page
+            sed 's|href="\./|href="landing.html|g' $page/index.html > _site/$page/index.html
+          done
+          cp style.css components.js sample-stock.js page.js lens.js film.js rail-rim.js store.js valve.js order.js info.js icon.svg favicon.ico apple-touch-icon.png _site/
           cp media/hero.mp4 media/hero.jpg _site/media/
       - uses: actions/upload-pages-artifact@v5
         with:

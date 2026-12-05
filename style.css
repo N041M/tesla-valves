@@ -102,6 +102,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .pill-small::after, .search-toggle::after, .section-links a::after { content: ""; position: absolute; inset: -2px; }
 .pill-orange { background: var(--orange); color: var(--ink); }
 .pill-orange:hover { background: var(--orange-hover); }
+/* An outlined pill sits on paper. */
+.pill-line { border: 1px solid rgba(0, 0, 0, 0.35); background: none; color: var(--ink); }
+.pill-line:hover { background: rgba(0, 0, 0, 0.06); }
 .add[aria-disabled="true"], .add[aria-disabled="true"]:hover { background: rgba(0, 0, 0, 0.08); color: #6b6965; cursor: default; }
 .pill-glass:hover { background-color: rgba(255, 255, 255, 0.12); }
 
@@ -617,8 +620,7 @@ h2 {
 .card.tag-above .add:not(.cart-button) { flex: 1 1 auto; }
 .card .cart-button { width: 40px; padding: 0; flex: none; }
 .card .cart-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.card .pill-line { position: relative; z-index: 1; flex: 1 1 auto; border: 1px solid rgba(0, 0, 0, 0.35); color: var(--ink); }
-.card .pill-line:hover { background: rgba(0, 0, 0, 0.06); }
+.card .pill-line { position: relative; z-index: 1; flex: 1 1 auto; }
 
 /* A card opened from the store preview sits in a dialog in the middle of the screen, over the darkened page and rail. On phones it is a sheet along the bottom edge.
    While it is open the page does not scroll. The gutter keeps the scrollbar's width, so the page does not shift sideways. */
@@ -801,15 +803,13 @@ html:has(.valve-sheet[open], .filter-sheet[open], .cart-drawer[open]) { overflow
 .cart.empty .cart-foot { background: none; box-shadow: none; }
 .cart-total { font-size: 20px; }
 .cart .pill { width: 100%; }
-.cart .pill-line { border: 1px solid rgba(0, 0, 0, 0.35); background: none; color: var(--ink); }
-.cart .pill-line:hover { background: rgba(0, 0, 0, 0.06); }
 .cart-note { margin: 4px 0 8px; padding: 12px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.06); font-size: 14px; line-height: 1.4; }
 
-/* The thank-you page is paper from top to bottom, like the valve page. The order sits on the cart's paper sheet, with the quantity as text where the cart has its buttons. */
-main.order { color: var(--ink); }
-main.order > section { max-width: 1240px; min-height: 100svh; margin: 0 auto; padding: 112px var(--edge) 96px; }
+/* The thank-you page and the footer pages are paper from top to bottom, like the valve page. On the thank-you page the order sits on the cart's paper sheet, with the quantity as text where the cart has its buttons. */
+main.order, main.info { color: var(--ink); }
+:is(main.order, main.info) > section { max-width: 1240px; min-height: 100svh; margin: 0 auto; padding: 112px var(--edge) 96px; }
 .order-page { display: grid; justify-items: start; gap: 16px; max-width: 560px; }
-.order-page h1 { max-width: none; font-size: clamp(48px, 7vw, 96px); line-height: 0.9; }
+.order-page h1, .info-page h1 { max-width: none; font-size: clamp(48px, 7vw, 96px); line-height: 0.9; }
 .order-page p { font-size: 17px; color: #55534f; }
 .order-page .order-number { font-family: var(--mono); font-size: 15px; color: var(--ink); }
 .order-address b { font-weight: 500; color: var(--ink); }
@@ -818,6 +818,17 @@ main.order > section { max-width: 1240px; min-height: 100svh; margin: 0 auto; pa
 .order-page .cart-sums { margin-top: 0; border-top: 0; }
 .order-page .cart-total { margin-top: 12px; }
 .qty-fixed { grid-area: qty; font-size: 15px; color: #55534f; }
+
+/* A footer page links the four footer pages in a row of pills above its heading. The open page's pill is filled. Its text runs in one column 680 px wide. */
+.info-pages { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.info-pages [aria-current] { background: var(--ink); color: var(--paper); }
+.info-page h1 { margin-bottom: 8px; }
+.info-text { max-width: 680px; }
+.info-text h2 { margin: 48px 0 14px; font-size: 24px; line-height: 1.05; }
+.info-text p { margin-bottom: 14px; font-size: 17px; line-height: 1.6; }
+.rates { margin: 20px 0 8px; }
+.rates .country th { padding: 20px 0 6px; font: 500 15px var(--sans); text-align: left; }
+.rates :is(thead th, td):not(:last-child) { padding-right: 16px; }
 
 /* A card narrower than about 290 px wraps its stock count and spec rows, so the grid fits as many 290 px columns as it can and shares out the rest. */
 .catalogue { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
@@ -857,10 +868,10 @@ main.valve > section > .no-results { padding: 0; color: #55534f; }
 .valve-page .spec dd { margin: 0; text-align: right; }
 .valve-tests { grid-column: 1 / -1; }
 .valve-tests p { margin: -4px 0 12px; font-size: 14px; color: #55534f; }
-.valve-tests table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 14px; }
-.valve-tests th { padding: 8px 0; border-bottom: 1px solid var(--ink); font: 500 13px var(--sans); color: #55534f; text-align: left; }
-.valve-tests td { padding: 10px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.22); }
-.valve-tests :is(th, td):last-child { text-align: right; }
+.valve-tests table, .rates { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 14px; }
+.valve-tests th, .rates thead th { padding: 8px 0; border-bottom: 1px solid var(--ink); font: 500 13px var(--sans); color: #55534f; text-align: left; }
+.valve-tests td, .rates td { padding: 10px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.22); }
+.valve-tests :is(th, td):last-child, .rates :is(thead th, td):last-child { text-align: right; }
 
 /* Below 1100 px the rail's Filters and Sort and the open search do not fit side by side with the longest sort order, so Filters and Sort give way while the search is open. */
 @media (max-width: 1100px) {
@@ -965,7 +976,11 @@ main.valve > section > .no-results { padding: 0; color: #55534f; }
   .cart-foot { bottom: calc(-1 * max(20px, env(safe-area-inset-bottom))); margin: auto -20px calc(-1 * max(20px, env(safe-area-inset-bottom))); padding: 14px 20px max(20px, env(safe-area-inset-bottom)); }
   .cart-line { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "draw who price" "draw who qty"; gap: 8px 12px; }
   .qty-fixed { justify-self: end; }
-  main.order > section { padding: 84px var(--edge) 64px; }
+  :is(main.order, main.info) > section { padding: 84px var(--edge) 64px; }
+  .info-pages { gap: 6px; margin-bottom: 20px; }
+  .info-pages .pill-small { padding: 0 14px; }
+  .info-text h2 { margin-top: 40px; font-size: 22px; }
+  .info-text p { font-size: 16px; }
   .order-page .cart { padding: 20px; border-radius: 16px; }
   /* On phones the valve page is one column, with the price and Add to cart before the drawing. */
   main.valve > section { padding: 84px var(--edge) 64px; }

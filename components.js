@@ -630,6 +630,28 @@ function orderLine(valve, qty) {
   return line;
 }
 
+// Returns the Delivery page's table: each destination with its delivery methods, times and prices, from the same data as the cart.
+function ratesTable(delivery) {
+  const table = document.createElement('table');
+  table.className = 'rates';
+  table.innerHTML = '<thead><tr><th>Method</th><th>Time</th><th>Price</th></tr></thead>';
+  for (const zone of delivery) {
+    const body = table.createTBody();
+    const country = body.insertRow();
+    country.className = 'country';
+    const head = document.createElement('th');
+    head.colSpan = 3;
+    head.scope = 'rowgroup';
+    head.textContent = zone.country;
+    country.append(head);
+    for (const method of zone.methods) {
+      const row = body.insertRow();
+      for (const text of [method.name, method.time, money(method.price)]) row.insertCell().textContent = text;
+    }
+  }
+  return table;
+}
+
 // Returns the thank-you page for a paid order: its number, where it goes, and a sheet with the valves, the delivery and the total.
 // order holds the number, the name and address, the destination and method by name, and the lines of the cart.
 function orderPage(order, stock, delivery) {
@@ -755,21 +777,26 @@ function cartDrawer(rail, stock, delivery, inStore) {
   });
 }
 
-// Sets up the rail of a page that is paper from top to bottom, as the valve and thank-you pages are. The rail stays light, the lens stays under Valves, and the search and the cart work as in the store.
-// On phones the rail starts with the logo and the shop name and opens the list of sections, as on the store page.
-function paperRail(rail, stock, delivery) {
+// Sets up the rail of a page that is paper from top to bottom, as the valve, thank-you and footer pages are. The rail stays light, and the search and the cart work as in the store.
+// On the valve and thank-you pages the lens stays under Valves, and on phones the rail starts with the logo and the shop name and opens the list of sections, as on the store page.
+// A footer page passes its name as page, because it is none of the sections. No rail link is marked there, and the phone lens shows the page's name and opens the list of sections.
+function paperRail(rail, stock, delivery, page) {
   railSearch(rail, document.querySelector('.search-results'), stock);
   cartDrawer(rail, stock, delivery, true);
   rail.classList.add('tracking', 'on-light');
-  const placeDesktopLens = () => moveLens(rail, 0);
-  document.fonts.ready.then(placeDesktopLens);
-  addEventListener('resize', placeDesktopLens);
 
   const lens = rail.querySelector('.lens');
   const menu = document.querySelector('.menu');
   menuLenses(menu);
   sectionMenu(rail, menu);
-  placeValvesLens(rail);
+  if (page) {
+    placePhoneLens(rail, page, null);
+  } else {
+    const placeDesktopLens = () => moveLens(rail, 0);
+    document.fonts.ready.then(placeDesktopLens);
+    addEventListener('resize', placeDesktopLens);
+    placeValvesLens(rail);
+  }
   lens.classList.add('armed');
   const tx = lens.querySelector('.tx');
   new ResizeObserver(() => fitLabel(tx)).observe(lens);
@@ -988,7 +1015,7 @@ function placeValvesLens(rail) {
   addEventListener('scroll', place, { passive: true });
 }
 
-// Shows where the visitor is on the phone rail: -1 is the first screen, where the lens shows the shop name, and 0, 1, 2 are the sections of the links in order.
+// Shows where the visitor is on the phone rail: -1 is the first screen, where the lens shows the shop name, and 0, 1, 2 are the sections of the links in order. On a footer page p is the page's name.
 // From the first section on, the lens turns to glass and the logo folds away. last is the place shown before, or null the first time.
 // The phone lens does not travel. When it changes from one section to another, its glass eases to the new name's width in 300 ms and keeps its pill shape.
 function placePhoneLens(rail, p, last) {
@@ -1009,8 +1036,9 @@ function placePhoneLens(rail, p, last) {
   }
   const state = lensStates.get(lens);
   const tx = lens.querySelector('.tx');
-  const glass = p >= 0;
-  const html = glass ? rail.querySelectorAll('.section-links a')[p].textContent : `<span class="name">${rail.querySelector('.mark-name').textContent}</span>`;
+  const named = typeof p === 'string';
+  const glass = named || p >= 0;
+  const html = named ? p : glass ? rail.querySelectorAll('.section-links a')[p].textContent : `<span class="name">${rail.querySelector('.mark-name').textContent}</span>`;
   const w0 = lens.offsetWidth;
   const jump = glass && lens.classList.contains('glassy') && tx.dataset.html !== html && !calmMotion();
   lens.classList.toggle('glassy', glass);
