@@ -2,7 +2,7 @@
 
 const storeLink = (q) => `store/?q=${encodeURIComponent(q)}`;
 
-// A valve card and a search result row have the same parts: designation, type and price.
+// A search result row shows the designation, type and price, and links to the valve in the store.
 function valveRow(valve, className) {
   const a = document.createElement('a');
   a.className = className;
@@ -14,6 +14,80 @@ function valveRow(valve, className) {
     a.append(span);
   }
   return a;
+}
+
+// Generic envelope outlines with orange dimension lines for height and width. Each is a drawing of a kind of valve, not a measured one.
+const valveOutlines = {
+  tall: '<path d="M15 82V30Q15 8 30 8Q45 8 45 30V82Z"/><path d="M28 8V3h4v5"/><rect x="22" y="34" width="16" height="30"/><rect x="13" y="82" width="34" height="14"/><path d="M20 96v12M27 96v12M33 96v12M40 96v12"/><path class="dim" d="M55 3V108M52 3h6M52 108h6M15 115H45M15 112v6M45 112v6"/>',
+  mini: '<path d="M21 90V22Q21 10 30 10Q39 10 39 22V90Z"/><path d="M29 10V4h2v6"/><rect x="25" y="30" width="10" height="26"/><path d="M23 90v18M26.5 90v18M30 90v18M33.5 90v18M37 90v18"/><path class="dim" d="M55 4V108M52 4h6M52 108h6M21 115H39M21 112v6M39 112v6"/>',
+  bulb: '<path d="M19 82V72Q8 60 8 40Q8 9 30 9Q52 9 52 40Q52 60 41 72V82Z"/><path d="M28 9V3h4v6"/><rect x="22" y="26" width="16" height="34"/><rect x="15" y="82" width="30" height="14"/><path d="M20 96v12M27 96v12M33 96v12M40 96v12"/><path class="dim" d="M57 3V108M54 3h6M54 108h6M8 115H52M8 112v6M52 112v6"/>',
+};
+
+// Returns a valve card: a paper sheet with the designation and stock count, the type, the outline beside the spec rows, and the price with Add to cart.
+// The designation links to the valve in the store and its link covers the card, while Add to cart stays a separate control on top.
+// For a valve on sale, sale is 'beside', which puts the On sale tag beside the designation, or 'above' or 'above-more', which put it above the designation. Each shows the old price struck through.
+// 'above-more' is for the sale card in the hero when more than one valve is on sale: a round cart button adds the valve shown, and See more opens the valves on sale.
+function valveCard(valve, sale) {
+  const card = document.createElement('article');
+  card.className = `card paper${sale ? ` sale ${sale.startsWith('above') ? 'tag-above' : ''}` : ''}`;
+  const tag = sale ? '<span class="tag">On sale</span>' : '';
+  const was = sale ? `<span class="was">${valve.was}</span>` : '';
+  const add = sale === 'above-more'
+    ? `<button class="pill pill-orange pill-small add cart-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10.3L20 8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></button><a class="pill pill-small pill-line" href="store/?sale">See more</a>`
+    : '<button class="pill pill-orange pill-small add" type="button">Add to cart</button>';
+  card.innerHTML = `
+    <div class="head"><span class="who"><a class="valve-name" href="${storeLink(valve.name)}"></a>${tag}</span><span class="stock"></span></div>
+    <span class="valve-type"></span>
+    <svg class="outline" viewBox="0 0 62 120" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${valveOutlines[valve.shape]}</svg>
+    <dl class="spec"><dt>Heater</dt><dd></dd><dt>Base</dt><dd></dd><dt>Equivalent</dt><dd></dd></dl>
+    <div class="foot"><span class="valve-price">${was}<span></span></span>${add}</div>`;
+  card.querySelector('.valve-name').textContent = valve.name;
+  card.querySelector('.stock').textContent = valve.stock;
+  card.querySelector('.valve-type').textContent = valve.type;
+  card.querySelectorAll('.spec dd').forEach((dd, i) => { dd.textContent = [valve.heater, valve.base, valve.equiv][i]; });
+  card.querySelector('.valve-price > span:last-child').textContent = valve.price;
+  card.querySelector('.cart-button')?.setAttribute('aria-label', `Add ${valve.name} to cart`);
+  return card;
+}
+
+// Fills a store preview carousel with cards. It moves only when the visitor moves it: by swiping or scrolling the row, or with the arrows, which move it one card at a time and go round at the ends.
+function valveCarousel(carousel, valves) {
+  const track = carousel.querySelector('.track');
+  track.append(...valves.map((valve) => valveCard(valve)));
+  const step = () => track.lastElementChild.offsetWidth + parseFloat(getComputedStyle(track).columnGap);
+  function go(dir) {
+    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    const atStart = track.scrollLeft <= 2;
+    if (dir > 0 && atEnd) track.scrollTo({ left: 0, behavior: 'smooth' });
+    else if (dir < 0 && atStart) track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
+    else track.scrollBy({ left: dir * step(), behavior: 'smooth' });
+  }
+  carousel.querySelector('.prev').addEventListener('click', () => go(-1));
+  carousel.querySelector('.next').addEventListener('click', () => go(1));
+}
+
+// Opens the sale card in the hero when the pointer slows to under 6 px in 100 ms over it, so a pointer passing on its way elsewhere leaves it alone. It closes 400 ms after the pointer leaves. Keyboard focus inside it opens it through CSS.
+function saleHoverIntent(peek) {
+  let x = 0, y = 0, lastX = 0, lastY = 0, poll = null, close = null;
+  peek.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(close);
+    x = lastX = e.clientX;
+    y = lastY = e.clientY;
+    poll = setInterval(() => {
+      if (Math.abs(x - lastX) + Math.abs(y - lastY) < 6) {
+        peek.classList.add('open');
+        clearInterval(poll);
+      }
+      lastX = x;
+      lastY = y;
+    }, 100);
+  });
+  peek.addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; });
+  peek.addEventListener('pointerleave', () => {
+    clearInterval(poll);
+    close = setTimeout(() => peek.classList.remove('open'), 400);
+  });
 }
 
 // Finds valves whose designation or type contains the search term, ignoring case.
@@ -33,14 +107,76 @@ function showResults(results, matches) {
   for (const valve of matches.slice(0, 5)) results.append(valveRow(valve, 'result'));
 }
 
-// While the rail search is open, the Shop button reads Search and opens the store with the search term.
+// The rail's button reads Shop, or shows a cart icon with the number of valves in the cart once something is in it. While the rail search is open it reads Search and opens the store with the search term.
+const cartFace = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10.3L20 8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span class="count"><span>${n}</span></span>`;
+const cartLabel = (n) => `Cart, ${n} ${n === 1 ? 'valve' : 'valves'}`;
+
 function setSearchOpen(rail, open) {
   rail.querySelector('.search').classList.toggle('open', open);
   rail.querySelector('.search-toggle').setAttribute('aria-expanded', open);
   const shop = rail.querySelector('.rail-end .pill');
-  shop.textContent = open ? 'Search' : 'Shop';
+  const n = Number(shop.dataset.count || 0);
+  const face = open ? 'Search' : n ? cartFace(n) : 'Shop';
+  if (open || !n) shop.removeAttribute('aria-label');
+  else shop.setAttribute('aria-label', cartLabel(n));
+  if ((shop.dataset.face || 'Shop') !== face) changeFace(shop, face);
   const q = open ? rail.querySelector('.search input').value.trim() : '';
   shop.href = q ? storeLink(q) : 'store/';
+}
+
+// Adds one valve to the cart. The first turns Shop into the cart, and each later one rolls the count on. While the search is open the button keeps reading Search.
+function addToCart(rail) {
+  const shop = rail.querySelector('.rail-end .pill');
+  const n = Number(shop.dataset.count || 0) + 1;
+  shop.dataset.count = n;
+  if (rail.querySelector('.search').classList.contains('open')) return;
+  shop.setAttribute('aria-label', cartLabel(n));
+  if (n === 1) changeFace(shop, cartFace(1));
+  else rollCount(shop, n);
+}
+
+// Changes what the button shows. The button stretches 22 px past its new width while it thins to 86% of its height, then snaps back to the new width in 520 ms. The old content blurs out as the new one blurs in.
+function changeFace(shop, html) {
+  const w0 = shop.offsetWidth;
+  const old = shop.querySelector('.face:not(.leaving)')?.innerHTML ?? shop.innerHTML;
+  shop.innerHTML = `<span class="face">${html}</span>`;
+  shop.dataset.face = html;
+  shop.classList.toggle('is-cart', html.startsWith('<svg'));
+  if (calmMotion() || !shop.isConnected) return;
+  const w1 = shop.offsetWidth;
+  const face = shop.firstElementChild;
+  const leaving = document.createElement('span');
+  leaving.className = 'face leaving';
+  leaving.innerHTML = old;
+  shop.append(leaving);
+  shop.classList.add('morphing');
+  const over = w1 > w0 ? 22 : -14;
+  shop.animate([
+    { width: `${w0}px`, transform: 'scale(1, 1)' },
+    { width: `${w1 + over}px`, transform: 'scale(1, 0.86)', offset: 0.45 },
+    { width: `${w1 - over / 5}px`, transform: 'scale(1, 1.04)', offset: 0.75 },
+    { width: `${w1}px`, transform: 'scale(1, 1)' },
+  ], { duration: 520, easing: 'ease-out' }).finished.then(() => {
+    leaving.remove();
+    shop.classList.remove('morphing');
+  }, () => {});
+  leaving.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(4px)' }], { duration: 200, fill: 'forwards' });
+  face.animate([{ opacity: 0, filter: 'blur(4px)', transform: 'scale(0.7)' }, { opacity: 1, filter: 'blur(0)', transform: 'scale(1)' }], { duration: 320, delay: 160, easing: 'cubic-bezier(0.05, 0.7, 0.1, 1)', fill: 'backwards' });
+}
+
+// Rolls the cart count on to n. The old number leaves upwards as the new one comes up from below, and the button swells a little.
+function rollCount(shop, n) {
+  shop.dataset.face = cartFace(n);
+  const count = shop.querySelector('.count');
+  const old = count.firstElementChild;
+  const next = document.createElement('span');
+  next.textContent = n;
+  count.append(next);
+  if (calmMotion() || !shop.isConnected) return old.remove();
+  const decel = 'cubic-bezier(0.05, 0.7, 0.1, 1)';
+  old.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }], { duration: 300, easing: decel, fill: 'forwards' }).finished.then(() => old.remove());
+  next.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: 300, easing: decel });
+  shop.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
 }
 
 // The rail search expands on click and lists matching valves in the results panel as you type.

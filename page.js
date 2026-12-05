@@ -1,9 +1,28 @@
 {
-  // Store preview: the first four valves as glass cards.
-  document.querySelector('.cards').append(...sampleStock.slice(0, 4).map((valve) => valveRow(valve, 'card glass')));
+  // Store preview: the first eight valves in a carousel. On phones the first valve on sale leads it, because the hero has no room beside its text for the sale card.
+  const carousel = document.querySelector('.preview .carousel');
+  valveCarousel(carousel, sampleStock.slice(0, 8));
+  // On wider screens the first valve on sale peeks in from the right edge of the hero instead, in a lane of its own at the top of main.
+  const onSale = sampleStock.filter((valve) => valve.was);
+  if (onSale.length) {
+    const first = valveCard(onSale[0], 'beside');
+    first.classList.add('sale-first');
+    carousel.querySelector('.track').prepend(first);
+    const lane = document.createElement('div');
+    lane.className = 'peek-lane';
+    lane.innerHTML = '<div class="peek"></div>';
+    lane.firstElementChild.append(valveCard(onSale[0], onSale.length > 1 ? 'above-more' : 'above'));
+    document.querySelector('main').prepend(lane);
+    saleHoverIntent(lane.firstElementChild);
+  }
 
   const rail = document.querySelector('.top-rail');
   railSearch(rail, document.querySelector('.search-results'), sampleStock);
+
+  // Add to cart on any card, the sale card's round cart button included, puts the valve in the cart and changes the rail's button.
+  document.querySelector('main').addEventListener('click', (e) => {
+    if (e.target.closest('.card .add')) addToCart(rail);
+  });
 
   // The rail shows which section is in view. The lens jumps to the next link as the scroll passes from one section to the next, and to the nearest section's link when the scroll stops.
   const sections = ['valves', 'about', 'contact'].map((id) => document.getElementById(id));
@@ -28,8 +47,8 @@
     rail.querySelector('.search').classList.toggle('tucked', !rail.classList.contains(phone.matches ? 'logo-off' : 'tracking'));
   }
 
-  // The top rail switches to its light style while the paper section is under the middle of the rail.
-  const contact = document.querySelector('.contact');
+  // The top rail switches to its light style while paper, the Contact section or a card in the store preview, is under the middle of the rail. The sale card in the hero covers only the rail's right end, so it leaves the rail dark.
+  const paper = [...document.querySelectorAll('.contact, .track .card')];
 
   // A click on a section link sends the lens straight to that link, so it does not stop at the sections the page scrolls past. The scroll takes the lens back once the page reaches that section or stops scrolling.
   const links = [...rail.querySelectorAll('.section-links a')];
@@ -50,8 +69,10 @@
     tuckSearch();
   }
   function onScroll() {
-    const paper = contact.getBoundingClientRect();
-    rail.classList.toggle('on-light', paper.top <= 40 && paper.bottom > 40);
+    rail.classList.toggle('on-light', paper.some((el) => {
+      const b = el.getBoundingClientRect();
+      return b.width && b.top <= 40 && b.bottom > 40;
+    }));
     rail.classList.toggle('scrolled', scrollY > 8);
     place(scrollPosition());
     clearTimeout(settle);

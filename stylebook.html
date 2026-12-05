@@ -44,6 +44,8 @@
     .bench-film { position: relative; isolation: isolate; background: #111 url(media/hero.jpg) center / cover; }
     .bench-film::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(5, 5, 5, 0.5); }
     .bench-paper { background: var(--paper); color: var(--ink); border-color: transparent; }
+    .sale-slot { width: 240px; max-width: 100%; }
+    .sale-slot[data-sale="beside"] { width: 300px; }
     .state { margin: 0; display: grid; gap: 10px; justify-items: start; }
     .state > figcaption { font-size: 13px; color: var(--muted); }
     .bench-film .state > figcaption { color: #d2d2d2; }
@@ -92,16 +94,17 @@
       <tr><th>Hosting</th><td>Cloudflare: Pages for the site, Workers for the checkout and admin APIs</td></tr>
       <tr><th>Online</th><td>This stylebook is public at <a href="https://n041m.github.io/tesla-valves/">n041m.github.io/tesla-valves</a>, built from the public GitHub repository <a href="https://github.com/N041M/tesla-valves">N041M/tesla-valves</a>. The landing page as built so far is at <a href="https://n041m.github.io/tesla-valves/landing.html">n041m.github.io/tesla-valves/landing.html</a>. Every push to main publishes both again.</td></tr>
       <tr><th>Stock editing</th><td>A password-protected admin page where the owner adds valves, prices and quantities</td></tr>
-      <tr><th>Paths to the store</th><td>A button under the hero headline, a Shop button in the top rail, and a store preview section with a few valves</td></tr>
+      <tr><th>Paths to the store</th><td>A button under the hero headline, a Shop button in the top rail, and a store preview section with a few valves. The hero's Browse the valves button opens the store page and does not scroll to the store preview. The user decided this on 5 December 2026.</td></tr>
       <tr><th>Top rail</th><td>Name, section links (Valves, About, Contact), a search that expands to find individual valves, Shop button. The rail shows which section is in view. On phones a lens shows the section and opens the list of sections.</td></tr>
       <tr><th>Valve pages</th><td>Each valve gets its own page in the datasheet style: paper background, measured line drawing of the valve and its base, spec table. Sketch B in the directions page.</td></tr>
+      <tr><th>Valve data</th><td>For each valve the owner can give the information that is public for its designation, and his own test results for the valves in stock. The user said so on 5 December 2026. The fields on the cards and pages are not chosen yet.</td></tr>
       <tr><th>Landing order</th><td>Hero, store preview, About, Contact. The user moved the store preview up on 5 December 2026, so the tops of its valve cards show at the bottom of the first screen and people can see that the page goes on.</td></tr>
       <tr><th>About</th><td>Content not decided yet</td></tr>
-      <tr><th>Store preview</th><td>A selection of valves from the stock as cards. What each card shows and how many are not decided yet.</td></tr>
+      <tr><th>Store preview</th><td>Eight valves from the stock as valve cards in a carousel, with See all valves and the arrows under it. On phones the first valve on sale leads the row. The Valve card component shows both.</td></tr>
       <tr><th>Search</th><td>Results drop down under the rail as you type. Picking one opens it in the store.</td></tr>
       <tr><th>Paper section</th><td>Contact. The user left this choice open, and a form reads best on a light background.</td></tr>
       <tr><th>Contact</th><td>Contact form, phone number, postal address in Scotland</td></tr>
-      <tr><th>First screen</th><td>Hero sketch 3 with a full-bleed film under the grain in place of the valve render. A headline, one line of text, the Browse the valves button and a search field the same height, all centred on the screen. The centred layout was chosen on 5 December 2026 over a left column and a split layout. The hero ends above the bottom of the first screen, so the store preview heading and the top 80 px of its valve cards show under it. On phones shorter than 680 px the gaps in the hero close from 28 px to 20 px, so the cards still show. The film fades into black at the bottom of the hero. The user ruled out a Scroll label and showing the start of About on the first screen on 5 December 2026.</td></tr>
+      <tr><th>First screen</th><td>Hero sketch 3 with a full-bleed film under the grain in place of the valve render. A headline, one line of text, the Browse the valves button and a search field the same height, all centred on the screen. The centred layout was chosen on 5 December 2026 over a left column and a split layout. The hero ends above the bottom of the first screen, so the store preview heading and the top 80 px of its valve cards show under it. On phones the hero's text sits at the bottom of the hero, so any spare room goes above the title (G1, chosen 5 December 2026). On phones shorter than 680 px the gaps in the hero close from 28 px to 20 px, so the cards still show. The film fades into black at the bottom of the hero. The user ruled out a Scroll label and showing the start of About on the first screen on 5 December 2026.</td></tr>
       <tr><th>Hero film</th><td>Public-domain archive footage of American radio and record factories and valves, from the Prelinger collection on archive.org. It does not show TESLA, and the page must not say or suggest that it does.</td></tr>
       <tr><th>Order of work</th><td>The details of the interface are settled before any content. Each component is built and checked on its own first, and only then placed on the page. The user decided both on 4 December 2026.</td></tr>
       <tr><th>Structure</th><td>Two parts. A landing page holds the hero, a store preview, About and Contact, and leads people to the store. A separate store holds the catalogue with filters and the cart.</td></tr>
@@ -217,10 +220,11 @@
 
     <div class="wb-block" id="rail">
       <h3>Top rail</h3>
-      <p>The rail holds the logo, the section links, a search that expands and the Shop button. A dark glass lens sits under the link of the section in view. It is darker than the rail and has a bright bevelled rim, red and blue fringes at its ends and a highlight at the top left. It is hidden on the first screen. When the section changes, the lens jumps to the next link. Its leading edge leaves first, and it pinches in at the middle as it crosses. It arrives narrower and taller than at rest and settles in 500 ms. A click on a link sends it straight to that link, past the sections the page scrolls through. With reduced motion it moves at once. On 5 December 2026 the user chose this look, L2, and this motion from the artifact "Rail section indicator". The motion follows Chris Gannon's Stretchy Toggle, which the user pointed to, with the concave middle the user asked for. The rail turns light with ink text over paper. The rail hides its search on the first screen, where the hero search is. The search appears together with the lens. While the search is open, one dark capsule holds the search field and the Shop button, and the results under it are as wide as the capsule. The Shop button then reads Search and opens the store with the search term. Below 1020 px the section links hide while the search is open, to make room, and return once the search has shrunk back. The user ruled out an orange scroll line along the bottom edge on 4 December 2026.</p>
+      <p>The rail holds the logo, the section links, a search that expands and the Shop button. A dark glass lens sits under the link of the section in view. It is darker than the rail and has a bright bevelled rim, red and blue fringes at its ends and a highlight at the top left. It is hidden on the first screen. When the section changes, the lens jumps to the next link. Its leading edge leaves first, and it pinches in at the middle as it crosses. It arrives narrower and taller than at rest and settles in 500 ms. A click on a link sends it straight to that link, past the sections the page scrolls through. With reduced motion it moves at once. On 5 December 2026 the user chose this look, L2, and this motion from the artifact "Rail section indicator". The motion follows Chris Gannon's Stretchy Toggle, which the user pointed to, with the concave middle the user asked for. The rail turns light with ink text over paper. The rail hides its search on the first screen, where the hero search is. The search appears together with the lens. While the search is open, one dark capsule holds the search field and the Shop button, and the results under it are as wide as the capsule. The Shop button then reads Search and opens the store with the search term. Once a valve is in the cart, the button shows a cart icon with the number of valves in it, and it returns to the cart when the search closes. Each of these changes stretches the button 22 px past its new width while it thins, then snaps it back in 520 ms as the labels blur across. A later valve rolls the number on. The user chose this as C3 Stretch from the artifact "Shop turns into Cart" on 5 December 2026. Below 1020 px the section links hide while the search is open, to make room, and return once the search has shrunk back. The user ruled out an orange scroll line along the bottom edge on 4 December 2026.</p>
       <div class="bench bench-film">
         <figure class="state state-wide"><figcaption>First screen</figcaption><div class="rail-slot" data-tucked="yes"></div></figure>
         <figure class="state state-wide"><figcaption>Scrolled, lens under Valves</figcaption><div class="rail-slot" data-state="scrolled" data-position="0"></div></figure>
+        <figure class="state state-wide"><figcaption>Two valves in the cart</figcaption><div class="rail-slot" data-state="scrolled" data-position="0" data-cart="2"></div></figure>
         <figure class="state state-wide"><figcaption>Click a link to see the jump</figcaption><div class="rail-slot" data-state="scrolled" data-position="1" data-live="yes"></div></figure>
         <figure class="state state-wide"><figcaption>Search open with results</figcaption><div class="rail-slot" data-state="scrolled" data-search="x"></div><div class="search-results glass" hidden></div></figure>
       </div>
@@ -267,11 +271,23 @@
 
     <div class="wb-block" id="card">
       <h3>Valve card</h3>
-      <p>Glass, 32 px corners on desktop and 24 px on phones. Designation in the display font, then type and price. The store preview shows them four in a row, two on tablets and phones. This is a placeholder. On 5 December 2026 the user turned it down and pointed to the datasheet sketch (B in <code>directions.html</code>) as inspiration. The variants are in the artifact "Valve card variants". The same day the user chose the paper Sheet card, take A from the artifact "Sheet card takes". It shows the designation and stock count, the type, the outline drawing beside the spec rows, and the price with an Add to cart button. Its corners are 20 px on desktop and 16 px on phones. The store preview is a carousel of eight cards that moves only when the visitor moves it. See all valves sits at the left end of the row under the cards and the arrows at the right end (M5 in the artifact "More valves and the sale card", chosen 5 December 2026).</p>
+      <p>The valve card is a paper sheet with a 16 px measuring grid, like the datasheet pages. It shows the designation and stock count, the type, the outline drawing beside the spec rows, and the price with an Add to cart button. The designation links to the valve in the store, and its link covers the card. The corners are 20 px on desktop and 16 px on phones. On phones the outline shrinks, the stock count moves under the designation and only the first two spec rows show. The user chose this card on 5 December 2026 as take A from the artifact "Sheet card takes". It replaced the glass placeholder card, which the user turned down the same day.</p>
+      <p>The store preview is a carousel of eight cards. It moves only when the visitor swipes or scrolls it or uses the arrows. See all valves sits at the left end of the row under the cards and the arrows at the right end. The user chose this as M5 from the artifact "More valves and the sale card" on 5 December 2026. On phones a card is 72% of the screen wide, and the first valve on sale leads the row. Its card shows the On sale tag beside the designation and the old price struck through, so it is as tall as the other cards.</p>
+      <p>On wider screens the first valve on sale peeks in from the right edge of the first screen instead. The card is tilted by 8 degrees and 110 px of its 240 px width shows. It stays at least 44 px under the rail. When the pointer slows to a stop on it, or keyboard focus enters it, the whole card slides in to 24 px from the edge and may cover the hero's text. A pointer that only passes over it leaves it alone, and it slides back 400 ms after the pointer leaves. It always shows the full spec rows, with the On sale tag in its top padding. When more than one valve is on sale it has a round cart button that adds the valve shown and See more for the valves on sale. When only one is on sale it has Add to cart alone. The user chose this as P1 from the artifact "Corners, carousel and peeking card" on 5 December 2026, further off the screen than drawn.</p>
       <div class="bench">
-        <figure class="state state-wide"><figcaption>Four in a row</figcaption>
-          <div class="cards"></div>
+        <figure class="state state-wide"><figcaption>Store preview carousel</figcaption>
+          <div class="carousel" role="region" aria-roledescription="carousel" aria-label="Valves">
+            <div class="track"></div>
+            <div class="controls">
+              <a class="pill pill-glass glass" href="#card">See all valves</a>
+              <button class="pill pill-glass glass prev" type="button" aria-label="Previous valves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <button class="pill pill-glass glass next" type="button" aria-label="Next valves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            </div>
+          </div>
         </figure>
+        <figure class="state"><figcaption>On sale, first in the phone carousel</figcaption><div class="sale-slot" data-sale="beside"></div></figure>
+        <figure class="state"><figcaption>On sale in the hero, several on sale</figcaption><div class="sale-slot" data-sale="above-more"></div></figure>
+        <figure class="state"><figcaption>On sale in the hero, one on sale</figcaption><div class="sale-slot" data-sale="above"></div></figure>
       </div>
     </div>
 
@@ -336,8 +352,6 @@
     <h2>Open questions</h2>
     <p>Interface, in this order:</p>
     <ol>
-      <li>The sale card on the first screen and on phones</li>
-      <li>Build the rail button change: Add to cart on the landing page turns Shop into a cart icon with the count, and the button reads Search while the rail search is open and returns to the cart when it closes. Every change uses C3 Stretch from the artifact "Shop turns into Cart" (chosen 5 December 2026): the button stretches 22 px past its new width, thins a little and snaps back in 520 ms while the labels blur across.</li>
       <li>Footer</li>
       <li>The store page: catalogue layout, filters, cart</li>
       <li>The datasheet page for each valve</li>
@@ -346,10 +360,6 @@
     <ul>
       <li>What About covers</li>
       <li>The wording on the valve cards, and how many cards the store preview shows</li>
-    </ul>
-    <p>Peeking card:</p>
-    <ul>
-      <li>A store card that pokes in at an angle from the right edge of the first screen, to point to valves on sale. On 5 December 2026 the user chose P1 from the artifact "Corners, carousel and peeking card", with the card further off the screen than drawn. It slides fully onto the screen only when the pointer rests on it on purpose, and then it may cover other parts of the hero. It must stay clear of the rail at every screen size. It has a cart button that adds the valve shown and a See more button for the other valves on sale. When only one valve is on sale it has the Add to cart button alone. It always shows the full spec rows. On phones the sale card comes first in the store preview instead, with Add to cart alone, because See all valves sits right under the carousel. On that phone card the On sale tag sits beside the designation, so the card is as tall as the other cards. The sale card in the hero on desktop keeps the tag in its top padding. On phones the hero keeps its height and its text sits at the bottom of it, so the space goes above the title rather than under the search (G1, chosen 5 December 2026).</li>
     </ul>
   </section>
 
@@ -388,7 +398,8 @@
   <script src="components.js"></script>
   <script>
     {
-      document.querySelector('#card .cards').append(...sampleStock.slice(0, 4).map((valve) => valveRow(valve, 'card glass')));
+      valveCarousel(document.querySelector('#card .carousel'), sampleStock.slice(0, 8));
+      for (const slot of document.querySelectorAll('#card .sale-slot')) slot.append(valveCard(sampleStock.find((valve) => valve.was), slot.dataset.sale));
       showResults(document.getElementById('results-matches'), sampleStock.slice(0, 3));
       showResults(document.getElementById('results-none'), []);
 
@@ -408,6 +419,7 @@
           results.hidden = false;
           showResults(results, findValves(sampleStock, q));
         }
+        for (let i = 0; i < +(slot.dataset.cart || 0); i++) addToCart(rail);
         slot.append(rail);
         placePhoneLens(rail, +(slot.dataset.position ?? -1), null);
         if (slot.dataset.live) {
