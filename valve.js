@@ -22,12 +22,12 @@
   document.fonts.ready.then(placeDesktopLens);
   addEventListener('resize', placeDesktopLens);
 
-  // On phones the lens reads Valves and opens the list of sections, as on the store page.
+  // On phones the rail starts with the logo and the shop name and opens the list of sections, as on the store page.
   const lens = rail.querySelector('.lens');
   const menu = document.querySelector('.menu');
   menuLenses(menu);
   sectionMenu(rail, menu);
-  placePhoneLens(rail, 0, null);
+  placeValvesLens(rail);
   lens.classList.add('armed');
   const tx = lens.querySelector('.tx');
   new ResizeObserver(() => fitLabel(tx)).observe(lens);

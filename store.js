@@ -24,12 +24,12 @@
   document.fonts.ready.then(placeDesktopLens);
   addEventListener('resize', placeDesktopLens);
 
-  // On phones the lens reads Valves and opens the list of sections. Its arrow always shows, because the list is the way back to the landing page.
+  // On phones the lens reads Valves once the page has scrolled, and it opens the list of sections. Its arrow always shows on the Valves lens, because the list is the way back to the landing page.
   const lens = rail.querySelector('.lens');
   const menu = document.querySelector('.menu');
   menuLenses(menu);
   sectionMenu(rail, menu);
-  placePhoneLens(rail, 0, null);
+  placeValvesLens(rail);
   lens.classList.add('armed');
   const tx = lens.querySelector('.tx');
   new ResizeObserver(() => fitLabel(tx)).observe(lens);

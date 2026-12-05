@@ -402,6 +402,12 @@ function showResults(results, matches) {
 const cartFace = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10.3L20 8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span class="count"><span>${n}</span></span>`;
 const cartLabel = (n) => `Cart, ${n} ${n === 1 ? 'valve' : 'valves'}`;
 
+// Shows on an Add to cart button whether every valve of its kind in stock is already in the cart. The round cart button keeps its icon.
+function setAllInCart(add, all) {
+  add.setAttribute('aria-disabled', all);
+  if (!add.classList.contains('cart-button')) add.textContent = all ? 'All in cart' : 'Add to cart';
+}
+
 function setSearchOpen(rail, open) {
   rail.querySelector('.search').classList.toggle('open', open);
   rail.querySelector('.search-toggle').setAttribute('aria-expanded', open);
@@ -551,9 +557,21 @@ function cartDrawer(rail, stock, inStore) {
   const phone = matchMedia('(max-width: 760px)');
   const motion = slidingSheet(drawer, () => (phone.matches ? 'translateY(100%)' : 'translateX(calc(100% + 16px))'));
 
+  // Cards are drawn by several components after the cart is set up, and the store draws them again after each filter, so every change to the page checks the buttons again.
+  function markAllInCart() {
+    for (const add of document.querySelectorAll('.card .add, .valve-page .add')) {
+      const name = add.closest('.card, .valve-page').querySelector('.valve-name').textContent;
+      const line = cart.find((l) => l.name === name);
+      const all = Boolean(line) && line.qty >= parseInt(find(name).stock, 10);
+      if ((add.getAttribute('aria-disabled') === 'true') !== all) setAllInCart(add, all);
+    }
+  }
+  new MutationObserver(markAllInCart).observe(document.body, { childList: true, subtree: true });
+
   function render() {
     showCount(rail, fillCart(panel, cart, find));
     saveCart(cart);
+    markAllInCart();
   }
 
   // A stored cart shows on the rail's button as the page opens, without the stretch.
@@ -567,7 +585,7 @@ function cartDrawer(rail, stock, inStore) {
 
   document.addEventListener('click', (e) => {
     const add = e.target.closest('.card .add, .valve-page .add');
-    if (!add) return;
+    if (!add || add.getAttribute('aria-disabled') === 'true') return;
     const name = add.closest('.card, .valve-page').querySelector('.valve-name').textContent;
     const line = cart.find((l) => l.name === name);
     if (!line) cart.push({ name, qty: 1 });
@@ -622,8 +640,10 @@ function railSearch(rail, results, stock) {
   search.addEventListener('transitionend', place);
   addEventListener('resize', place);
 
+  // Over paper the rail is light, and the panel turns light with it, as the phone list of sections does.
   input.addEventListener('input', () => {
     place();
+    results.classList.toggle('light', rail.classList.contains('on-light'));
     setSearchOpen(rail, true);
     const q = input.value.trim();
     results.hidden = !q;
@@ -789,6 +809,18 @@ function rollLabel(tx, html, dir, inPlace) {
 // Sets the lens label's width from the text it shows. The width is measured again once Archivo has loaded, because the first width was measured in the fallback font.
 function fitLabel(tx) {
   tx.style.width = `${tx.querySelector('.cur').offsetWidth}px`;
+}
+
+// On the store and valve pages the phone rail shows the logo and the shop name at the top of the page, as the landing page's first screen does. Once the page has scrolled 40 px the lens reads Valves.
+function placeValvesLens(rail) {
+  let last = null;
+  const place = () => {
+    const p = scrollY > 40 ? 0 : -1;
+    if (p !== last) placePhoneLens(rail, p, last);
+    last = p;
+  };
+  place();
+  addEventListener('scroll', place, { passive: true });
 }
 
 // Shows where the visitor is on the phone rail: -1 is the first screen, where the lens shows the shop name, and 0, 1, 2 are the sections of the links in order.
