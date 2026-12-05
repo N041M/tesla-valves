@@ -74,7 +74,7 @@
     </symbol>
   </svg>
   <h1 class="book-title">Stylebook</h1>
-  <p class="updated">Tesla Valves. Updated 4 December 2026.</p>
+  <p class="updated">Tesla Valves. Updated 5 December 2026.</p>
 
   <section>
     <h2>Decisions</h2>
@@ -83,7 +83,7 @@
       <tr><th>Name</th><td>Tesla Valves, at teslavalves.com. The user also owns teslaetubes.com.</td></tr>
       <tr><th>Wording</th><td>"Valves" in the site's text. Page titles and descriptions also say "tubes" so searches for either word find the shop.</td></tr>
       <tr><th>Language</th><td>English only. The store is based in Scotland.</td></tr>
-      <tr><th>Buyers</th><td>Anyone</td></tr>
+      <tr><th>Buyers</th><td>Anyone. Most buyers already know the designation of the valve they want, so the search must stay easy to find.</td></tr>
       <tr><th>Buying</th><td>Prices are shown, with a cart and online payment. Photos of a specific valve are sent on request.</td></tr>
       <tr><th>Platform</th><td>A custom-built site, not Shopify. Payments go through a payment provider's API. Shipping is decided when that part is built.</td></tr>
       <tr><th>Stock list</th><td>Does not exist yet. The stock still needs counting and listing.</td></tr>
@@ -93,18 +93,18 @@
       <tr><th>Online</th><td>This stylebook is public at <a href="https://n041m.github.io/tesla-valves/">n041m.github.io/tesla-valves</a>, built from the public GitHub repository <a href="https://github.com/N041M/tesla-valves">N041M/tesla-valves</a>. The landing page as built so far is at <a href="https://n041m.github.io/tesla-valves/landing.html">n041m.github.io/tesla-valves/landing.html</a>. Every push to main publishes both again.</td></tr>
       <tr><th>Stock editing</th><td>A password-protected admin page where the owner adds valves, prices and quantities</td></tr>
       <tr><th>Paths to the store</th><td>A button under the hero headline, a Shop button in the top rail, and a store preview section with a few valves</td></tr>
-      <tr><th>Top rail</th><td>Name, section links (About, Valves, Contact), a search that expands to find individual valves, Shop button. The rail shows which section is in view. On phones a lens shows the section and opens the list of sections.</td></tr>
+      <tr><th>Top rail</th><td>Name, section links (Valves, About, Contact), a search that expands to find individual valves, Shop button. The rail shows which section is in view. On phones a lens shows the section and opens the list of sections.</td></tr>
       <tr><th>Valve pages</th><td>Each valve gets its own page in the datasheet style: paper background, measured line drawing of the valve and its base, spec table. Sketch B in the directions page.</td></tr>
-      <tr><th>Landing order</th><td>Hero, About, store preview, Contact</td></tr>
+      <tr><th>Landing order</th><td>Hero, store preview, About, Contact. The user moved the store preview up on 5 December 2026, so the tops of its valve cards show at the bottom of the first screen and people can see that the page goes on.</td></tr>
       <tr><th>About</th><td>Content not decided yet</td></tr>
       <tr><th>Store preview</th><td>A selection of valves from the stock as cards. What each card shows and how many are not decided yet.</td></tr>
       <tr><th>Search</th><td>Results drop down under the rail as you type. Picking one opens it in the store.</td></tr>
       <tr><th>Paper section</th><td>Contact. The user left this choice open, and a form reads best on a light background.</td></tr>
       <tr><th>Contact</th><td>Contact form, phone number, postal address in Scotland</td></tr>
-      <tr><th>First screen</th><td>Hero sketch 3 with a full-bleed film under the grain in place of the valve render. A headline, one line of text, the Browse the valves button and a search field the same height. The film fades into black at the bottom, a Scroll label sits at the bottom right, and the About heading shows above the bottom edge so people can see that the page goes on.</td></tr>
+      <tr><th>First screen</th><td>Hero sketch 3 with a full-bleed film under the grain in place of the valve render. A headline, one line of text, the Browse the valves button and a search field the same height, all centred on the screen. The centred layout was chosen on 5 December 2026 over a left column and a split layout. The hero ends above the bottom of the first screen, so the store preview heading and the top 80 px of its valve cards show under it. On phones shorter than 680 px the gaps in the hero close from 28 px to 20 px, so the cards still show. The film fades into black at the bottom of the hero. The user ruled out a Scroll label and showing the start of About on the first screen on 5 December 2026.</td></tr>
       <tr><th>Hero film</th><td>Public-domain archive footage of American radio and record factories and valves, from the Prelinger collection on archive.org. It does not show TESLA, and the page must not say or suggest that it does.</td></tr>
       <tr><th>Order of work</th><td>The details of the interface are settled before any content. Each component is built and checked on its own first, and only then placed on the page. The user decided both on 4 December 2026.</td></tr>
-      <tr><th>Structure</th><td>Two parts. A landing page holds the hero, About and Contact, and leads people to the store. A separate store holds the catalogue with filters and the cart.</td></tr>
+      <tr><th>Structure</th><td>Two parts. A landing page holds the hero, a store preview, About and Contact, and leads people to the store. A separate store holds the catalogue with filters and the cart.</td></tr>
     </table>
   </section>
 
@@ -176,7 +176,7 @@
     <table>
       <tr><th>Cut</th><td>10 shots from 4 films, 40.7 s, looping. The asset library lists each shot with its source and licence.</td></tr>
       <tr><th>File</th><td>640 × 480 H.264, 29.97 fps, grayscale, no sound, 4.6 MB. The sources are 640 × 480, so the film looks soft at full width on large screens.</td></tr>
-      <tr><th>Placement</th><td>Full width behind the hero, cropped to fill. Its height is the screen height minus 136 px. It fades into the page black over its last 200 px.</td></tr>
+      <tr><th>Placement</th><td>Full width behind the hero, cropped to fill. It is as tall as the hero. It fades into the page black over its last 200 px.</td></tr>
       <tr><th>Look</th><td>Darkened to 50% brightness with 115% contrast so white text stays readable</td></tr>
       <tr><th>Reduced motion</th><td>The film does not play and the poster stays as a still frame. The grain stops.</td></tr>
       <tr><th>Low Power Mode</th><td>Safari on Mac and iPhone refuses to autoplay video in Low Power Mode, even muted. The user asked for the film to play there too, so <code>film.js</code> then reads the MP4 and decodes it with WebCodecs into the same WebGL canvas, and the glass still bends. Checked in Safari 26.6 on a Mac on battery on 4 December 2026. iPhone has not been checked. Without WebGL the poster stays.</td></tr>
@@ -194,7 +194,6 @@
       <li><a href="#rail">Top rail</a></li>
       <li><a href="#search-results">Search results</a></li>
       <li><a href="#hero-search">Hero search</a></li>
-      <li><a href="#scroll-label">Scroll label</a></li>
       <li><a href="#card">Valve card</a></li>
       <li><a href="#contact">Contact form</a></li>
     </ul>
@@ -221,16 +220,16 @@
       <p>The rail holds the logo, the section links, a search that expands and the Shop button. A glass lens sits under the link of the section in view. It is hidden on the first screen. The rail turns light with ink text over paper. The rail hides its search on the first screen, where the hero search is. The search appears together with the glass lens. While the search is open, one dark capsule holds the search field and the Shop button, and the results under it are as wide as the capsule. The Shop button then reads Search and opens the store with the search term. Below 1020 px the section links hide while the search is open, to make room, and return once the search has shrunk back. The user ruled out an orange scroll line along the bottom edge on 4 December 2026.</p>
       <div class="bench bench-film">
         <figure class="state state-wide"><figcaption>First screen</figcaption><div class="rail-slot" data-tucked="yes"></div></figure>
-        <figure class="state state-wide"><figcaption>Scrolled, lens under Valves</figcaption><div class="rail-slot" data-state="scrolled" data-position="1"></div></figure>
+        <figure class="state state-wide"><figcaption>Scrolled, lens under Valves</figcaption><div class="rail-slot" data-state="scrolled" data-position="0"></div></figure>
         <figure class="state state-wide"><figcaption>Search open with results</figcaption><div class="rail-slot" data-state="scrolled" data-search="x"></div><div class="search-results glass" hidden></div></figure>
       </div>
       <div class="bench bench-paper">
         <figure class="state state-wide"><figcaption>On paper, lens under Contact</figcaption><div class="rail-slot" data-state="scrolled on-light" data-position="2"></div></figure>
       </div>
-      <p>On phones the links give way to a lens beside the logo. On the first screen it shows the shop name. From About on, the logo folds away and the lens turns to glass with the name of the section in view. The search appears at the same moment, so it never sits beside the shop name. Tapping it opens the list of sections. Its arrow shows when the reader scrolls back up after reading at least a screen, or taps the page, and it hides after 24 px of scrolling down. When the search opens, its capsule grows over the lens and the lens fades out. On close the capsule shrinks back the same way and the lens fades in. On screens narrower than 304 px the shop name is left out, so Shop still fits.</p>
+      <p>On phones the links give way to a lens beside the logo. On the first screen it shows the shop name. From the store preview on, the logo folds away and the lens turns to glass with the name of the section in view. The search appears at the same moment, so it never sits beside the shop name. Tapping it opens the list of sections. Its arrow shows when the reader scrolls back up after reading at least a screen, or taps the page, and it hides after 24 px of scrolling down. When the search opens, its capsule grows over the lens and the lens fades out. On close the capsule shrinks back the same way and the lens fades in. On screens narrower than 304 px the shop name is left out, so Shop still fits.</p>
       <div class="bench bench-film">
         <figure class="state state-phone"><figcaption>Phone, first screen</figcaption><div class="phone-frame"><iframe class="phone-rail" data-position="-1" data-tucked="yes" data-height="76" title="Phone rail, first screen"></iframe></div></figure>
-        <figure class="state state-phone"><figcaption>Phone, scrolled to About</figcaption><div class="phone-frame"><iframe class="phone-rail" data-state="scrolled" data-position="0" data-height="76" title="Phone rail, scrolled to About"></iframe></div></figure>
+        <figure class="state state-phone"><figcaption>Phone, scrolled to Valves</figcaption><div class="phone-frame"><iframe class="phone-rail" data-state="scrolled" data-position="0" data-height="76" title="Phone rail, scrolled to Valves"></iframe></div></figure>
         <figure class="state state-phone"><figcaption>Phone, arrow shown</figcaption><div class="phone-frame"><iframe class="phone-rail" data-state="scrolled" data-lens="armed" data-position="1" data-height="76" title="Phone rail, arrow shown"></iframe></div></figure>
         <figure class="state state-phone"><figcaption>Phone, list open</figcaption><div class="phone-frame"><iframe class="phone-rail" data-state="scrolled" data-lens="open" data-position="1" data-height="232" title="Phone rail, list open"></iframe></div></figure>
       </div>
@@ -262,14 +261,6 @@
         <figure class="state state-wide"><figcaption>With a search term</figcaption>
           <div class="hero-actions"><a class="pill pill-orange" href="#hero-search">Browse the valves</a><form class="hero-search glass" role="search" onsubmit="return false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input type="search" value="XX01" aria-label="Search valves"></form></div>
         </figure>
-      </div>
-    </div>
-
-    <div class="wb-block" id="scroll-label">
-      <h3>Scroll label</h3>
-      <p>The word Scroll over a thin line with a light running down it, at the bottom right of the film. It links to About. The light stops for visitors who ask for reduced motion.</p>
-      <div class="bench bench-film">
-        <figure class="state"><figcaption>Running</figcaption><a class="scroll-hint" href="#scroll-label"><span>Scroll</span><i aria-hidden="true"></i></a></figure>
       </div>
     </div>
 
@@ -354,6 +345,10 @@
       <li>What About covers</li>
       <li>The wording on the valve cards, and how many cards the store preview shows</li>
     </ul>
+    <p>Ideas to come back to:</p>
+    <ul>
+      <li>A store card that pokes in at an angle from the right edge of the first screen, to point to valves on sale or other offers. The user set it aside on 5 December 2026 and kept the current landing page.</li>
+    </ul>
   </section>
 
   <template id="rail-template">
@@ -361,8 +356,8 @@
       <a class="wordmark" href="#rail" aria-label="Tesla Valves"><svg class="sym" aria-hidden="true"><use href="#valve"/></svg><span class="mark-name">Tesla Valves</span></a>
       <nav class="section-links" aria-label="Sections">
         <span class="rail-lens" aria-hidden="true"></span>
-        <a href="#rail">About</a>
         <a href="#rail">Valves</a>
+        <a href="#rail">About</a>
         <a href="#rail">Contact</a>
       </nav>
       <button class="lens" type="button" aria-haspopup="true" aria-expanded="false">
@@ -382,8 +377,8 @@
     </header>
     <div class="menu-dock">
       <nav class="menu glass" aria-label="Sections">
-        <a href="#rail">About</a>
         <a href="#rail">Valves</a>
+        <a href="#rail">About</a>
         <a href="#rail">Contact</a>
       </nav>
     </div>

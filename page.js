@@ -5,19 +5,15 @@
   const rail = document.querySelector('.top-rail');
   railSearch(rail, document.querySelector('.search-results'), sampleStock);
 
-  // The top rail switches to its light style while the paper section is under it.
-  new IntersectionObserver(([entry]) => rail.classList.toggle('on-light', entry.isIntersecting), {
-    rootMargin: '-40px 0px -94% 0px',
-  }).observe(document.querySelector('.contact'));
-
   // The rail shows which section is in view. The lens follows the scroll and settles on the nearest section when the scroll stops.
-  const sections = ['about', 'valves', 'contact'].map((id) => document.getElementById(id));
+  const sections = ['valves', 'about', 'contact'].map((id) => document.getElementById(id));
 
-  // Returns -1 at the top of the hero, 0 at About, 1 at the store preview and 2 at Contact.
+  // Returns -1 at the top of the hero, 0 at the store preview, 1 at About and 2 at Contact.
   function scrollPosition() {
     const y = scrollY + innerHeight * 0.4;
     const tops = sections.map((s) => s.getBoundingClientRect().top + scrollY);
-    const fadeIn = tops[0] - innerHeight * 0.5;
+    // The lens fades in over the last half screen before the reading line reaches the store preview. Its fade starts no earlier than the top of the page, because the preview starts less than half a screen below the reading line there.
+    const fadeIn = Math.max(tops[0] - innerHeight * 0.5, innerHeight * 0.4);
     if (y < tops[0]) return -1 + Math.max(0, (y - fadeIn) / (tops[0] - fadeIn));
     for (let i = 0; i < tops.length - 1; i++) {
       // Stay on a section for most of its length and move over during its last 30%.
@@ -32,8 +28,13 @@
     rail.querySelector('.search').classList.toggle('tucked', !rail.classList.contains(phone.matches ? 'logo-off' : 'tracking'));
   }
 
+  // The top rail switches to its light style while the paper section is under the middle of the rail.
+  const contact = document.querySelector('.contact');
+
   let settle;
   function onScroll() {
+    const paper = contact.getBoundingClientRect();
+    rail.classList.toggle('on-light', paper.top <= 40 && paper.bottom > 40);
     rail.classList.remove('settling');
     rail.classList.toggle('scrolled', scrollY > 8);
     placeLens(rail, scrollPosition());
@@ -97,7 +98,8 @@
     const a = e.target.closest('a');
     if (!a) return;
     setMenu(false);
-    picking = Math.abs(document.querySelector(a.hash).getBoundingClientRect().top) > 1;
+    const target = document.querySelector(a.hash);
+    picking = Math.abs(target.getBoundingClientRect().top - parseFloat(getComputedStyle(target).scrollMarginTop)) > 1;
   });
 
   // The arrow shows only when the reader seems to want the sections. Scrolling up by more than 24 px shows it at the next stop, once the reader has been at least one screen below the place where the arrow last went away. A tap on the page while it rests shows it at once, and a second tap hides it. Scrolling 24 px down hides it too. The scroll after a pick from the list does not count.

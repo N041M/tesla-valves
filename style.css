@@ -9,7 +9,6 @@
   --sans: "Archivo", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --display: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --edge: 32px;
-  --hero-height: calc(100svh - 136px);
   --spring: cubic-bezier(0.3, 1.35, 0.5, 1);
   --decel: cubic-bezier(0.05, 0.7, 0.1, 1);
   --accel: cubic-bezier(0.3, 0, 0.8, 0.15);
@@ -407,16 +406,23 @@ body > .search-results {
 
 main > section { padding: 140px var(--edge); }
 
+/* The hero ends above the bottom of the first screen, so the store preview's heading and the top 80 px of its cards show and people can see that the page goes on. The hero's height leaves room for the preview's top padding, its heading row, the gap under the heading and those 80 px. The top padding keeps the text 16 px below the rail. */
 .hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: var(--hero-height);
+  min-height: calc(100svh - 40px - 52px - 36px - 80px);
   display: grid;
   align-content: center;
-  justify-items: start;
+  justify-items: center;
   gap: 28px;
+  padding-top: 96px;
+  padding-bottom: 24px;
+  text-align: center;
 }
+
+/* A jump to the store preview puts its heading where the other sections' headings land, below the rail. */
+.hero + .preview { padding-top: 40px; scroll-margin-top: 100px; }
 
 .hero::before {
   content: "";
@@ -447,46 +453,13 @@ main > section { padding: 140px var(--edge); }
   background: linear-gradient(rgba(5, 5, 5, 0), var(--bg));
 }
 
-.hero .scroll-hint {
-  position: absolute;
-  right: var(--edge);
-  bottom: 32px;
-}
-
-.scroll-hint {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  color: #d2d2d2;
-}
-
-.scroll-hint i { position: relative; width: 1px; height: 56px; overflow: hidden; background: rgba(255, 255, 255, 0.25); }
-
-.scroll-hint i::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: -40%;
-  width: 1px;
-  height: 40%;
-  background: #fff;
-  animation: run-down 1.8s ease-in-out infinite;
-}
-
-@keyframes run-down { to { top: 100%; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .scroll-hint i::after { animation: none; }
-}
-
 .hero-sub { max-width: 34ch; font-size: 19px; line-height: 1.5; color: #d2d2d2; }
 
 .hero-actions {
   width: min(720px, 100%);
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
   margin-top: 8px;
 }
@@ -515,11 +488,8 @@ main > section { padding: 140px var(--edge); }
 .hero-search input::placeholder { color: var(--muted); }
 .hero-search input:focus-visible { outline: none; }
 
-/* The About heading starts above the bottom edge of the first screen, so people can see that the page goes on. */
-.hero + .about { padding-top: 56px; }
-
 h1 {
-  max-width: 9ch;
+  max-width: 12ch;
   font-size: clamp(40px, 6vw, 92px);
   line-height: 0.92;
   letter-spacing: -0.01em;
@@ -652,16 +622,22 @@ h2 {
   body > .menu-dock { position: fixed; top: 74px; left: 0; z-index: 3; }
 
   main > section { padding: 96px var(--edge); }
-  .hero { align-content: end; padding-bottom: 120px; }
-  .hero .scroll-hint { bottom: 20px; }
-  .scroll-hint i { height: 40px; }
-  .hero-sub { font-size: 17px; }
-  .hero + .about { padding-top: 40px; }
+  /* On phones the preview's heading row wraps to 100 px. */
+  .hero { min-height: calc(100svh - 24px - 100px - 36px - 80px); justify-items: stretch; padding-top: 82px; padding-bottom: 16px; }
+  .hero + .preview { padding-top: 24px; scroll-margin-top: 72px; }
+  .hero-actions .pill { flex: 1 1 100%; }
+  .hero-sub { justify-self: center; font-size: 17px; }
   .about p { font-size: 17px; }
   .cards { gap: 10px; }
   .card { min-height: 180px; padding: 20px; border-radius: 24px; }
   .card .valve-name { font-size: 26px; }
   .contact { grid-template-columns: 1fr; gap: 40px; }
+}
+
+/* On phones shorter than 680 px the hero's text would push the cards below the first screen, so its gaps close a little. */
+@media (max-width: 760px) and (max-height: 680px) {
+  .hero { gap: 20px; }
+  .hero-actions { margin-top: 0; }
 }
 
 /* When the phone rail has 255 px or less inside its padding, which is a screen narrower than 304 px, the shop name does not fit beside the logo and Shop. The rail then shows only the logo on the first screen. */
