@@ -82,7 +82,7 @@
   <section>
     <h2>Decisions</h2>
     <table>
-      <tr><th>Stock</th><td>A large private stock of TESLA valves, made by the Czechoslovak company TESLA</td></tr>
+      <tr><th>Stock</th><td>A large private stock of valves, most of them made by the Czechoslovak company TESLA. The owner collected them over many years from bazaars, old shop stock, retailers and other collectors.</td></tr>
       <tr><th>Name</th><td>Tesla Valves, at teslavalves.com. The user also owns teslaetubes.com.</td></tr>
       <tr><th>Wording</th><td>"Valves" in the site's text. Page titles and descriptions also say "tubes" so searches for either word find the shop.</td></tr>
       <tr><th>Language</th><td>English only. The store is based in Scotland.</td></tr>
@@ -100,7 +100,7 @@
       <tr><th>Valve pages</th><td>Each valve gets its own page in the datasheet style: paper background, measured line drawing of the valve and its base, spec table. Sketch B in the directions page.</td></tr>
       <tr><th>Valve data</th><td>For each valve the owner can give the information that is public for its designation, and his own test results for the valves in stock. The user said so on 5 December 2026. The fields on the cards and pages are not chosen yet.</td></tr>
       <tr><th>Landing order</th><td>Hero, store preview, About, Contact. The user moved the store preview up on 5 December 2026, so the tops of its valve cards show at the bottom of the first screen and people can see that the page goes on.</td></tr>
-      <tr><th>About</th><td>The heading on the left and the text on the right, on black (S1 Two columns, chosen from the artifact "About options" on 5 December 2026). The text will say who owns the stock and how it came together. It waits for those facts.</td></tr>
+      <tr><th>About</th><td>The heading with the text under it on the left and the owner's photo on the right, on black. The user chose two columns (S1 from the artifact "About options") and then, on 5 December 2026, moved the text under the heading to make room for the photo, in place of the three placements in the artifact "About photo placement". The text is written in the owner's voice and does not name him. It says he collected the valves over many years out of a love of music and audio equipment, where he bought them, that most are TESLA, and that he tests them on an Orange Valve Tester MKII. The user gave these facts and placed the text on 5 December 2026. A placeholder holds the photo's place until the user has the photo.</td></tr>
       <tr><th>Store preview</th><td>Eight valves from the stock as valve cards in a carousel, with See all valves and the arrows under it. On phones the first valve on sale leads the row. A click on a card opens it larger over the darkened page, in the middle of the screen or as a sheet along the bottom edge on phones (5 December 2026). The Valve card component shows all of these.</td></tr>
       <tr><th>Search</th><td>Results drop down under the rail as you type. Picking one opens it in the store.</td></tr>
       <tr><th>Paper section</th><td>Contact. The user left this choice open, and a form reads best on a light background.</td></tr>
@@ -276,7 +276,7 @@
     <div class="wb-block" id="card">
       <h3>Valve card</h3>
       <p>The valve card is a paper sheet with a 16 px measuring grid, like the datasheet pages. It shows the designation and stock count, the type, the outline drawing beside the spec rows, and the price with an Add to cart button. The designation links to the valve in the store, and its link covers the card. In the store preview a plain click on it opens the card instead, as described below. The corners are 20 px on desktop and 16 px on phones. On phones the outline shrinks, the stock count moves under the designation and only the first two spec rows show. The user chose this card on 5 December 2026 as take A from the artifact "Sheet card takes". It replaced the glass placeholder card, which the user turned down the same day.</p>
-      <p>The store preview is a carousel of eight cards. It moves only when the visitor swipes or scrolls it or uses the arrows. See all valves sits at the left end of the row under the cards and the arrows at the right end. The user chose this as M5 from the artifact "More valves and the sale card" on 5 December 2026. On phones a card is 72% of the screen wide, and the first valve on sale leads the row. Its card shows the On sale tag beside the designation and the old price struck through, so it is as tall as the other cards.</p>
+      <p>The store preview is a carousel of eight cards. It moves only when the visitor swipes or scrolls it or uses the arrows. See all valves sits at the left end of the row under the cards and the arrows at the right end. Where the row is narrower than 1000 px it shows two cards and part of a third instead of three and part of a fourth, because a card narrower than about 290 px wraps its stock count and spec rows. The user asked for this on 5 December 2026. The user chose this as M5 from the artifact "More valves and the sale card" on 5 December 2026. On phones a card is 72% of the screen wide, and the first valve on sale leads the row. Its card shows the On sale tag beside the designation and the old price struck through, so it is as tall as the other cards.</p>
       <p>On wider screens the first valve on sale peeks in from the right edge of the first screen instead. The card is tilted by 8 degrees and 110 px of its 240 px width shows. It stays at least 44 px under the rail. When the pointer slows to a stop on it, or keyboard focus enters it, the whole card slides in to 24 px from the edge and may cover the hero's text. A pointer that only passes over it leaves it alone, and it slides back 400 ms after the pointer leaves. It always shows the full spec rows, with the On sale tag in its top padding. When more than one valve is on sale it has a round cart button that adds the valve shown and See more for the valves on sale. When only one is on sale it has Add to cart alone. The user chose this as P1 from the artifact "Corners, carousel and peeking card" on 5 December 2026, further off the screen than drawn.</p>
       <div class="bench">
         <figure class="state state-wide"><figcaption>Store preview carousel</figcaption>
@@ -301,15 +301,16 @@
 
     <div class="wb-block" id="about">
       <h3>About</h3>
-      <p>The heading on the left and the text on the right, on black. On phones the text goes under the heading. The text will say who owns the stock and how it came together.</p>
+      <p>The heading and the text under it sit on the left, on black, centred against the height of the owner's photo on the right. The text column is about 60 characters wide and the photo is a 4 by 5 portrait up to 440 px wide, with the valve cards' corners. The pair is centred in the section, so the space on either side is equal. Until the photo arrives, a grey frame with a person icon holds its place. On phones the photo comes after the text.</p>
       <div class="bench">
         <figure class="state state-wide"><figcaption>About</figcaption>
           <div class="about">
-            <h2>Lorem ipsum</h2>
+            <h2>The collection</h2>
             <div class="about-text">
-              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
-              <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.</p>
+              <p>Every valve here comes from one private collection. I built it up over many years out of a love of music and audio equipment, buying at bazaars, from old shop stock, from retailers and from other collectors.</p>
+              <p>Most of the valves were made by TESLA in Czechoslovakia. I test them on an Orange Valve Tester MKII before they go on sale.</p>
             </div>
+            <figure class="about-photo" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.6-3.9 3.7-6.5 7.5-6.5s6.9 2.6 7.5 6.5"/></svg></figure>
           </div>
         </figure>
       </div>
@@ -395,7 +396,8 @@
     </ol>
     <p>Content, after the interface:</p>
     <ul>
-      <li>The facts for About: who owns the stock and how it came together</li>
+      <li>The owner's photo for About</li>
+      <li>Whether the owner tests the valve types the Orange tester cannot take, and what test result each valve shows</li>
       <li>The wording on the valve cards, and how many cards the store preview shows</li>
     </ul>
   </section>

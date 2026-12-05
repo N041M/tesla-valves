@@ -507,8 +507,14 @@ h2 {
   line-height: 0.95;
 }
 
-.about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 64px; }
-.about-text { display: grid; gap: 20px; }
+/* The text column is as wide as 60 characters of the text and the photo is at most 440 px wide. The pair is centred, so the space on either side is equal, and the heading and text are centred against the photo's height. */
+.about { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 440px); grid-template-rows: 1fr auto auto 1fr; grid-template-areas: ". photo" "head photo" "text photo" ". photo"; justify-content: center; gap: 32px clamp(64px, 8vw, 128px); }
+.about > h2 { grid-area: head; }
+.about-text { grid-area: text; display: grid; gap: 20px; }
+
+/* The frame holds the owner's photo. Until the photo arrives it shows a person icon. */
+.about-photo { grid-area: photo; margin: 0; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 5; border-radius: 20px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.3); }
+.about-photo svg { width: 56px; height: 56px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
 .about p { font-size: 19px; line-height: 1.6; color: #d2d2d2; max-width: 60ch; }
 
 .preview h2 { margin-bottom: 36px; }
@@ -554,7 +560,7 @@ h2 {
 .card .was { margin-right: 8px; color: #55534f; text-decoration: line-through; font-weight: 400; }
 
 /* Store preview carousel: a row of cards that scrolls sideways and snaps to each card. Part of the next card shows at the right edge, so the row reads as one that goes on. */
-.carousel { display: grid; gap: 16px; }
+.carousel { display: grid; gap: 16px; container-type: inline-size; }
 .carousel .track {
   display: grid;
   grid-auto-flow: column;
@@ -567,6 +573,11 @@ h2 {
 }
 .carousel .track::-webkit-scrollbar { display: none; }
 .carousel .track > * { scroll-snap-align: start; }
+
+/* A card narrower than about 290 px wraps its stock count and spec rows, so a carousel narrower than 1000 px shows 2.3 cards instead of 3.3. The phone rule further down still wins on phones. */
+@container (max-width: 1000px) {
+  .carousel .track { grid-auto-columns: calc((100% - 2 * 16px) / 2.3); }
+}
 .carousel .controls { display: flex; align-items: center; gap: 10px; }
 .carousel .controls > a { margin-right: auto; }
 .carousel .controls button { width: 44px; height: 44px; padding: 0; }
@@ -740,7 +751,8 @@ html:has(.valve-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .hero + .preview { padding-top: 24px; scroll-margin-top: 72px; }
   .hero-actions .pill { flex: 1 1 100%; }
   .hero-sub { justify-self: center; font-size: 17px; }
-  .about { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .about { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "text" "photo"; gap: 28px; }
+  .about-photo { border-radius: 16px; }
   .about p { font-size: 17px; }
   .carousel .track { grid-auto-columns: 72%; gap: 10px; }
   .sale-first { display: grid; }

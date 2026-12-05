@@ -1,6 +1,6 @@
 # Tesla Valves
 
-A web shop for a private stock of electron tubes (valves) made by the Czechoslovak company TESLA. The site is plain HTML, CSS and JavaScript.
+A web shop for a private stock of electron tubes (valves), most of them made by the Czechoslovak company TESLA. The site is plain HTML, CSS and JavaScript.
 
 - [Landing page so far](https://n041m.github.io/tesla-valves/landing.html)
 - [Stylebook](https://n041m.github.io/tesla-valves/)
