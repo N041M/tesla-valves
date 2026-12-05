@@ -66,10 +66,176 @@ function valveCarousel(carousel, valves) {
   carousel.querySelector('.next').addEventListener('click', () => go(1));
 }
 
-// Fills the store catalogue with a card for each valve. A valve on sale has the On sale tag beside its designation.
+// Fills the store catalogue with a card for each valve, or says that none matched. A valve on sale has the On sale tag beside its designation.
 function valveCatalogue(catalogue, valves) {
-  catalogue.append(...valves.map((valve) => valveCard(valve, valve.was ? 'beside' : undefined)));
+  catalogue.replaceChildren(...valves.map((valve) => valveCard(valve, valve.was ? 'beside' : undefined)));
+  if (valves.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'no-results';
+    empty.textContent = 'No valves found';
+    catalogue.append(empty);
+  }
 }
+
+// The store's filter groups and the valve field each one reads. The groups are placeholders until the valve data is settled.
+const filterGroups = [['Type', 'type'], ['Base', 'base'], ['Heater', 'heater']];
+
+function filterBox(name, value, text) {
+  const label = document.createElement('label');
+  label.className = 'check';
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.name = name;
+  box.value = value;
+  label.append(box, text);
+  return label;
+}
+
+// Fills the filter column with a checkbox for each value the stock holds, in the order the values first appear, so new stock brings its own values. The Stock group comes last.
+function valveFilters(form, stock) {
+  form.replaceChildren();
+  for (const [legend, field] of [...filterGroups, ['Stock']]) {
+    const set = document.createElement('fieldset');
+    set.innerHTML = '<legend></legend>';
+    set.firstChild.textContent = legend;
+    if (field) for (const value of new Set(stock.map((v) => v[field]))) set.append(filterBox(field, value, value));
+    else set.append(filterBox('in-stock', 'yes', 'In stock only'), filterBox('sale', 'yes', 'On sale'));
+    form.append(set);
+  }
+}
+
+// Returns the valves that match the search term and the ticked filters. A valve has to match one ticked value in each group that has any ticked.
+function filterValves(stock, form, q) {
+  const ticked = (name) => [...form.querySelectorAll(`[name="${name}"]:checked`)].map((box) => box.value);
+  return findValves(stock, q).filter((v) =>
+    filterGroups.every(([, field]) => { const values = ticked(field); return values.length === 0 || values.includes(v[field]); })
+    && (ticked('in-stock').length === 0 || parseInt(v.stock, 10) > 0)
+    && (ticked('sale').length === 0 || v.was));
+}
+
+// The store's sort orders. They are placeholders until the valve data is settled.
+const valvePrice = (v) => parseFloat(v.price.replace('£', ''));
+const sortOrders = [
+  ['Designation', (a, b) => a.name.localeCompare(b.name)],
+  ['Price, low to high', (a, b) => valvePrice(a) - valvePrice(b)],
+  ['Price, high to low', (a, b) => valvePrice(b) - valvePrice(a)],
+];
+
+// Fills a sort list with a row for each sort order. The current order has the lens glass, as the current section has in the phone section list.
+function sortList(menu, current) {
+  menu.replaceChildren(...sortOrders.map(([name], i) => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.textContent = name;
+    if (i === current) row.setAttribute('aria-current', 'true');
+    return row;
+  }));
+  menuLenses(menu);
+}
+
+// Runs a store catalogue: fills its filters from the stock and shows the valves that match its search field and ticked filters, in the chosen sort order, again whenever one of them changes.
+// The search field filters as you type, so the search form does not leave the page. Returns the function that shows the matches, which calls onChange after each change.
+// The sort list opens under the Sort button that was pressed, with its right edge under the button's, and scrolls with the page. A pick, Esc and a click elsewhere close it.
+function storeCatalogue(root, stock, menu, onChange) {
+  const filters = root.querySelector('.filters');
+  const search = root.querySelector('.store-head .hero-search');
+  const catalogue = root.querySelector('.catalogue');
+  const sorts = [...root.querySelectorAll('.sort')];
+  let order = 0;
+  let from = null;
+  valveFilters(filters, stock);
+  sortList(menu, order);
+
+  function update() {
+    valveCatalogue(catalogue, filterValves(stock, filters, search.elements.q.value.trim()).sort(sortOrders[order][1]));
+    onChange?.();
+  }
+
+  function openSort(button) {
+    from = button;
+    menu.classList.toggle('open', Boolean(button));
+    for (const b of sorts) b.setAttribute('aria-expanded', b === button);
+    if (!button) return;
+    const r = button.getBoundingClientRect();
+    const p = menu.offsetParent.getBoundingClientRect();
+    menu.style.top = `${r.bottom + 8 - p.top}px`;
+    menu.style.left = `${Math.max(16, r.right - menu.offsetWidth) - p.left}px`;
+  }
+
+  for (const b of sorts) b.addEventListener('click', () => openSort(from === b ? null : b));
+  menu.addEventListener('click', (e) => {
+    const row = e.target.closest('button');
+    if (!row) return;
+    const rows = [...menu.children];
+    order = rows.indexOf(row);
+    for (const r of rows) r === row ? r.setAttribute('aria-current', 'true') : r.removeAttribute('aria-current');
+    root.querySelector('.store-head .sort').firstChild.data = `Sort: ${sortOrders[order][0]}`;
+    const button = from;
+    openSort(null);
+    button.focus();
+    update();
+  });
+  document.addEventListener('click', (e) => { if (from && !from.contains(e.target) && !menu.contains(e.target)) openSort(null); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !from) return;
+    const button = from;
+    openSort(null);
+    button.focus();
+  });
+  addEventListener('resize', () => openSort(null));
+
+  filters.addEventListener('change', update);
+  search.addEventListener('input', update);
+  search.addEventListener('submit', (e) => { e.preventDefault(); search.elements.q.blur(); });
+  return update;
+}
+
+// Opens a dialog as a sheet that slides in from off screen over the darkened page, and slides it back out to close it. offscreen returns the transform it slides in from.
+// The close button, Esc and a click on the dark page close it, and afterClose runs once it has gone. With reduced motion it only fades.
+function slidingSheet(sheet, offscreen, afterClose) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let closing = false;
+
+  function slide(back) {
+    const opts = back
+      ? { duration: still.matches ? 150 : 240, easing: 'cubic-bezier(0.3, 0, 0.8, 0.15)', direction: 'reverse', fill: 'forwards' }
+      : { duration: still.matches ? 150 : 320, easing: 'cubic-bezier(0.05, 0.7, 0.1, 1)' };
+    const frames = still.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: offscreen() }, { transform: 'none' }];
+    return [sheet.animate(frames, opts), sheet.animate([{ opacity: 0 }, { opacity: 1 }], { ...opts, pseudoElement: '::backdrop' })];
+  }
+
+  async function close() {
+    if (!sheet.open || closing) return;
+    closing = true;
+    const run = slide(true);
+    await run[1].finished;
+    sheet.close();
+    run.forEach((a) => a.cancel());
+    afterClose?.();
+    closing = false;
+  }
+
+  sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target.closest('.close')) close(); });
+  sheet.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  return { open() { sheet.showModal(); slide(false); }, close };
+}
+
+// On phones the Filters button opens the filter column in a sheet along the bottom edge. The column moves into the sheet while it is open and back beside the cards when it closes.
+// Show valves closes it too. Clear unticks every filter. update shows the matching valves.
+function filterSheet(root, update) {
+  const sheet = root.querySelector('.filter-sheet');
+  const filters = root.querySelector('.filters');
+  const home = root.querySelector('.catalogue');
+  const motion = slidingSheet(sheet, () => 'translateY(100%)', () => home.before(filters));
+  root.querySelector('.store-tools .open-filters').addEventListener('click', () => {
+    sheet.querySelector('.filter-head').after(filters);
+    motion.open();
+  });
+  sheet.querySelector('.show').addEventListener('click', motion.close);
+  sheet.querySelector('.clear').addEventListener('click', () => { filters.reset(); update(); });
+}
+
+const closeButton = '<button class="close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button>';
 
 // Returns the open form of a valve card. It is larger, shows every spec row and has a close button.
 // Outside the store it has its own link to the valve in the store, because a click on a card opens this form instead of the store. In the store it has none until the datasheet pages exist.
@@ -83,7 +249,7 @@ function openValveCard(valve, sale, inStore) {
     link.textContent = 'Open in the store';
     card.querySelector('.add').before(link);
   }
-  card.insertAdjacentHTML('afterbegin', '<button class="close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button>');
+  card.insertAdjacentHTML('afterbegin', closeButton);
   return card;
 }
 
@@ -200,24 +366,31 @@ function setSearchOpen(rail, open) {
   shop.href = q ? storeLink(q) : 'store/';
 }
 
-// Adds one valve to the cart. The first turns Shop into the cart, and each later one rolls the count on. While the search is open the button keeps reading Search.
-function addToCart(rail) {
+// Shows n valves on the rail's button. The first valve turns Shop into the cart, each later change rolls the count, and an empty cart turns the cart back. While the search is open the button keeps reading Search.
+function showCount(rail, n) {
   const shop = rail.querySelector('.rail-end .pill');
-  const n = Number(shop.dataset.count || 0) + 1;
+  const was = Number(shop.dataset.count || 0);
   shop.dataset.count = n;
-  if (rail.querySelector('.search').classList.contains('open')) return;
-  shop.setAttribute('aria-label', cartLabel(n));
-  if (n === 1) changeFace(shop, cartFace(1));
+  if (rail.querySelector('.search').classList.contains('open') || n === was) return;
+  if (n) shop.setAttribute('aria-label', cartLabel(n));
+  else shop.removeAttribute('aria-label');
+  if (!n) changeFace(shop, shop.dataset.idle || 'Shop');
+  else if (!was) changeFace(shop, cartFace(n));
   else rollCount(shop, n);
+}
+
+// Puts html on the button at once, without the stretch.
+function setFace(shop, html) {
+  shop.innerHTML = `<span class="face">${html}</span>`;
+  shop.dataset.face = html;
+  shop.classList.toggle('is-cart', html.startsWith('<svg'));
 }
 
 // Changes what the button shows. The button stretches 22 px past its new width while it thins to 86% of its height, then snaps back to the new width in 520 ms. The old content blurs out as the new one blurs in.
 function changeFace(shop, html) {
   const w0 = shop.offsetWidth;
   const old = shop.querySelector('.face:not(.leaving)')?.innerHTML ?? shop.innerHTML;
-  shop.innerHTML = `<span class="face">${html}</span>`;
-  shop.dataset.face = html;
-  shop.classList.toggle('is-cart', html.startsWith('<svg'));
+  setFace(shop, html);
   if (calmMotion() || !shop.isConnected) return;
   const w1 = shop.offsetWidth;
   const face = shop.firstElementChild;
@@ -253,6 +426,123 @@ function rollCount(shop, n) {
   old.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }], { duration: 300, easing: decel, fill: 'forwards' }).finished.then(() => old.remove());
   next.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: 300, easing: decel });
   shop.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
+}
+
+// The cart is kept on this device as a list of designations with a quantity each, so valves added on the landing page are still in it on the store page.
+// The browser refuses storage when site data is blocked. The cart then lasts until the page is left, instead of stopping every script on the page.
+const cartKey = 'tesla-valves-cart';
+function readCart() {
+  try { return JSON.parse(localStorage.getItem(cartKey)) ?? []; } catch { return []; }
+}
+function saveCart(cart) {
+  try { localStorage.setItem(cartKey, JSON.stringify(cart)); } catch { /* See readCart. */ }
+}
+const money = (x) => `£${x.toFixed(2)}`;
+
+// Returns one row of the cart: the outline, designation, type and Remove, the quantity, and the price for that quantity. The quantity runs from 1 to the number in stock.
+function cartLine(valve, qty) {
+  const line = document.createElement('li');
+  line.className = 'cart-line';
+  line.dataset.name = valve.name;
+  const most = parseInt(valve.stock, 10);
+  line.innerHTML = `
+    <svg class="outline" viewBox="0 0 62 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${valveOutlines[valve.shape]}</svg>
+    <div class="cart-who"><span class="valve-name"></span><span class="valve-type"></span><button class="remove" type="button">Remove</button></div>
+    <div class="qty"><button class="less" type="button" aria-label="One fewer" aria-disabled="${qty <= 1}">−</button><span></span><button class="more" type="button" aria-label="One more" aria-disabled="${qty >= most}">+</button></div>
+    <span class="valve-price">${valve.was ? '<span class="was"></span>' : ''}<span></span></span>`;
+  line.querySelector('.valve-name').textContent = valve.name;
+  line.querySelector('.valve-type').textContent = valve.type;
+  line.querySelector('.qty span').textContent = qty;
+  line.querySelector('.valve-price > span:last-child').textContent = money(valvePrice(valve) * qty);
+  if (valve.was) line.querySelector('.was').textContent = money(parseFloat(valve.was.replace('£', '')) * qty);
+  return line;
+}
+
+// Returns the cart's paper sheet with nothing in it yet. Outside the store it has Browse the valves, because the rail's button leads to the cart instead of the store once something is in it.
+// The pay buttons do nothing until the payment providers are connected.
+function cartPanel(inStore) {
+  const panel = document.createElement('div');
+  panel.className = 'cart paper';
+  panel.innerHTML = `
+    <div class="cart-head"><h2>Cart</h2><span class="cart-count"></span>${closeButton}</div>
+    <ul class="cart-lines"></ul>
+    <p class="cart-empty">Your cart is empty</p>
+    <div class="cart-foot">
+      <div class="cart-total"><span>Total</span><span></span></div>
+      <button class="pill pill-orange" type="button">Pay by card</button>
+      <button class="pill pill-line" type="button">Pay with PayPal</button>
+    </div>
+    ${inStore ? '' : '<a class="pill pill-orange browse" href="store/">Browse the valves</a>'}`;
+  return panel;
+}
+
+// Fills a cart sheet with a row for each valve in the cart, the number of valves and the total. find returns the stock entry for a designation.
+function fillCart(panel, cart, find) {
+  const n = cart.reduce((sum, line) => sum + line.qty, 0);
+  panel.querySelector('.cart-lines').replaceChildren(...cart.map((line) => cartLine(find(line.name), line.qty)));
+  panel.querySelector('.cart-count').textContent = `${n} ${n === 1 ? 'valve' : 'valves'}`;
+  panel.querySelector('.cart-total span:last-child').textContent = money(cart.reduce((sum, line) => sum + valvePrice(find(line.name)) * line.qty, 0));
+  panel.classList.toggle('empty', n === 0);
+  return n;
+}
+
+// Runs the cart. Add to cart on any card adds one more of that valve, up to the number in stock.
+// Once something is in the cart the rail's button opens it in a drawer along the right edge, or a sheet from the bottom on phones. On the store page the button opens it even when the cart is empty.
+function cartDrawer(rail, stock, inStore) {
+  const find = (name) => stock.find((v) => v.name === name);
+  let cart = readCart().filter((line) => find(line.name));
+  const shop = rail.querySelector('.rail-end .pill');
+  const drawer = document.createElement('dialog');
+  drawer.className = 'cart-drawer';
+  drawer.setAttribute('aria-label', 'Cart');
+  const panel = cartPanel(inStore);
+  drawer.append(panel);
+  document.body.append(drawer);
+  const phone = matchMedia('(max-width: 760px)');
+  const motion = slidingSheet(drawer, () => (phone.matches ? 'translateY(100%)' : 'translateX(calc(100% + 16px))'));
+
+  function render() {
+    showCount(rail, fillCart(panel, cart, find));
+    saveCart(cart);
+  }
+
+  // A stored cart shows on the rail's button as the page opens, without the stretch.
+  const n = cart.reduce((sum, line) => sum + line.qty, 0);
+  if (n) {
+    shop.dataset.count = n;
+    shop.setAttribute('aria-label', cartLabel(n));
+    setFace(shop, cartFace(n));
+  }
+  render();
+
+  document.addEventListener('click', (e) => {
+    const add = e.target.closest('.card .add');
+    if (!add) return;
+    const name = add.closest('.card').querySelector('.valve-name').textContent;
+    const line = cart.find((l) => l.name === name);
+    if (!line) cart.push({ name, qty: 1 });
+    else if (line.qty < parseInt(find(name).stock, 10)) line.qty += 1;
+    render();
+  });
+
+  shop.addEventListener('click', (e) => {
+    if (rail.querySelector('.search').classList.contains('open') || !(inStore || cart.length)) return;
+    e.preventDefault();
+    motion.open();
+  });
+
+  // The rows are drawn again after each change, so focus goes back to the control that was used, or to the close button once its row is gone.
+  drawer.addEventListener('click', (e) => {
+    const row = e.target.closest('.cart-line');
+    const control = e.target.closest('.remove, .less, .more');
+    if (!row || !control || control.getAttribute('aria-disabled') === 'true') return;
+    const line = cart.find((l) => l.name === row.dataset.name);
+    if (control.matches('.remove')) cart = cart.filter((l) => l !== line);
+    else line.qty += control.matches('.more') ? 1 : -1;
+    render();
+    const same = [...drawer.querySelectorAll('.cart-line')].find((r) => r.dataset.name === line.name);
+    (same?.querySelector(`.${control.classList[0]}`) ?? drawer.querySelector('.close')).focus();
+  });
 }
 
 // The rail search expands on click and lists matching valves in the results panel as you type.
@@ -516,7 +806,7 @@ function sectionMenu(rail, menu) {
 // Gives each row of the phone section list its own lens glass, which style.css shows under the current row only.
 // The list is not laid out on wide screens, so each glass is drawn again whenever its row changes size.
 function menuLenses(menu) {
-  for (const a of menu.querySelectorAll('a')) {
+  for (const a of menu.querySelectorAll('a, button')) {
     const draw = lensShape(a);
     new a.ownerDocument.defaultView.ResizeObserver(() => {
       draw(0, a.offsetWidth, a.offsetHeight / 2, a.offsetHeight, a.offsetHeight);

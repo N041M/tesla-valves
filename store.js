@@ -1,15 +1,22 @@
 {
   // The store catalogue shows every valve in stock as a card. A plain click on a card opens it larger, as in the store preview.
+  // Links from the landing page open it with a search term in ?q=, or with ?sale to show only the valves on sale.
+  // After each change the page under the rail is different, so the rail's lit state and its rim are worked out again.
   const main = document.querySelector('main');
   const catalogue = main.querySelector('.catalogue');
-  valveCatalogue(catalogue, sampleStock);
+  const params = new URLSearchParams(location.search);
+  main.querySelector('.store-head .hero-search').elements.q.value = params.get('q') ?? '';
+  const update = storeCatalogue(main, sampleStock, document.getElementById('sort-menu'), () => {
+    onScroll();
+    dispatchEvent(new Event('pagechange'));
+  });
+  main.querySelector('.filters').elements.sale.checked = params.has('sale');
+  filterSheet(main, update);
   valveSheet(main, sampleStock, true);
 
   const rail = document.querySelector('.top-rail');
   railSearch(rail, document.querySelector('.search-results'), sampleStock);
-  main.addEventListener('click', (e) => {
-    if (e.target.closest('.card .add')) addToCart(rail);
-  });
+  cartDrawer(rail, sampleStock, true);
 
   // The whole page is the Valves section, so its link stays lit and the lens stays under it.
   rail.classList.add('tracking');
@@ -35,11 +42,12 @@
 
   // The rail blurs once the page scrolls, and turns light while the cards are under its middle.
   function onScroll() {
-    const b = catalogue.getBoundingClientRect();
-    rail.classList.toggle('on-light', b.top <= 40 && b.bottom > 40);
+    const cards = catalogue.querySelectorAll('.card');
+    const under = cards.length > 0 && cards[0].getBoundingClientRect().top <= 40 && cards[cards.length - 1].getBoundingClientRect().bottom > 40;
+    rail.classList.toggle('on-light', under);
     rail.classList.toggle('scrolled', scrollY > 8);
   }
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
-  onScroll();
+  update();
 }

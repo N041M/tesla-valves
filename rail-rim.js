@@ -141,6 +141,8 @@
     const refresh = () => { collect(); draw(); };
     addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true });
     addEventListener('resize', refresh);
+    // A page that changes what it shows, as the store does when it filters, sends pagechange so the rim records the new page.
+    addEventListener('pagechange', refresh);
     document.fonts.ready.then(refresh);
     refresh();
     // The rail changes size when the search opens, and its tint fades in over 0.3 s once the page scrolls.

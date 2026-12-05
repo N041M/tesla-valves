@@ -397,12 +397,16 @@ body > .search-results {
 .menu.light { color: var(--ink); background-color: rgba(255, 255, 255, 0.85); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1), inset 1.5px 1.5px 1px -0.5px #fff; }
 
 /* The rows' 20 px corners are the panel's 28 px less its 8 px padding, as in the search results. */
-.menu a { position: relative; isolation: isolate; height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 20px; opacity: 0.6; }
-.menu a[aria-current] { opacity: 1; }
+.menu a, .menu button { position: relative; isolation: isolate; height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 20px; opacity: 0.6; }
+.menu a[aria-current], .menu button[aria-current] { opacity: 1; }
+.menu button { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 
 /* Every row has its own lens glass, and only the current row shows it, so the list marks the section in view with the same glass as the rail's lens. */
-.menu a > .lens-shape { z-index: -1; }
-.menu a:not([aria-current]) > .lens-shape { opacity: 0; }
+.menu a > .lens-shape, .menu button > .lens-shape { z-index: -1; }
+.menu a:not([aria-current]) > .lens-shape, .menu button:not([aria-current]) > .lens-shape { opacity: 0; }
+
+/* The sort list opens under the Sort button and is nearly opaque, so its rows read over the paper cards. */
+.sort-menu { z-index: 2; width: 240px; transform-origin: top right; background-color: rgba(18, 18, 18, 0.96); }
 
 /* The lens and its list are only on phones. */
 @media not all and (max-width: 760px) {
@@ -599,7 +603,7 @@ h2 {
 
 /* A card opened from the store preview sits in a dialog in the middle of the screen, over the darkened page and rail. On phones it is a sheet along the bottom edge.
    While it is open the page does not scroll. The gutter keeps the scrollbar's width, so the page does not shift sideways. */
-html:has(.valve-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
+html:has(.valve-sheet[open], .filter-sheet[open], .cart-drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .valve-sheet { width: min(600px, 100% - 32px); max-width: none; margin: auto; max-height: none; padding: 0; border: 0; background: none; overflow: visible; }
 .valve-sheet::backdrop { background: rgba(5, 5, 5, 0.72); }
 .card.open { grid-template-columns: 112px minmax(0, 1fr); gap: 6px 28px; padding: 28px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08); }
@@ -615,9 +619,10 @@ html:has(.valve-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .card.open .foot { gap: 10px; margin-top: 24px; }
 .card.open .valve-price { margin-right: auto; font-size: 24px; }
 .card.open .pill-line { flex: none; }
-.card .close { position: absolute; top: 20px; right: 20px; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(0, 0, 0, 0.35); border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
-.card .close:hover { background: rgba(0, 0, 0, 0.06); }
-.card .close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.close { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.close:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+.close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.card .close { position: absolute; top: 20px; right: 20px; z-index: 1; }
 
 /* The sale card peeks in from the right edge of the first screen, tilted, with 110 px of its 240 px width showing.
    Its lane is one screen tall from the top of the page and clips the card at the screen's right edge. The lane lies outside the hero, so on short screens the card can pass the hero's bottom edge instead of being cut off there. */
@@ -720,6 +725,50 @@ html:has(.valve-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .check input { appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border: 1.5px solid rgba(255, 255, 255, 0.45); border-radius: 6px; cursor: pointer; }
 .check input:checked { border-color: var(--orange); background: var(--orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 6.5' fill='none' stroke='%230b0b0b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat; }
 
+/* On phones the filters open in a dark sheet along the bottom edge. The filters scroll between the heading and the buttons at its foot. */
+.filter-sheet { inset: auto 0 0; width: 100%; max-width: none; max-height: 88svh; margin: 0; padding: 0; border: 0; background: none; color: var(--text); }
+.filter-sheet::backdrop { background: rgba(5, 5, 5, 0.72); }
+.filter-panel { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: 88svh; border-radius: 16px 16px 0 0; background: #141414; }
+.filter-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px 8px; }
+.filter-panel .filter-head h2 { font: 500 20px/1.2 var(--sans); letter-spacing: normal; text-transform: none; }
+.filter-panel .filters { display: grid; overflow-y: auto; padding: 0 20px 16px; }
+.filter-foot { display: flex; align-items: center; gap: 24px; padding: 16px 20px max(20px, env(safe-area-inset-bottom)); }
+.filter-foot .show { flex: 1; height: 52px; font-size: 16px; }
+.clear, .remove { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.catalogue > .no-results { grid-column: 1 / -1; padding: 0; }
+
+/* The cart is a paper drawer along the right edge, over the darkened page and rail. The total and the pay buttons stay at its foot while the valves scroll. */
+.cart-drawer { inset: 16px 16px 16px auto; width: min(420px, 100% - 32px); max-width: none; height: auto; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: visible; }
+.cart-drawer::backdrop { background: rgba(5, 5, 5, 0.72); }
+.cart { display: flex; flex-direction: column; height: 100%; padding: 24px; border-radius: 20px; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
+.cart-head { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
+.cart-head h2 { font-size: 30px; line-height: 1; }
+.cart-count { font-size: 14px; color: #55534f; }
+.cart-head .close { margin-left: auto; }
+.cart-lines { margin: 0; padding: 0; list-style: none; }
+.cart-line { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; grid-template-areas: "draw who qty price"; align-items: center; gap: 4px 16px; padding: 14px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.22); }
+.cart-line .outline { grid-area: draw; width: 24px; height: 48px; fill: none; stroke: currentColor; stroke-width: 2; }
+.cart-line .outline .dim { stroke: var(--orange); stroke-width: 1.4; }
+.cart-who { grid-area: who; display: grid; justify-items: start; }
+.cart-who .valve-name { font-size: 24px; line-height: 1; }
+.cart-who .valve-type { color: #55534f; font-size: 14px; }
+.remove { font-size: 13px; }
+.qty { grid-area: qty; display: flex; align-items: center; height: 40px; border: 1px solid rgba(0, 0, 0, 0.35); border-radius: 999px; }
+.qty button { width: 36px; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 18px; cursor: pointer; }
+.qty button[aria-disabled="true"] { opacity: 0.3; cursor: default; }
+.qty span { min-width: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+.cart-line .valve-price { grid-area: price; display: grid; justify-items: end; min-width: 64px; font-weight: 500; }
+.cart-line .was { color: #55534f; font-size: 13px; font-weight: 400; text-decoration: line-through; }
+.cart-empty { padding: 16px 0; color: #55534f; }
+.cart:not(.empty) .cart-empty, .cart.empty .cart-count, .cart.empty .cart-foot { display: none; }
+.cart-foot { display: grid; gap: 12px; margin-top: auto; padding-top: 24px; }
+.cart-total { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(0, 0, 0, 0.22); font-size: 20px; }
+.cart .pill { width: 100%; }
+.cart .pill-line { border: 1px solid rgba(0, 0, 0, 0.35); background: none; color: var(--ink); }
+.cart .pill-line:hover { background: rgba(0, 0, 0, 0.06); }
+.cart .browse { margin-top: 12px; }
+.cart.empty .browse { margin-top: 0; }
+
 /* A card narrower than about 290 px wraps its stock count and spec rows, so the grid fits as many 290 px columns as it can and shares out the rest. */
 .catalogue { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
 
@@ -813,6 +862,10 @@ main.store > section { min-height: 100svh; padding: 112px var(--edge) 96px; }
   .store-body { display: block; }
   .catalogue { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   main.store > section { padding: 88px var(--edge) 64px; }
+  /* The cart rises from the bottom edge, as the open valve card does. Each row puts the quantity under its price. */
+  .cart-drawer { inset: auto 0 0; width: 100%; max-height: 88svh; }
+  .cart { height: auto; max-height: 88svh; padding: 20px 20px max(20px, env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; }
+  .cart-line { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "draw who price" "draw who qty"; gap: 8px 12px; }
 }
 
 /* On phones shorter than 680 px the hero's text would push the cards below the first screen, so its gaps close a little. */

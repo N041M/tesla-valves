@@ -63,40 +63,25 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
           <input type="search" name="q" placeholder="Search by type" autocomplete="off" aria-label="Search valves">
         </form>
-        <button class="pill pill-small pill-glass glass sort" type="button">Sort: Designation<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+        <button class="pill pill-small pill-glass glass sort" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="sort-menu">Sort: Designation<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
       </div>
       <div class="store-tools">
-        <button class="pill pill-small pill-glass glass" type="button">Filters</button>
-        <button class="pill pill-small pill-glass glass sort" type="button">Sort<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+        <button class="pill pill-small pill-glass glass open-filters" type="button">Filters</button>
+        <button class="pill pill-small pill-glass glass sort" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="sort-menu">Sort<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
       </div>
       <div class="store-body">
-        <form class="filters" aria-label="Filters">
-          <fieldset><legend>Type</legend>
-            <label class="check"><input type="checkbox">Lorem ipsum</label>
-            <label class="check"><input type="checkbox">Dolor sit</label>
-            <label class="check"><input type="checkbox">Amet consectetur</label>
-            <label class="check"><input type="checkbox">Adipiscing elit</label>
-            <label class="check"><input type="checkbox">Sed do eiusmod</label>
-          </fieldset>
-          <fieldset><legend>Base</legend>
-            <label class="check"><input type="checkbox">XX</label>
-            <label class="check"><input type="checkbox">XY</label>
-            <label class="check"><input type="checkbox">XZ</label>
-          </fieldset>
-          <fieldset><legend>Heater</legend>
-            <label class="check"><input type="checkbox">X.X V</label>
-            <label class="check"><input type="checkbox">XX.X V</label>
-            <label class="check"><input type="checkbox">XX V</label>
-          </fieldset>
-          <fieldset><legend>Stock</legend>
-            <label class="check"><input type="checkbox">In stock only</label>
-            <label class="check"><input type="checkbox">On sale</label>
-          </fieldset>
-        </form>
+        <form class="filters" aria-label="Filters"></form>
         <div class="catalogue"></div>
       </div>
+      <dialog class="filter-sheet" aria-label="Filters">
+        <div class="filter-panel">
+          <div class="filter-head"><h2>Filters</h2><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>
+          <div class="filter-foot"><button class="pill pill-orange show" type="button">Show valves</button><button class="clear" type="button">Clear</button></div>
+        </div>
+      </dialog>
     </section>
   </main>
+  <div class="menu glass sort-menu" id="sort-menu" aria-label="Sort"></div>
 
   <footer class="site-foot">
     <a class="wordmark sym-mono" href="./" aria-label="Tesla Valves">

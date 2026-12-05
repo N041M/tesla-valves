@@ -60,6 +60,10 @@
     .open-figure { width: min(600px, 100%); justify-items: stretch; }
     /* On phones the catalogue bench has less padding, so its cards are nearly as wide as on the store page at 360 px, where the spec rows still fit on one line. */
     @media (max-width: 760px) { #catalogue .bench { padding: 16px; } }
+    #catalogue .sheet-figure { flex: 0 1 390px; min-width: 0; justify-items: stretch; }
+    #catalogue .filter-panel { border-radius: 16px; }
+    #catalogue .sort-figure .sort-menu { position: static; }
+    #cart .cart-figure { flex: 0 1 420px; min-width: 0; justify-items: stretch; }
     table { width: 100%; border-collapse: collapse; font-size: 15px; }
     th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); vertical-align: top; }
     th { color: #a6a6a6; font-weight: 400; }
@@ -112,8 +116,8 @@
       <tr><th>Order of work</th><td>The details of the interface are settled before any content. Each component is built and checked on its own first, and only then placed on the page. The user decided both on 4 December 2026.</td></tr>
       <tr><th>Footer</th><td>One row on an orange band under Contact: the one-colour logo, links to Shop, Valves, About, Contact, Delivery, Returns, Terms and Privacy, and the copyright line. The user chose this as E1 on orange from the artifact "Footer options" on 5 December 2026. The user asked for the Delivery, Returns, Terms and Privacy links now, so they lead to pages that do not exist yet. The store page has the same footer (Y1, chosen 5 December 2026). Whether the datasheet pages get it too is not decided yet.</td></tr>
       <tr><th>Structure</th><td>Two parts. A landing page holds the hero, a store preview, About and Contact, and leads people to the store. A separate store holds the catalogue with filters and the cart.</td></tr>
-      <tr><th>Store catalogue</th><td>Valve cards in a grid on black, with the filters in a column on the left. The heading, a search field and a sort button sit above them. On phones the cards are two across, and a Filters button opens the filters as a sheet from the bottom. The user chose this as Q1 Filter column from the artifact "Store page options" on 5 December 2026, over a ruled list on paper (Q2) and cards under a filter bar (Q3). The store page has the landing page's rail, with the lens under Valves, and About and Contact leading back to the landing page. Its search button appears once the page's search field has scrolled away, as it does after the hero on the landing page. The user chose this rail as H1 from the artifact "Store rail and footer" on 5 December 2026, over a rail with only the logo and cart (H2) and a search field in the rail (H3). The store page ends with the landing page's orange footer (Y1 from the same artifact, chosen over a slim line). The filters themselves and the sort orders are not decided yet.</td></tr>
-      <tr><th>Cart</th><td>A drawer along the right edge of the screen, over the darkened catalogue and rail, opened by the rail's cart button. It is a paper sheet like the valve card. Each valve in it has a quantity control and Remove, and under them are the totals and a button each for card and PayPal. It closes with the close button, Esc or a click on the dark page. On phones it rises from the bottom edge, as the open valve card does. The user chose this as W1 Drawer from the artifact "Cart options" on 5 December 2026, over a cart page (W2) and an order column beside the cards (W3). Delivery, the checkout steps and the button labels are not decided yet.</td></tr>
+      <tr><th>Store catalogue</th><td>Valve cards in a grid on black, with the filters in a column on the left. The heading, a search field and a sort button sit above them. On phones the cards are two across, and a Filters button opens the filters as a sheet from the bottom. The user chose this as Q1 Filter column from the artifact "Store page options" on 5 December 2026, over a ruled list on paper (Q2) and cards under a filter bar (Q3). The store page has the landing page's rail, with the lens under Valves, and About and Contact leading back to the landing page. Its search button appears once the page's search field has scrolled away, as it does after the hero on the landing page. The user chose this rail as H1 from the artifact "Store rail and footer" on 5 December 2026, over a rail with only the logo and cart (H2) and a search field in the rail (H3). The store page ends with the landing page's orange footer (Y1 from the same artifact, chosen over a slim line). The real filter groups and sort orders wait for the valve data. On 5 December 2026 the user chose to have the filters work with the placeholder groups Type, Base, Heater and Stock until then, and chose a sort list under the Sort button at every width (O1).</td></tr>
+      <tr><th>Cart</th><td>A drawer along the right edge of the screen, over the darkened catalogue and rail, opened by the rail's cart button. It is a paper sheet like the valve card. Each valve in it has a quantity control and Remove, and under them are the totals and a button each for card and PayPal. It closes with the close button, Esc or a click on the dark page. On phones it rises from the bottom edge, as the open valve card does. The user chose this as W1 Drawer from the artifact "Cart options" on 5 December 2026, over a cart page (W2) and an order column beside the cards (W3). On 5 December 2026 the user also decided that on the landing page the cart button appears only once a valve is in the cart, with Shop leading to the store until then, and that the drawer there gets an orange button to the store. On the store page an empty cart opens the drawer with "Your cart is empty". The drawer has no delivery line until delivery is decided. Delivery and the checkout steps are not decided yet.</td></tr>
     </table>
   </section>
 
@@ -205,6 +209,7 @@
       <li><a href="#hero-search">Hero search</a></li>
       <li><a href="#card">Valve card</a></li>
       <li><a href="#catalogue">Store catalogue</a></li>
+      <li><a href="#cart">Cart</a></li>
       <li><a href="#about">About</a></li>
       <li><a href="#contact">Contact form</a></li>
       <li><a href="#footer">Footer</a></li>
@@ -306,29 +311,48 @@
 
     <div class="wb-block" id="catalogue">
       <h3>Store catalogue</h3>
-      <p>The store page is one section on black. The heading Valves, a search field and a sort button sit at the top. Under them a column of filters sits beside a grid of valve cards. The grid fits as many columns of at least 290 px as it can, so the store page shows three cards across in windows 1440 and 1366 px wide and two in a window 1024 px wide. On phones the cards are two across, and a Filters button and a Sort button take the place of the column and the sort button. The filter groups and their values are placeholders until the valve data is settled, and the filters, search field and sort button do not act yet. A plain click on a card opens it larger, as in the store preview, without the Open in the store button.</p>
+      <p>The store page is one section on black. The heading Valves, a search field and a sort button sit at the top. Under them a column of filters sits beside a grid of valve cards. The grid fits as many columns of at least 290 px as it can, so the store page shows three cards across in windows 1440 and 1366 px wide and two in a window 1024 px wide. On phones the cards are two across, and a Filters button and a Sort button take the place of the column and the sort button. A plain click on a card opens it larger, as in the store preview, without the Open in the store button.</p>
+      <p>The filter groups Type, Base, Heater and Stock are placeholders until the valve data is settled. Each group lists the values the stock holds, so new stock brings its own values. A valve is shown when it matches one ticked value in every group that has a tick. The search field narrows the cards by designation or type as you type. When nothing matches, the grid reads No valves found. A link to store/?q= opens the store with that search, and store/?sale opens it with On sale ticked. On phones the Filters button opens the filters in a dark sheet along the bottom edge, with Show valves and Clear at its foot. Show valves, the close button, Esc and a click on the dark page close the sheet.</p>
+      <p>The Sort button opens a dark list of sort orders under it at every width. The orders Designation, Price low to high and Price high to low are placeholders too. The current order has the lens glass, and on desktop the button names it. A pick, Esc and a click elsewhere close the list. The user chose this as O1 List under the button from the artifact "Store filters built" on 5 December 2026, over a sheet on phones (O2).</p>
       <p>The store page has the landing page's rail with the lens under Valves. About and Contact lead back to the landing page, and on phones the lens reads Valves with its arrow always showing. The rail's search appears once the page's search field has passed under the rail. With nothing in the cart, the rail's button reads Cart. The page ends with the orange footer.</p>
       <div class="bench">
         <figure class="state state-wide"><figcaption>Store catalogue</figcaption>
           <div>
             <div class="store-head">
               <h1>Valves</h1>
-              <form class="hero-search glass" role="search" onsubmit="return false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input type="search" placeholder="Search by type" aria-label="Search valves"></form>
-              <button class="pill pill-small pill-glass glass sort" type="button">Sort: Designation<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+              <form class="hero-search glass" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input type="search" name="q" placeholder="Search by type" aria-label="Search valves"></form>
+              <button class="pill pill-small pill-glass glass sort" type="button" aria-haspopup="true" aria-expanded="false">Sort: Designation<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
             </div>
             <div class="store-tools">
               <button class="pill pill-small pill-glass glass" type="button">Filters</button>
-              <button class="pill pill-small pill-glass glass sort" type="button">Sort<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+              <button class="pill pill-small pill-glass glass sort" type="button" aria-haspopup="true" aria-expanded="false">Sort<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
             </div>
             <div class="store-body">
-              <form class="filters" aria-label="Filters">
-                <fieldset><legend>Type</legend><label class="check"><input type="checkbox">Lorem ipsum</label><label class="check"><input type="checkbox" checked>Dolor sit</label><label class="check"><input type="checkbox">Amet consectetur</label></fieldset>
-                <fieldset><legend>Stock</legend><label class="check"><input type="checkbox">In stock only</label><label class="check"><input type="checkbox">On sale</label></fieldset>
-              </form>
+              <form class="filters" aria-label="Filters"></form>
               <div class="catalogue"></div>
             </div>
           </div>
         </figure>
+        <figure class="state sort-figure"><figcaption>Sort list</figcaption><div class="menu glass sort-menu open" aria-label="Sort"></div></figure>
+        <figure class="state sheet-figure"><figcaption>Filters on phones</figcaption>
+          <div class="filter-panel">
+            <div class="filter-head"><h2>Filters</h2><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>
+            <form class="filters" aria-label="Filters"></form>
+            <div class="filter-foot"><button class="pill pill-orange show" type="button">Show valves</button><button class="clear" type="button">Clear</button></div>
+          </div>
+        </figure>
+      </div>
+      <div class="menu glass sort-menu" aria-label="Sort"></div>
+    </div>
+
+    <div class="wb-block" id="cart">
+      <h3>Cart</h3>
+      <p>The rail's cart button opens the cart as a paper drawer along the right edge, over the darkened page and rail. On phones it rises from the bottom edge, as the open valve card does. Each valve has its outline, designation, type, Remove, a quantity from 1 to the number in stock, and the price for that quantity. The total and the pay buttons sit at the foot. The pay buttons do nothing until the payment providers are connected, and there is no delivery line until delivery is decided. The close button, Esc and a click on the dark page close the drawer.</p>
+      <p>Add to cart on any card adds one more of that valve. The cart is kept on this device, so valves added on the landing page are still in it on the store page. On the landing page the rail's button reads Shop and leads to the store while the cart is empty. Once a valve is in the cart it turns into the cart button, and the drawer gets Browse the valves, which leads to the store. On the store page the button reads Cart and opens the drawer even when the cart is empty.</p>
+      <div class="bench">
+        <figure class="state cart-figure"><figcaption>Landing page, two valves</figcaption><div class="cart-slot" data-lines="XX01:1 XY05:2"></div></figure>
+        <figure class="state cart-figure"><figcaption>Landing page, empty</figcaption><div class="cart-slot" data-lines=""></div></figure>
+        <figure class="state cart-figure"><figcaption>Store page, empty</figcaption><div class="cart-slot" data-lines="" data-store></div></figure>
       </div>
     </div>
 
@@ -424,7 +448,7 @@
     <h2>Open questions</h2>
     <p>Interface, in this order:</p>
     <ol>
-      <li>The store page: the filters and the sort orders</li>
+      <li>The store page: the real filter groups and sort orders once the valve data arrives</li>
       <li>Delivery and the checkout steps after the cart</li>
       <li>The datasheet page for each valve</li>
     </ol>
@@ -474,9 +498,18 @@
       valveCarousel(document.querySelector('#card .carousel'), sampleStock.slice(0, 8));
       for (const slot of document.querySelectorAll('#card .sale-slot')) slot.append(valveCard(sampleStock.find((valve) => valve.was), slot.dataset.sale));
       valveSheet(document.getElementById('card'), sampleStock);
-      valveCatalogue(document.querySelector('#catalogue .catalogue'), sampleStock.slice(0, 6));
+      storeCatalogue(document.getElementById('catalogue'), sampleStock.slice(0, 6), document.querySelector('#catalogue > .sort-menu'))();
+      sortList(document.querySelector('#catalogue .sort-figure .sort-menu'), 0);
+      valveFilters(document.querySelector('#catalogue .filter-panel .filters'), sampleStock);
+      document.querySelector('#catalogue .filter-panel [value="Dolor sit"]').checked = true;
       valveSheet(document.getElementById('catalogue'), sampleStock, true);
       document.querySelector('#card .open-slot').append(openValveCard(sampleStock[1]));
+      for (const slot of document.querySelectorAll('#cart .cart-slot')) {
+        const panel = cartPanel('store' in slot.dataset);
+        const cart = slot.dataset.lines.split(' ').filter(Boolean).map((l) => ({ name: l.split(':')[0], qty: +l.split(':')[1] }));
+        fillCart(panel, cart, (name) => sampleStock.find((v) => v.name === name));
+        slot.append(panel);
+      }
       showResults(document.getElementById('results-matches'), sampleStock.slice(0, 3));
       showResults(document.getElementById('results-none'), []);
 
@@ -496,7 +529,7 @@
           results.hidden = false;
           showResults(results, findValves(sampleStock, q));
         }
-        for (let i = 0; i < +(slot.dataset.cart || 0); i++) addToCart(rail);
+        showCount(rail, +(slot.dataset.cart || 0));
         slot.append(rail);
         placePhoneLens(rail, +(slot.dataset.position ?? -1), null);
         if (slot.dataset.live) {
