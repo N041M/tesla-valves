@@ -642,10 +642,13 @@ h2 {
   color: var(--ink);
   font: inherit;
   font-size: 16px;
-  resize: vertical;
 }
 
 .contact-form input { border-radius: 999px; }
+
+/* The message field has no resize handle, because the handle clashes with the rounded corner. It grows with its text instead, from five lines to twelve, in browsers that support field-sizing. Other browsers keep it at five lines and scroll it. */
+.contact-form textarea { resize: none; field-sizing: content; min-height: calc(5lh + 30px); max-height: calc(12lh + 30px); }
+
 .contact-form .pill { justify-self: start; }
 
 /* Footer: one row on an orange band. The text is ink, because white on the orange fails WCAG AA contrast. */
