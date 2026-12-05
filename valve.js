@@ -16,7 +16,7 @@
 
   const rail = document.querySelector('.top-rail');
   railSearch(rail, document.querySelector('.search-results'), sampleStock);
-  cartDrawer(rail, sampleStock, true);
+  cartDrawer(rail, sampleStock, sampleDelivery, true);
   rail.classList.add('tracking', 'on-light');
   const placeDesktopLens = () => moveLens(rail, 0);
   document.fonts.ready.then(placeDesktopLens);

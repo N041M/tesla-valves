@@ -16,7 +16,7 @@
 
   const rail = document.querySelector('.top-rail');
   railSearch(rail, document.querySelector('.search-results'), sampleStock);
-  cartDrawer(rail, sampleStock, true);
+  cartDrawer(rail, sampleStock, sampleDelivery, true);
 
   // The whole page is the Valves section, so its link stays lit and the lens stays under it.
   rail.classList.add('tracking');

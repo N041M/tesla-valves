@@ -18,3 +18,11 @@ for (const valve of sampleStock) {
   Object.assign(valve, { anode: 'XXX V', current: 'XX mA', dissipation: 'X.X W' });
   valve.tests = Array.from({ length: parseInt(valve.stock, 10) }, (_, i) => sampleTests[i % sampleTests.length]);
 }
+
+// Placeholder destinations, delivery methods and prices until delivery is decided. Prices are in pounds.
+const sampleDelivery = [
+  { country: 'United Kingdom', methods: [{ name: 'Standard', time: '3 to 5 working days', price: 4 }, { name: 'Tracked', time: '1 to 2 working days', price: 7.5 }] },
+  { country: 'Ireland', methods: [{ name: 'Standard', time: '5 to 7 working days', price: 9 }, { name: 'Tracked', time: '3 to 5 working days', price: 14 }] },
+  { country: 'Germany', methods: [{ name: 'Standard', time: '5 to 7 working days', price: 10 }, { name: 'Tracked', time: '3 to 5 working days', price: 15 }] },
+  { country: 'United States', methods: [{ name: 'Standard', time: '7 to 10 working days', price: 16 }, { name: 'Tracked', time: '5 to 7 working days', price: 24 }] },
+];

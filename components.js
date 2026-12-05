@@ -493,6 +493,21 @@ function readCart() {
 function saveCart(cart) {
   try { localStorage.setItem(cartKey, JSON.stringify(cart)); } catch { /* See readCart. */ }
 }
+
+// The chosen destination and delivery method are kept the same way, by name. A name that is no longer offered falls back to the first destination or method.
+const shipKey = 'tesla-valves-delivery';
+function readShip(delivery) {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(shipKey)); } catch { /* See readCart. */ }
+  return pickShip(delivery, saved?.country, saved?.method);
+}
+function pickShip(delivery, country, method) {
+  const zone = delivery.find((d) => d.country === country) ?? delivery[0];
+  return { zone, method: zone.methods.find((m) => m.name === method) ?? zone.methods[0] };
+}
+function saveShip(ship) {
+  try { localStorage.setItem(shipKey, JSON.stringify({ country: ship.zone.country, method: ship.method.name })); } catch { /* See readCart. */ }
+}
 const money = (x) => `£${x.toFixed(2)}`;
 
 // Returns one row of the cart: the outline, designation, type and Remove, the quantity, and the price for that quantity. The quantity runs from 1 to the number in stock.
@@ -514,44 +529,77 @@ function cartLine(valve, qty) {
   return line;
 }
 
-// Returns the cart's paper sheet with nothing in it yet. Outside the store it has Browse the valves, because the rail's button leads to the cart instead of the store once something is in it.
+// Each cart sheet's delivery methods get a radio group name of their own, because the stylebook shows several sheets on one page.
+let shipGroups = 0;
+
+// Returns the cart's paper sheet with nothing in it yet. Under the valves the buyer picks where to send them and how, from delivery, and the address is given on the payment provider's page.
+// Outside the store the foot has Browse the valves, because the rail's button leads to the cart instead of the store once something is in it.
 // The pay buttons do nothing until the payment providers are connected.
-function cartPanel(inStore) {
+function cartPanel(inStore, delivery) {
   const panel = document.createElement('div');
   panel.className = 'cart paper';
   panel.innerHTML = `
     <div class="cart-head"><h2>Cart</h2><span class="cart-count"></span>${closeButton}</div>
     <ul class="cart-lines"></ul>
     <p class="cart-empty">Your cart is empty</p>
+    <div class="cart-delivery">
+      <h3>Delivery</h3>
+      <label class="send-to"><span>Send to</span><select></select></label>
+      <p class="cart-hint">You give the address when you pay.</p>
+      <div class="ship-methods" role="radiogroup" aria-label="Delivery method" data-group="ship-${++shipGroups}"></div>
+    </div>
+    <div class="cart-sums"><div><span>Valves</span><span class="valves-sum"></span></div><div><span>Delivery</span><span class="ship-sum"></span></div></div>
     <div class="cart-foot">
       <div class="cart-total"><span>Total</span><span></span></div>
       <button class="pill pill-orange" type="button">Pay by card</button>
       <button class="pill pill-line" type="button">Pay with PayPal</button>
-    </div>
-    ${inStore ? '' : '<a class="pill pill-orange browse" href="store/">Browse the valves</a>'}`;
+      ${inStore ? '' : '<a class="pill pill-orange browse" href="store/">Browse the valves</a>'}
+    </div>`;
+  panel.querySelector('.send-to select').append(...delivery.map((d) => new Option(d.country, d.country)));
   return panel;
 }
 
-// Fills a cart sheet with a row for each valve in the cart, the number of valves and the total. find returns the stock entry for a designation.
-function fillCart(panel, cart, find) {
+// Returns one delivery method as a radio row with its name, delivery time and price.
+function shipOption(method, group, checked) {
+  const row = document.createElement('label');
+  row.className = 'ship';
+  row.innerHTML = '<input type="radio"><span class="ship-name"><small></small></span><span class="ship-price"></span>';
+  Object.assign(row.querySelector('input'), { name: group, value: method.name, checked });
+  row.querySelector('.ship-name').prepend(method.name);
+  row.querySelector('small').textContent = method.time;
+  row.querySelector('.ship-price').textContent = money(method.price);
+  return row;
+}
+
+// Fills a cart sheet with a row for each valve in the cart, the number of valves, the chosen delivery and the totals. find returns the stock entry for a designation, and ship is the chosen destination and method from pickShip.
+function fillCart(panel, cart, find, ship) {
   const n = cart.reduce((sum, line) => sum + line.qty, 0);
+  const valves = cart.reduce((sum, line) => sum + valvePrice(find(line.name)) * line.qty, 0);
   panel.querySelector('.cart-lines').replaceChildren(...cart.map((line) => cartLine(find(line.name), line.qty)));
   panel.querySelector('.cart-count').textContent = `${n} ${n === 1 ? 'valve' : 'valves'}`;
-  panel.querySelector('.cart-total span:last-child').textContent = money(cart.reduce((sum, line) => sum + valvePrice(find(line.name)) * line.qty, 0));
+  panel.querySelector('.send-to select').value = ship.zone.country;
+  const methods = panel.querySelector('.ship-methods');
+  methods.replaceChildren(...ship.zone.methods.map((m) => shipOption(m, methods.dataset.group, m === ship.method)));
+  panel.querySelector('.valves-sum').textContent = money(valves);
+  panel.querySelector('.ship-sum').textContent = money(ship.method.price);
+  panel.querySelector('.cart-total span:last-child').textContent = money(valves + ship.method.price);
   panel.classList.toggle('empty', n === 0);
   return n;
 }
 
 // Runs the cart. Add to cart on any card or valve page adds one more of that valve, up to the number in stock.
 // Once something is in the cart the rail's button opens it in a drawer along the right edge, or a sheet from the bottom on phones. On the store page the button opens it even when the cart is empty.
-function cartDrawer(rail, stock, inStore) {
+function cartDrawer(rail, stock, delivery, inStore) {
   const find = (name) => stock.find((v) => v.name === name);
   let cart = readCart().filter((line) => find(line.name));
+  let ship = readShip(delivery);
   const shop = rail.querySelector('.rail-end .pill');
   const drawer = document.createElement('dialog');
   drawer.className = 'cart-drawer';
   drawer.setAttribute('aria-label', 'Cart');
-  const panel = cartPanel(inStore);
+  const panel = cartPanel(inStore, delivery);
+  // Chrome gives the opening dialog's focus to the sheet itself once the sheet scrolls, so the close button asks for it.
+  panel.querySelector('.close').autofocus = true;
   drawer.append(panel);
   document.body.append(drawer);
   const phone = matchMedia('(max-width: 760px)');
@@ -569,7 +617,7 @@ function cartDrawer(rail, stock, inStore) {
   new MutationObserver(markAllInCart).observe(document.body, { childList: true, subtree: true });
 
   function render() {
-    showCount(rail, fillCart(panel, cart, find));
+    showCount(rail, fillCart(panel, cart, find, ship));
     saveCart(cart);
     markAllInCart();
   }
@@ -610,6 +658,15 @@ function cartDrawer(rail, stock, inStore) {
     render();
     const same = [...drawer.querySelectorAll('.cart-line')].find((r) => r.dataset.name === line.name);
     (same?.querySelector(`.${control.classList[0]}`) ?? drawer.querySelector('.close')).focus();
+  });
+
+  // A new destination keeps the method of the same name where it offers one. The method rows are drawn again, so focus goes back to the chosen method.
+  drawer.addEventListener('change', (e) => {
+    const radio = e.target.matches('.ship input');
+    ship = pickShip(delivery, e.target.matches('.send-to select') ? e.target.value : ship.zone.country, radio ? e.target.value : ship.method.name);
+    saveShip(ship);
+    render();
+    if (radio) drawer.querySelector('.ship input:checked').focus();
   });
 }
 

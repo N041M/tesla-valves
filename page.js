@@ -22,7 +22,7 @@
   railSearch(rail, document.querySelector('.search-results'), sampleStock);
 
   // Add to cart on any card, the sale card's round cart button included, puts the valve in the cart and changes the rail's button.
-  cartDrawer(rail, sampleStock, false);
+  cartDrawer(rail, sampleStock, sampleDelivery, false);
 
   // The rail shows which section is in view. The lens jumps to the next link as the scroll passes from one section to the next, and to the nearest section's link when the scroll stops.
   const sections = ['valves', 'about', 'contact'].map((id) => document.getElementById(id));
