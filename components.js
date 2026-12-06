@@ -3,6 +3,24 @@
 const storeLink = (q) => `store/?q=${encodeURIComponent(q)}`;
 const valveLink = (name) => `valve/?v=${encodeURIComponent(name)}`;
 
+// Changes that happen without a page load are read out from one status line that is not drawn.
+const statusLine = document.createElement('p');
+statusLine.className = 'visually-hidden';
+statusLine.setAttribute('role', 'status');
+document.body.append(statusLine);
+let statusTimer = 0;
+
+// An open modal dialog makes the rest of the page inert, so the line moves into the dialog before it speaks. The line is emptied and filled a moment later, so a message that repeats is read again.
+function announce(text) {
+  const host = document.querySelector('dialog:modal') ?? document.body;
+  if (statusLine.parentElement !== host) host.append(statusLine);
+  statusLine.textContent = '';
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => { statusLine.textContent = text; }, 100);
+}
+
+const found = (n) => (n ? `${n} ${n === 1 ? 'valve' : 'valves'} found` : 'No valves found');
+
 // A search result row shows the designation, type and price, and links to the valve's page.
 function valveRow(valve, className) {
   const a = document.createElement('a');
@@ -28,16 +46,17 @@ const valveOutlines = {
 // The designation links to the valve's page and its link covers the card, while Add to cart stays a separate control on top.
 // For a valve on sale, sale is 'beside', which puts the On sale tag beside the designation, or 'above' or 'above-more', which put it above the designation. Each shows the old price struck through.
 // 'above-more' is for the sale card in the hero when more than one valve is on sale: a round cart button adds the valve shown, and See more opens the valves on sale.
-function valveCard(valve, sale) {
+// The designation is a heading at the level given by heading, so the cards are listed in the page's outline.
+function valveCard(valve, sale, heading = 'h3') {
   const card = document.createElement('article');
   card.className = `card paper${sale ? ` sale ${sale.startsWith('above') ? 'tag-above' : ''}` : ''}`;
   const tag = sale ? '<span class="tag">On sale</span>' : '';
   const was = sale ? `<span class="was">${valve.was}</span>` : '';
   const add = sale === 'above-more'
-    ? `<button class="pill pill-orange pill-small add cart-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10.3L20 8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></button><a class="pill pill-small pill-line" href="store/?sale">See more</a>`
+    ? `<button class="pill pill-orange pill-small add cart-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10.3L20 8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></button><a class="pill pill-small pill-line" href="store/?sale" aria-label="See more valves on sale">See more</a>`
     : '<button class="pill pill-orange pill-small add" type="button">Add to cart</button>';
   card.innerHTML = `
-    <div class="head"><span class="who"><a class="valve-name" href="${valveLink(valve.name)}"></a>${tag}</span><span class="stock"></span></div>
+    <div class="head"><div class="who"><${heading} class="card-title"><a class="valve-name" href="${valveLink(valve.name)}"></a></${heading}>${tag}</div><span class="stock"></span></div>
     <span class="valve-type"></span>
     <svg class="outline" viewBox="0 0 62 120" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${valveOutlines[valve.shape]}</svg>
     <dl class="spec"><dt>Heater</dt><dd></dd><dt>Base</dt><dd></dd><dt>Equivalent</dt><dd></dd></dl>
@@ -59,17 +78,20 @@ function valveCarousel(carousel, valves) {
   function go(dir) {
     const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
     const atStart = track.scrollLeft <= 2;
-    if (dir > 0 && atEnd) track.scrollTo({ left: 0, behavior: 'smooth' });
-    else if (dir < 0 && atStart) track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
-    else track.scrollBy({ left: dir * step(), behavior: 'smooth' });
+    const behavior = calmMotion() ? 'auto' : 'smooth';
+    if (dir > 0 && atEnd) track.scrollTo({ left: 0, behavior });
+    else if (dir < 0 && atStart) track.scrollTo({ left: track.scrollWidth, behavior });
+    else track.scrollBy({ left: dir * step(), behavior });
   }
   carousel.querySelector('.prev').addEventListener('click', () => go(-1));
   carousel.querySelector('.next').addEventListener('click', () => go(1));
 }
 
 // Fills the store catalogue with a card for each valve, or says that none matched. A valve on sale has the On sale tag beside its designation.
+// The first fill comes with the page. Each later fill follows a change the visitor made, so it reads out how many valves are shown.
 function valveCatalogue(catalogue, valves) {
-  catalogue.replaceChildren(...valves.map((valve) => valveCard(valve, valve.was ? 'beside' : undefined)));
+  if (catalogue.hasChildNodes()) announce(found(valves.length));
+  catalogue.replaceChildren(...valves.map((valve) => valveCard(valve, valve.was ? 'beside' : undefined, 'h2')));
   if (valves.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'no-results';
@@ -179,15 +201,35 @@ function sortList(menu, current) {
     const row = document.createElement('button');
     row.type = 'button';
     row.textContent = name;
-    if (i === current) row.setAttribute('aria-current', 'true');
+    row.setAttribute('aria-pressed', i === current);
     return row;
   }));
   menuLenses(menu);
 }
 
+// A list that opens under a button but sits elsewhere in the page takes keyboard focus as if it came right after its button. opener returns that button.
+// Tab from the list's last control and Shift+Tab from its first close it and go on from the button. Focus that moves anywhere else outside the list closes it too.
+function listFocus(menu, opener, close) {
+  menu.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const stops = [...menu.querySelectorAll('button, input')];
+    if (document.activeElement !== (e.shiftKey ? stops[0] : stops.at(-1))) return;
+    const button = opener();
+    close();
+    button.focus();
+    // Shift+Tab stops on the button. Tab carries on from the button to the control after it.
+    if (e.shiftKey) e.preventDefault();
+  });
+  // Safari does not focus a button on click, so focus that goes nowhere does not close the list.
+  menu.addEventListener('focusout', (e) => {
+    if (e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== opener()) close();
+  });
+}
+
 // Runs a store catalogue: fills its filters from the stock and shows the valves that match its search field and ticked filters, in the chosen sort order, again whenever one of them changes.
 // The search field filters as you type, so the search form does not leave the page. Returns the function that shows the matches, which calls onChange after each change.
 // The sort list opens under the Sort button that was pressed, with its right edge under the button's, and scrolls with the page. Opened from the rail it stays under the rail and closes once the page has moved 48 px. A pick, Esc and a click elsewhere close it.
+// Opening it puts focus on the current order, and a pick or Esc puts focus back on the Sort button.
 function storeCatalogue(root, stock, menu, onChange) {
   const filters = root.querySelector('.filters');
   const search = root.querySelector('.store-head .hero-search');
@@ -216,15 +258,17 @@ function storeCatalogue(root, stock, menu, onChange) {
     const p = pinned ? { top: 0, left: 0 } : menu.offsetParent.getBoundingClientRect();
     menu.style.top = `${(pinned ? button.closest('.top-rail') : button).getBoundingClientRect().bottom + 8 - p.top}px`;
     menu.style.left = `${Math.max(16, r.right - menu.offsetWidth) - p.left}px`;
+    menu.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
   }
 
   for (const b of sorts) b.addEventListener('click', () => openSort(from === b ? null : b));
+  listFocus(menu, () => from, () => openSort(null));
   menu.addEventListener('click', (e) => {
     const row = e.target.closest('button');
     if (!row) return;
     const rows = [...menu.children];
     order = rows.indexOf(row);
-    for (const r of rows) r === row ? r.setAttribute('aria-current', 'true') : r.removeAttribute('aria-current');
+    for (const r of rows) r.setAttribute('aria-pressed', r === row);
     for (const name of root.querySelectorAll('.sort-name')) name.textContent = `: ${sortOrders[order][0]}`;
     const button = from;
     openSort(null);
@@ -239,7 +283,8 @@ function storeCatalogue(root, stock, menu, onChange) {
     button.focus();
   });
   addEventListener('resize', () => openSort(null));
-  addEventListener('scroll', () => { if (menu.classList.contains('pinned') && from && Math.abs(scrollY - openedAt) > 48) openSort(null); }, { passive: true });
+  // A list that holds keyboard focus stays open while the page scrolls.
+  addEventListener('scroll', () => { if (menu.classList.contains('pinned') && from && Math.abs(scrollY - openedAt) > 48 && !menu.querySelector(':focus-visible')) openSort(null); }, { passive: true });
 
   filters.addEventListener('change', update);
   search.addEventListener('input', update);
@@ -248,7 +293,7 @@ function storeCatalogue(root, stock, menu, onChange) {
 }
 
 // Opens a dialog as a sheet that slides in from off screen over the darkened page, and slides it back out to close it. offscreen returns the transform it slides in from.
-// The close button, Esc and a click on the dark page close it, and afterClose runs once it has gone. With reduced motion it only fades.
+// The close button, Esc and a click on the dark page close it, and afterClose runs once it has gone. afterClose is told whether the keyboard closed it, by Esc or by Enter or Space on the close button. With reduced motion it only fades.
 function slidingSheet(sheet, offscreen, afterClose) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let closing = false;
@@ -261,20 +306,21 @@ function slidingSheet(sheet, offscreen, afterClose) {
     return [sheet.animate(frames, opts), sheet.animate([{ opacity: 0 }, { opacity: 1 }], { ...opts, pseudoElement: '::backdrop' })];
   }
 
-  async function close() {
+  async function close(keyed = false) {
     if (!sheet.open || closing) return;
     closing = true;
     const run = slide(true);
     await run[1].finished;
     sheet.close();
     run.forEach((a) => a.cancel());
-    afterClose?.();
+    afterClose?.(keyed);
     closing = false;
   }
 
-  sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target.closest('.close')) close(); });
-  sheet.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
-  return { open() { sheet.showModal(); slide(false); }, close };
+  // A click that the keyboard made has a detail of 0.
+  sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target.closest('.close')) close(e.detail === 0); });
+  sheet.addEventListener('cancel', (e) => { e.preventDefault(); close(true); });
+  return { open() { sheet.showModal(); slide(false); }, close: () => close() };
 }
 
 // On phones the Filters button opens the filter column in a sheet along the bottom edge. The column moves into the sheet while it is open and back beside the cards when it closes.
@@ -294,11 +340,13 @@ function filterSheet(root, update) {
 
 // The rail's Filters button opens the filter column in a list under the button. A blank box of the column's height keeps the cards in place while the column is in the list.
 // The list hangs 8 px under the rail and closes once the page has moved 48 px. A tick can shorten the page and so move it, which does not count. Esc and a click elsewhere close the list too. Returns setOpen(open).
+// Opening the list puts focus on its first box. Closing it while focus is inside puts focus back on the button, or on the same box back in the column when the button has gone from the rail.
 function filterList(button, menu, root) {
   const filters = root.querySelector('.filters');
   const slot = document.createElement('div');
   let openedAt = 0;
   function setOpen(open) {
+    const inside = !open && menu.contains(document.activeElement) ? document.activeElement : null;
     button.setAttribute('aria-expanded', open);
     menu.classList.toggle('open', open);
     if (open) {
@@ -308,13 +356,17 @@ function filterList(button, menu, root) {
       menu.append(filters);
       menu.style.top = `${button.closest('.top-rail').getBoundingClientRect().bottom + 8}px`;
       menu.style.left = `${button.getBoundingClientRect().left}px`;
+      filters.querySelector('input').focus({ preventScroll: true });
     } else if (menu.contains(filters)) slot.replaceWith(filters);
+    if (inside) (button.checkVisibility({ visibilityProperty: true }) ? button : inside).focus({ preventScroll: true });
   }
   document.addEventListener('click', (e) => { if (!button.contains(e.target) && !menu.contains(e.target)) setOpen(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
   addEventListener('resize', () => setOpen(false));
+  listFocus(menu, () => button, () => setOpen(false));
   filters.addEventListener('change', () => { openedAt = scrollY; });
-  addEventListener('scroll', () => { if (menu.classList.contains('open') && Math.abs(scrollY - openedAt) > 48) setOpen(false); }, { passive: true });
+  // A list that holds keyboard focus stays open while the page scrolls.
+  addEventListener('scroll', () => { if (menu.classList.contains('open') && Math.abs(scrollY - openedAt) > 48 && !menu.querySelector(':focus-visible')) setOpen(false); }, { passive: true });
   return setOpen;
 }
 
@@ -329,6 +381,7 @@ function openValveCard(valve, sale) {
   link.className = 'pill pill-small pill-line';
   link.href = valveLink(valve.name);
   link.textContent = 'Full details';
+  link.setAttribute('aria-label', `Full details of ${valve.name}`);
   card.querySelector('.add').before(link);
   card.insertAdjacentHTML('afterbegin', closeButton);
   return card;
@@ -360,6 +413,7 @@ function valveSheet(container, stock) {
   function open(card) {
     const valve = stock.find((v) => v.name === card.querySelector('.valve-name').textContent);
     sheet.replaceChildren(openValveCard(valve, card.classList.contains('sale') ? 'beside' : undefined));
+    sheet.setAttribute('aria-label', valve.name);
     from = card;
     sheet.showModal();
     card.style.visibility = 'hidden';
@@ -439,8 +493,10 @@ function setAllInCart(add, all) {
   if (!add.classList.contains('cart-button')) add.textContent = all ? 'All in cart' : 'Add to cart';
 }
 
+// The closed search field has no width, so it leaves the Tab order until the search opens.
 function setSearchOpen(rail, open) {
   rail.querySelector('.search').classList.toggle('open', open);
+  rail.querySelector('.search input').tabIndex = open ? 0 : -1;
   rail.querySelector('.search-toggle').setAttribute('aria-expanded', open);
   const shop = rail.querySelector('.rail-end .pill');
   const n = Number(shop.dataset.count || 0);
@@ -550,11 +606,12 @@ function cartLine(valve, qty) {
   line.innerHTML = `
     <svg class="outline" viewBox="0 0 62 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${valveOutlines[valve.shape]}</svg>
     <div class="cart-who"><a class="valve-name" href="${valveLink(valve.name)}"></a><span class="valve-type"></span><button class="remove" type="button">Remove</button></div>
-    <div class="qty"><button class="less" type="button" aria-label="One fewer" aria-disabled="${qty <= 1}">−</button><span></span><button class="more" type="button" aria-label="One more" aria-disabled="${qty >= most}">+</button></div>
+    <div class="qty"><button class="less" type="button" aria-disabled="${qty <= 1}">−</button><span></span><button class="more" type="button" aria-disabled="${qty >= most}">+</button></div>
     <span class="valve-price">${valve.was ? '<span class="was"></span>' : ''}<span></span></span>`;
   line.querySelector('.valve-name').textContent = valve.name;
   line.querySelector('.valve-type').textContent = valve.type;
   line.querySelector('.qty span').textContent = qty;
+  for (const [cls, words] of [['remove', 'Remove'], ['less', 'One fewer'], ['more', 'One more']]) line.querySelector(`.${cls}`).setAttribute('aria-label', `${words} ${valve.name}`);
   line.querySelector('.valve-price > span:last-child').textContent = money(valvePrice(valve) * qty);
   if (valve.was) line.querySelector('.was').textContent = money(parseFloat(valve.was.replace('£', '')) * qty);
   return line;
@@ -700,7 +757,22 @@ function cartDrawer(rail, stock, delivery, inStore) {
   document.body.append(drawer);
   const phone = matchMedia('(max-width: 760px)');
   const note = panel.querySelector('.cart-note');
-  const motion = slidingSheet(drawer, () => (phone.matches ? 'translateY(100%)' : 'translateX(calc(100% + 16px))'), () => { note.hidden = true; });
+  // The drawer opened by ?cancelled has no button that opened it, so focus goes to the rail's button when it is closed from the keyboard.
+  const motion = slidingSheet(drawer, () => (phone.matches ? 'translateY(100%)' : 'translateX(calc(100% + 16px))'), (keyed) => {
+    if (!note.hidden && keyed) shop.focus();
+    note.hidden = true;
+  });
+
+  // The rail's button opens the drawer unless the search is open, or outside the store while the cart is empty. Otherwise it is a link to the store.
+  // Its role follows what it does, and Space presses it as Space presses a button.
+  const opensDrawer = () => !rail.querySelector('.search').classList.contains('open') && (inStore || cart.length > 0);
+  const markOpener = () => (opensDrawer() ? shop.setAttribute('role', 'button') : shop.removeAttribute('role'));
+  new MutationObserver(markOpener).observe(rail.querySelector('.search'), { attributeFilter: ['class'] });
+  shop.addEventListener('keydown', (e) => {
+    if (e.key !== ' ' || !opensDrawer()) return;
+    e.preventDefault();
+    shop.click();
+  });
 
   // Cards are drawn by several components after the cart is set up, and the store draws them again after each filter, so every change to the page checks the buttons again.
   function markAllInCart() {
@@ -714,9 +786,12 @@ function cartDrawer(rail, stock, delivery, inStore) {
   new MutationObserver(markAllInCart).observe(document.body, { childList: true, subtree: true });
 
   function render() {
-    showCount(rail, fillCart(panel, cart, find, ship));
+    const count = fillCart(panel, cart, find, ship);
+    showCount(rail, count);
     saveCart(cart);
     markAllInCart();
+    markOpener();
+    return count;
   }
 
   // A stored cart shows on the rail's button as the page opens, without the stretch.
@@ -736,6 +811,7 @@ function cartDrawer(rail, stock, delivery, inStore) {
     history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
     note.hidden = false;
     motion.open();
+    announce(note.textContent);
   }
 
   document.addEventListener('click', (e) => {
@@ -745,11 +821,13 @@ function cartDrawer(rail, stock, delivery, inStore) {
     const line = cart.find((l) => l.name === name);
     if (!line) cart.push({ name, qty: 1 });
     else if (line.qty < parseInt(find(name).stock, 10)) line.qty += 1;
-    render();
+    const count = render();
+    const all = cart.find((l) => l.name === name).qty >= parseInt(find(name).stock, 10);
+    announce(`${name} added. ${all ? 'All in cart. ' : ''}${count} ${count === 1 ? 'valve' : 'valves'} in the cart.`);
   });
 
   shop.addEventListener('click', (e) => {
-    if (rail.querySelector('.search').classList.contains('open') || !(inStore || cart.length)) return;
+    if (!opensDrawer()) return;
     e.preventDefault();
     motion.open();
   });
@@ -810,6 +888,7 @@ function railSearch(rail, results, stock) {
   const search = rail.querySelector('.search');
   const toggle = search.querySelector('.search-toggle');
   const input = search.querySelector('input');
+  input.tabIndex = -1;
 
   function close() {
     input.value = '';
@@ -839,10 +918,20 @@ function railSearch(rail, results, stock) {
     setSearchOpen(rail, true);
     const q = input.value.trim();
     results.hidden = !q;
-    if (q) showResults(results, findValves(stock, q));
+    if (!q) return;
+    const matches = findValves(stock, q);
+    showResults(results, matches);
+    announce(found(matches.length));
   });
 
-  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  // Esc in the field or on a result closes the search and puts focus on the search button.
+  for (const el of [input, results]) {
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      close();
+      toggle.focus();
+    });
+  }
   // A click on the Search button leaves the search open, so the button still carries the search term when the click lands.
   document.addEventListener('pointerdown', (e) => {
     if (!search.parentElement.contains(e.target) && !results.contains(e.target)) close();
@@ -1073,7 +1162,12 @@ function sectionMenu(rail, menu) {
   }
   lens.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
   document.addEventListener('click', (e) => { if (!lens.contains(e.target) && !menu.contains(e.target)) setMenu(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  // Esc from a row of the list puts focus back on the lens.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (menu.classList.contains('open') && menu.contains(document.activeElement)) lens.focus();
+    setMenu(false);
+  });
   addEventListener('scroll', () => { if (menu.classList.contains('open') && Math.abs(scrollY - openedAt) > 48) setMenu(false); }, { passive: true });
   return setMenu;
 }

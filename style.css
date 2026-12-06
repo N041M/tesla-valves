@@ -54,6 +54,9 @@ a { color: inherit; text-decoration: none; }
 
 header, main, footer { position: relative; z-index: 2; }
 
+/* Text for screen readers only. It sits off screen in a 1 px box, so it neither shows nor adds to the page's size. */
+.visually-hidden { position: fixed; top: 0; left: -10000px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--orange);
   outline-offset: 2px;
@@ -296,6 +299,12 @@ body > .rail-rim {
 .search.open input { padding-right: 16px; }
 .search input:focus-visible { outline: none; }
 
+/* With reduced motion the rail search opens at its full width at once. */
+@media (prefers-reduced-motion: reduce) {
+  .search { transition: opacity 0.25s, visibility 0.25s; }
+  .search input { transition: none; }
+}
+
 .search-results {
   width: min(420px, 100%);
   padding: 8px;
@@ -413,12 +422,12 @@ body > .search-results {
 
 /* The rows' 20 px corners are the panel's 28 px less its 8 px padding, as in the search results. */
 .menu a, .menu button { position: relative; isolation: isolate; height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 20px; opacity: 0.6; }
-.menu a[aria-current], .menu button[aria-current] { opacity: 1; }
+.menu :is(a[aria-current], a.current, button[aria-pressed="true"]) { opacity: 1; }
 .menu button { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 
 /* Every row has its own lens glass, and only the current row shows it, so the list marks the section in view with the same glass as the rail's lens. */
 .menu a > .lens-shape, .menu button > .lens-shape { z-index: -1; }
-.menu a:not([aria-current]) > .lens-shape, .menu button:not([aria-current]) > .lens-shape { opacity: 0; }
+.menu :is(a, button):not([aria-current], .current, [aria-pressed="true"]) > .lens-shape { opacity: 0; }
 
 /* The sort list opens under the Sort button and is nearly opaque, so its rows read over the paper cards. */
 .sort-menu { z-index: 2; width: 240px; transform-origin: top right; background-color: rgba(18, 18, 18, 0.96); }
@@ -580,6 +589,9 @@ h2 {
 
 /* The designation's link covers the card, so the whole card opens the valve. Add to cart sits on top of that link as a control of its own. */
 .card .valve-name::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+
+/* The designation's heading takes the card's type and is a flex box, so it is exactly as large as its link. */
+.card .card-title { display: flex; font: inherit; text-transform: inherit; letter-spacing: inherit; }
 .card .add { position: relative; z-index: 1; }
 
 .card .tag { padding: 4px 10px; border-radius: 999px; background: var(--orange); color: var(--ink); font-size: 12px; font-weight: 500; white-space: nowrap; }
