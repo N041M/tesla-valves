@@ -3,6 +3,6 @@
   <g transform="translate(3.5 3.5) scale(0.78125)">
     <path fill="#f1f1f1" d="M8.5 22V10.5a7.5 7.5 0 0 1 15 0V22z"/>
     <rect fill="#f1f1f1" x="7" y="23.5" width="18" height="4.5" rx="1"/>
-    <circle fill="#ff5a14" cx="16" cy="14.5" r="3.6"/>
+    <circle fill="#ff6e14" cx="16" cy="14.5" r="3.6"/>
   </g>
 </svg>

@@ -2,8 +2,8 @@
   --bg: #050505;
   --text: #f1f1f1;
   --muted: #a6a6a6;
-  --orange: #ff5a14;
-  --orange-hover: #ff7433;
+  --orange: #ff6e14;
+  --orange-hover: #ff8533;
   --paper: #ebeae6;
   --ink: #0b0b0b;
   --sans: "Archivo", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
@@ -110,9 +110,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 
 .pill-small { height: 40px; padding: 0 20px; font-size: 14px; }
 
-/* Controls drawn 40 px tall get a 44 px tap area, the size WCAG 2.5.5 and Apple's guidelines ask for. */
-.pill-small, .search-toggle { position: relative; }
-.pill-small::after, .search-toggle::after, .section-links a::after { content: ""; position: absolute; inset: -2px; }
+/* Controls drawn smaller than 44 by 44 px get an invisible click area at least 44 px tall and wide, the size WCAG 2.5.5 and Apple's guidelines ask for. Controls drawn 40 px tall take the 2 px inset here, and the others set their inset beside their own rules. */
+.pill-small, .search-toggle, .close, .qty button, .clear, .remove, .valve-back, .wordmark, .cart-who a.valve-name { position: relative; }
+.pill-small::after, .search-toggle::after, .section-links a::after, .close::after, .qty button::after, .clear::after, .remove::after, .valve-back::after, .wordmark::after, .cart-who a.valve-name::after { content: ""; position: absolute; inset: -2px; }
 .pill-orange { background: var(--orange); color: var(--ink); }
 .pill-orange:hover { background: var(--orange-hover); }
 /* An outlined pill sits on paper. */
@@ -157,9 +157,9 @@ body > .rail-rim {
   transition: background-color 0.3s, color 0.3s, box-shadow 0.3s, backdrop-filter 0.3s, -webkit-backdrop-filter 0.3s;
 }
 
-/* Once the page scrolls, headings pass under the rail, so it blurs and darkens to keep its own links readable. At the top it stays clear over the film. */
+/* Once the page scrolls, headings pass under the rail, so it blurs and darkens to 70% black. Its links then keep 7:1 over white headings and the brightest frames of the film. At the top it stays clear over the film. */
 .top-rail.scrolled {
-  background-color: rgba(12, 12, 12, 0.3);
+  background-color: rgba(12, 12, 12, 0.7);
   -webkit-backdrop-filter: blur(14px) saturate(115%);
   backdrop-filter: blur(14px) saturate(115%);
 }
@@ -175,6 +175,7 @@ body > .rail-rim {
 }
 
 .wordmark { display: inline-flex; align-items: center; gap: 0.6em; font-size: 15px; white-space: nowrap; }
+.wordmark::after { inset: -12px; }
 
 /* The glow circle winds the same way as the valve body, so the body stays solid. The one-colour logo switches to evenodd, which cuts the glow out of the body. */
 .sym { flex: none; width: 1.3em; height: 1.3em; --glow: var(--orange); }
@@ -197,10 +198,7 @@ body > .rail-rim {
 .section-links a:hover { background: rgba(255, 255, 255, 0.1); }
 .on-light .section-links a:hover { background: rgba(0, 0, 0, 0.06); }
 
-/* Once the visitor is past the hero, the link of the section in view is bright and the others are dimmed. On the light rail every link is ink, because a dimmed grey falls under 7:1 there, so only the lens marks the section in view. */
-.tracking .section-links a { color: var(--muted); }
-.tracking .section-links a.current, .tracking .section-links a:hover { color: var(--text); }
-.tracking.on-light .section-links a { color: var(--ink); }
+/* Every rail link has the rail's text colour, because a dimmed link falls under 7:1 over the film and on the light rail. Only the lens marks the section in view. */
 
 /* On the store page the rail's Filters and Sort take the place of the section links once the page's own controls have passed under the rail. */
 .top-rail > :is(.section-links, .rail-tools, .lens) { grid-row: 1; grid-column: 2; }
@@ -291,9 +289,12 @@ body > .rail-rim {
 
 .search-toggle svg, .hero-search svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
+/* The field is 44 px tall for its click area and reaches 2 px past the 40 px search above and below. */
 .search input {
   flex: 1;
   width: 0;
+  height: 44px;
+  margin-block: -2px;
   padding: 0;
   border: 0;
   background: none;
@@ -304,7 +305,7 @@ body > .rail-rim {
 }
 
 .search input::placeholder { color: var(--muted); }
-.on-light .search input::placeholder { color: #55534f; }
+.on-light .search input::placeholder { color: #3e3c39; }
 .search input::-webkit-search-cancel-button, .hero-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .search.open input { padding-right: 16px; }
 .search input:focus-visible { outline: none; }
@@ -337,13 +338,15 @@ body > .search-results {
   grid-template-columns: 64px 1fr auto;
   gap: 12px;
   align-items: baseline;
+  align-content: center;
+  min-height: 44px;
   padding: 12px 16px;
   border-radius: 20px;
 }
 
 .result:hover, .result:focus-visible { background: rgba(255, 255, 255, 0.1); }
 .search-results.light .result:hover, .search-results.light .result:focus-visible { background: rgba(0, 0, 0, 0.06); }
-.search-results.light :is(.valve-type, .no-results) { color: #55534f; }
+.search-results.light :is(.valve-type, .no-results) { color: #3e3c39; }
 .no-results { padding: 12px 16px; color: var(--muted); }
 
 .valve-name { font-family: var(--display); font-stretch: 125%; font-weight: 800; }
@@ -433,8 +436,7 @@ body > .search-results {
 .menu.light, .search-results.glass.light { color: var(--ink); background-color: rgba(255, 255, 255, 0.85); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1), inset 1.5px 1.5px 1px -0.5px #fff; }
 
 /* The rows' 20 px corners are the panel's 28 px less its 8 px padding, as in the search results. */
-.menu a, .menu button { position: relative; isolation: isolate; height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 20px; opacity: 0.6; }
-.menu :is(a[aria-current], a.current, button[aria-pressed="true"]) { opacity: 1; }
+.menu a, .menu button { position: relative; isolation: isolate; height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 20px; }
 .menu button { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 
 /* Every row has its own lens glass, and only the current row shows it, so the list marks the section in view with the same glass as the rail's lens. */
@@ -581,12 +583,13 @@ h2 {
 /* The text column is as wide as 60 characters of the text and the photo is at most 440 px wide. The pair is centred, so the space on either side is equal, and the heading and text are centred against the photo's height. */
 .about { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 440px); grid-template-rows: 1fr auto auto 1fr; grid-template-areas: ". photo" "head photo" "text photo" ". photo"; justify-content: center; gap: 32px clamp(64px, 8vw, 128px); }
 .about > h2 { grid-area: head; }
-.about-text { grid-area: text; display: grid; gap: 20px; }
+.about-text { grid-area: text; }
 
 /* The frame holds the owner's photo. Until the photo arrives it shows a person icon. */
 .about-photo { grid-area: photo; margin: 0; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 5; border-radius: 20px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.3); }
 .about-photo svg { width: 56px; height: 56px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
 .about p { font-size: 19px; line-height: 1.6; color: #d2d2d2; max-width: 60ch; }
+.about p + p { margin-top: 1.5lh; }
 
 .preview h2 { margin-bottom: 36px; }
 
@@ -613,7 +616,7 @@ h2 {
 .card .head { grid-area: head; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .card .who { display: flex; align-items: center; gap: 8px; }
 .card .valve-name { font-size: 30px; line-height: 1; }
-.card .valve-type { grid-area: type; color: #55534f; font-size: 14px; }
+.card .valve-type { grid-area: type; color: #3e3c39; font-size: 14px; }
 .card .stock, .card .spec { font-family: var(--mono); font-size: 12px; }
 .card .outline { grid-area: draw; display: block; width: 64px; height: 120px; margin-top: 12px; fill: none; stroke: currentColor; stroke-width: 1.2; }
 .card .outline .dim { stroke: var(--orange); stroke-width: 0.8; }
@@ -636,7 +639,7 @@ h2 {
 .card:not(.tag-above) .who:has(.valve-name:focus-visible) .tag { box-shadow: 0 0 0 3px var(--paper); }
 .card:not(.tag-above, .open):hover .who:has(.valve-name:focus-visible) .tag { box-shadow: 0 0 0 3px #f4f3ef; }
 
-.card .was { margin-right: 8px; color: #55534f; text-decoration: line-through; font-weight: 400; }
+.card .was { margin-right: 8px; color: #3e3c39; text-decoration: line-through; font-weight: 400; }
 
 /* Store preview carousel: a row of cards that scrolls sideways and snaps to each card. Part of the next card shows at the right edge, so the row reads as one that goes on. */
 .carousel { display: grid; gap: 16px; container-type: inline-size; }
@@ -695,6 +698,8 @@ html:has(.valve-sheet[open], .filter-sheet[open], .cart-drawer[open]) { overflow
 .card.open .pill-line { flex: none; }
 .close { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 50%; background: none; color: inherit; cursor: pointer; }
 .close:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+/* The click area's inset counts from inside the 1 px border, so 3 px makes the 40 px button answer clicks over 44 px. */
+.close::after { inset: -3px; }
 .close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .card .close { position: absolute; top: 20px; right: 20px; z-index: 1; }
 
@@ -734,11 +739,12 @@ html:has(.valve-sheet[open], .filter-sheet[open], .cart-drawer[open]) { overflow
   grid-template-columns: auto 1fr;
   gap: 12px 24px;
   font-size: 17px;
+  line-height: 1.5;
 }
 
 .contact .contact-details { margin-top: 40px; }
 
-.contact-details dt { color: #55534f; }
+.contact-details dt { color: #3e3c39; }
 
 .contact-form { display: grid; gap: 20px; }
 
@@ -746,7 +752,7 @@ html:has(.valve-sheet[open], .filter-sheet[open], .cart-drawer[open]) { overflow
   display: block;
   margin-bottom: 8px;
   font-size: 14px;
-  color: #55534f;
+  color: #3e3c39;
 }
 
 .contact-form input, .contact-form textarea {
@@ -781,7 +787,13 @@ html:has(.valve-sheet[open], .filter-sheet[open], .cart-drawer[open]) { overflow
 
 .site-foot nav { display: flex; flex-wrap: wrap; gap: 8px 24px; flex: 1 1 auto; }
 .site-foot nav a:hover { text-decoration: underline; }
-.foot-copy { font-size: 13px; opacity: 0.8; }
+.foot-copy { font-size: 13px; }
+
+/* Wider than phones, each footer link answers clicks over 44 px of height. On phones the links are 44 px tall themselves. */
+@media not all and (max-width: 760px) {
+  .site-foot nav a { position: relative; }
+  .site-foot nav a::after { content: ""; position: absolute; inset: -14px 0; }
+}
 
 /* Store catalogue: the heading, search and sort over a column of filters and a grid of valve cards. On phones the filters sit behind a Filters button. */
 .store-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 28px; }
@@ -795,7 +807,7 @@ html:has(.valve-sheet[open], .filter-sheet[open], .cart-drawer[open]) { overflow
 .filters { display: grid; gap: 24px; }
 .filters fieldset { margin: 0; padding: 0; border: 0; }
 .filters legend { margin-bottom: 4px; padding: 0; font-size: 14px; font-weight: 500; color: var(--muted); }
-.check { display: flex; align-items: center; gap: 12px; min-height: 40px; font-size: 15px; cursor: pointer; }
+.check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; cursor: pointer; }
 .check input { appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border: 1.5px solid rgba(255, 255, 255, 0.45); border-radius: 6px; cursor: pointer; }
 .check input:checked { border-color: var(--orange); background: var(--orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 6.5' fill='none' stroke='%230b0b0b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat; }
 
@@ -809,6 +821,7 @@ html:has(.valve-sheet[open], .filter-sheet[open], .cart-drawer[open]) { overflow
 .filter-foot { display: flex; align-items: center; gap: 24px; padding: 16px 20px max(20px, env(safe-area-inset-bottom)); }
 .filter-foot .show { flex: 1; height: 52px; font-size: 16px; }
 .clear, .remove { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.clear::after { inset: -14px -3px; }
 .catalogue > .no-results { grid-column: 1 / -1; padding: 0; }
 
 /* The cart is a paper drawer along the right edge, over the darkened page and rail. The total and the pay buttons stay at its foot while the valves and the delivery scroll above them. */
@@ -817,36 +830,40 @@ html:has(.valve-sheet[open], .filter-sheet[open], .cart-drawer[open]) { overflow
 .cart { display: flex; flex-direction: column; height: 100%; padding: 24px; border-radius: 20px; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
 .cart-head { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
 .cart-head h2 { font-size: 30px; line-height: 1; }
-.cart-count { font-size: 14px; color: #55534f; }
+.cart-count { font-size: 14px; color: #3e3c39; }
 .cart-head .close { margin-left: auto; }
 .cart-lines { margin: 0; padding: 0; list-style: none; }
-.cart-line { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; grid-template-areas: "draw who qty price"; align-items: center; gap: 4px 16px; padding: 14px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.22); }
+.cart-line { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; grid-template-areas: "draw who qty price"; align-items: center; gap: 4px 16px; padding: 17px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.22); }
 .cart-line .outline { grid-area: draw; width: 24px; height: 48px; fill: none; stroke: currentColor; stroke-width: 2; }
 .cart-line .outline .dim { stroke: var(--orange); stroke-width: 1.4; }
 .cart-who { grid-area: who; display: grid; justify-items: start; }
 .cart-who .valve-name { font-size: 24px; line-height: 1; }
 .cart-who a.valve-name:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
-.cart-who .valve-type { color: #55534f; font-size: 14px; }
+.cart-who .valve-type { color: #3e3c39; font-size: 14px; }
 .remove { font-size: 13px; }
+/* The valve link and Remove are stacked in the row. The link's click area reaches up to the row's top edge and Remove's down to its bottom edge, so each is at least 44 px tall. */
+.cart-who a.valve-name::after { inset: -17px 0 -3px; }
+.remove::after { inset: -12px 0 -18px; }
 .qty { grid-area: qty; display: flex; align-items: center; height: 40px; border: 1px solid rgba(0, 0, 0, 0.35); border-radius: 999px; }
 .qty button { width: 36px; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 18px; cursor: pointer; }
+.qty button::after { inset: -3px -4px; }
 .qty button[aria-disabled="true"] { opacity: 0.3; cursor: default; }
 .qty span { min-width: 16px; text-align: center; font-variant-numeric: tabular-nums; }
 .cart-line .valve-price { grid-area: price; display: grid; justify-items: end; min-width: 64px; font-weight: 500; }
-.cart-line .was { color: #55534f; font-size: 13px; font-weight: 400; text-decoration: line-through; }
-.cart-empty { padding: 16px 0; color: #55534f; }
+.cart-line .was { color: #3e3c39; font-size: 13px; font-weight: 400; text-decoration: line-through; }
+.cart-empty { padding: 16px 0; color: #3e3c39; }
 .cart:not(.empty) .cart-empty, .cart.empty :is(.cart-note, .cart-count, .cart-delivery, .cart-sums, .cart-total, .cart-foot > button), .cart.empty .cart-foot:not(:has(.browse)) { display: none; }
 .cart-delivery { display: grid; gap: 10px; padding-top: 16px; }
 .cart .cart-delivery h3 { font: 500 16px/1.3 var(--sans); letter-spacing: normal; text-transform: none; }
-.send-to { display: grid; gap: 6px; font-size: 13px; color: #55534f; }
+.send-to { display: grid; gap: 6px; font-size: 13px; color: #3e3c39; }
 .send-to select { appearance: none; width: 100%; height: 44px; padding: 0 40px 0 16px; border: 1px solid #75736e; border-radius: 999px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%230b0b0b' stroke-width='2'/%3E%3C/svg%3E") right 16px center / 12px no-repeat; color: var(--ink); font: inherit; font-size: 16px; cursor: pointer; }
-.cart-hint { margin-top: -4px; font-size: 13px; color: #55534f; }
+.cart-hint { margin-top: -4px; font-size: 13px; color: #3e3c39; }
 .ship-methods { display: grid; gap: 8px; }
 .ship { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 16px; border: 1px solid rgba(0, 0, 0, 0.18); border-radius: 16px; font-size: 15px; cursor: pointer; }
 .ship:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .ship input { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; border: 1.5px solid rgba(0, 0, 0, 0.45); border-radius: 50%; cursor: pointer; }
 .ship input:checked { border: 5px solid var(--ink); }
-.ship small { display: block; font-size: 13px; color: #55534f; }
+.ship small { display: block; font-size: 13px; color: #3e3c39; }
 .ship-price { margin-left: auto; font-weight: 500; }
 .cart-sums { display: grid; gap: 6px; margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(0, 0, 0, 0.22); font-size: 15px; }
 .cart-sums div, .cart-total { display: flex; justify-content: space-between; }
@@ -855,21 +872,23 @@ html:has(.valve-sheet[open], .filter-sheet[open], .cart-drawer[open]) { overflow
 .cart.empty .cart-foot { background: none; box-shadow: none; }
 .cart-total { font-size: 20px; }
 .cart .pill { width: 100%; }
-.cart-note { margin: 4px 0 8px; padding: 12px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.06); font-size: 14px; line-height: 1.4; }
+.cart-note { margin: 4px 0 8px; padding: 12px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.06); font-size: 14px; line-height: 1.5; }
 
 /* The thank-you page and the footer pages are paper from top to bottom, like the valve page. On the thank-you page the order sits on the cart's paper sheet, with the quantity as text where the cart has its buttons. */
 main.order, main.info { color: var(--ink); }
 :is(main.order, main.info) > section { max-width: 1240px; min-height: 100svh; margin: 0 auto; padding: 112px var(--edge) 96px; }
 .order-page { display: grid; justify-items: start; gap: 16px; max-width: 560px; }
 .order-page h1, .info-page h1 { max-width: none; font-size: clamp(48px, 7vw, 96px); line-height: 0.9; }
-.order-page p { font-size: 17px; color: #55534f; }
+.order-page p { font-size: 17px; line-height: 1.5; color: #3e3c39; }
+/* Paragraphs are 1.5 lines of the 17 px text apart, which is 38.25 px with the grid's 16 px gap. */
+.order-page > p + p { margin-top: calc(1.5 * 1.5 * 17px - 16px); }
 .order-page .order-number { font-family: var(--mono); font-size: 15px; color: var(--ink); }
 .order-address b { font-weight: 500; color: var(--ink); }
 .order-page .cart { justify-self: stretch; height: auto; max-height: none; margin: 8px 0; border-radius: 20px; overflow: visible; }
 .order-page .cart h2 { font-size: 24px; line-height: 1; }
 .order-page .cart-sums { margin-top: 0; border-top: 0; }
 .order-page .cart-total { margin-top: 12px; }
-.qty-fixed { grid-area: qty; font-size: 15px; color: #55534f; }
+.qty-fixed { grid-area: qty; font-size: 15px; color: #3e3c39; }
 
 /* A footer page links the four footer pages in a row of pills above its heading. The open page's pill is filled. Its text runs in one column 680 px wide. */
 .info-pages { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
@@ -878,6 +897,7 @@ main.order, main.info { color: var(--ink); }
 .info-text { max-width: 680px; }
 .info-text h2 { margin: 48px 0 14px; font-size: 24px; line-height: 1.05; }
 .info-text p { margin-bottom: 14px; font-size: 17px; line-height: 1.6; }
+.info-text p + p { margin-top: 1.5lh; }
 .rates { margin: 20px 0 8px; }
 .rates .country th { padding: 20px 0 6px; font: 500 15px var(--sans); text-align: left; }
 .rates :is(thead th, td):not(:last-child) { padding-right: 16px; }
@@ -890,15 +910,16 @@ main.store > section { min-height: 100svh; padding: 112px var(--edge) 96px; }
 /* Valve page: paper from top to bottom. The outline and base sit on the left, and the designation, price, Add to cart and specifications on the right. The test results run across the page under them. */
 main.valve { color: var(--ink); }
 main.valve > section { max-width: 1240px; min-height: 100svh; margin: 0 auto; padding: 112px var(--edge) 96px; }
-.valve-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 20px; font-size: 15px; color: #55534f; }
+.valve-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 20px; font-size: 15px; color: #3e3c39; }
 .valve-back:hover { color: var(--ink); }
+.valve-back::after { inset: -14px 0; }
 .valve-back svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-main.valve > section > .no-results { padding: 0; color: #55534f; }
+main.valve > section > .no-results { padding: 0; color: #3e3c39; }
 .valve-page { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; align-items: start; }
 .valve-page h1 { max-width: none; font-size: clamp(48px, 7vw, 96px); line-height: 0.9; }
 .valve-page h2 { margin-bottom: 12px; font-size: 20px; }
 .valve-page figure { margin: 0; }
-.valve-page figcaption { margin-top: 8px; font-family: var(--mono); font-size: 12px; color: #55534f; }
+.valve-page figcaption { margin-top: 8px; font-family: var(--mono); font-size: 12px; line-height: 1.5; color: #3e3c39; }
 .valve-page svg { display: block; fill: none; stroke: currentColor; }
 .valve-page svg :is(path, rect, circle) { vector-effect: non-scaling-stroke; stroke-width: 1.4px; }
 .valve-page svg .dim { stroke: var(--orange); stroke-width: 1px; }
@@ -908,20 +929,20 @@ main.valve > section > .no-results { padding: 0; color: #55534f; }
 .valve-art { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 32px 24px; }
 .valve-page .outline { width: auto; height: 400px; }
 .valve-page .base { width: 160px; height: 160px; }
-.valve-page .valve-type { margin-top: 10px; font-size: 20px; color: var(--ink); }
+.valve-page .valve-type { margin-top: 10px; font-size: 20px; line-height: 1.5; color: var(--ink); }
 .valve-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 28px; }
 .valve-buy .valve-price { font-size: 28px; font-weight: 500; }
-.valve-buy .was { margin-right: 10px; color: #55534f; font-weight: 400; text-decoration: line-through; }
-.valve-buy .stock { font-family: var(--mono); font-size: 14px; color: #55534f; }
+.valve-buy .was { margin-right: 10px; color: #3e3c39; font-weight: 400; text-decoration: line-through; }
+.valve-buy .stock { font-family: var(--mono); font-size: 14px; color: #3e3c39; }
 .valve-buy .add { margin-left: auto; }
 .valve-specs { margin-top: 40px; }
 .valve-page .spec { display: grid; grid-template-columns: auto 1fr; font-family: var(--mono); font-size: 14px; }
 .valve-page .spec :is(dt, dd) { padding: 10px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.22); }
 .valve-page .spec dd { margin: 0; text-align: right; }
 .valve-tests { grid-column: 1 / -1; }
-.valve-tests p { margin: -4px 0 12px; font-size: 14px; color: #55534f; }
+.valve-tests p { margin: -4px 0 12px; font-size: 14px; line-height: 1.5; color: #3e3c39; }
 .valve-tests table, .rates { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 14px; }
-.valve-tests th, .rates thead th { padding: 8px 0; border-bottom: 1px solid var(--ink); font: 500 13px var(--sans); color: #55534f; text-align: left; }
+.valve-tests th, .rates thead th { padding: 8px 0; border-bottom: 1px solid var(--ink); font: 500 13px var(--sans); color: #3e3c39; text-align: left; }
 .valve-tests td, .rates td { padding: 10px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.22); }
 .valve-tests :is(th, td):last-child, .rates :is(thead th, td):last-child { text-align: right; }
 
@@ -955,12 +976,14 @@ main.valve > section > .no-results { padding: 0; color: #55534f; }
   .rail-tools { margin-left: 0; }
   .sort-name { display: none; }
   .tools-on > .lens { opacity: 0; visibility: hidden; }
-  .top-rail .wordmark { width: 1.3em; overflow: clip; margin-right: 10px; transition: width 450ms var(--spring), margin 450ms var(--spring); }
+  /* The logo's transparent 12.5 px border makes it answer clicks over 44.5 px, and the negative margins keep the symbol and the gap after it where they are. The clip cuts at the padding box, inside the border, so the symbol folds away as if the border were not there. The focus ring sits 2 px outside the symbol. */
+  .top-rail .wordmark { width: calc(1.3em + 25px); border: 12.5px solid transparent; overflow: clip; margin: 0 -2.5px 0 -12.5px; transition: width 450ms var(--spring), margin 450ms var(--spring); }
+  .top-rail .wordmark:focus-visible { outline-offset: -10.5px; }
   .top-rail .wordmark .sym { transition: transform 320ms var(--decel) 80ms, opacity 320ms var(--decel) 80ms; }
 
-  /* Once the lens shows a section, the logo folds away and the lens sits 8 px from the rail's left end, as Shop sits from the right end. */
+  /* Once the lens shows a section, the logo folds away and the lens sits 8 px from the rail's left end, as Shop sits from the right end. The folded logo answers no clicks. */
   .top-rail.logo-off { padding-left: 8px; }
-  .logo-off .wordmark { width: 0; margin-right: 0; }
+  .logo-off .wordmark { width: 25px; margin-right: -12.5px; pointer-events: none; }
   .logo-off .wordmark .sym { transform: scale(0.4); opacity: 0; transition: transform 200ms var(--accel), opacity 200ms var(--accel); }
 
   /* The search capsule grows over the lens as the lens fades out, and shrinks back the same way when the search closes. */
