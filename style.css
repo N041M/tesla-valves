@@ -476,6 +476,9 @@ main > section { padding: 140px var(--edge); }
 /* About has no top padding after the store preview, so the space between the preview's controls and About is the preview's bottom padding alone. The scroll margin lands a jump to About with the photo 140 px below the top of the screen, level with the store preview's heading after a jump to the preview. */
 .preview + .about { padding-top: 0; scroll-margin-top: 140px; }
 
+/* The store preview's cards scroll out to the edges of the screen instead of being cut at the section's padding. At rest the first card still lines up with the heading. */
+main > .preview .track { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); scroll-padding-inline: var(--edge); }
+
 .hero::before {
   content: "";
   position: absolute;

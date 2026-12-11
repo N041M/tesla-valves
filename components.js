@@ -85,6 +85,13 @@ function valveCarousel(carousel, valves) {
   }
   carousel.querySelector('.prev').addEventListener('click', () => go(-1));
   carousel.querySelector('.next').addEventListener('click', () => go(1));
+  // The browser does not scroll the row when focus lands in a card that is already partly on screen, so the row brings that card fully into view.
+  track.addEventListener('focusin', (e) => {
+    const card = e.target.closest('.card');
+    const r = card.getBoundingClientRect();
+    const row = track.getBoundingClientRect();
+    if (r.left < row.left || r.right > row.right) card.scrollIntoView({ inline: 'start', block: 'nearest', behavior: calmMotion() ? 'auto' : 'smooth' });
+  });
 }
 
 // Fills the store catalogue with a card for each valve, or says that none matched. A valve on sale has the On sale tag beside its designation.
