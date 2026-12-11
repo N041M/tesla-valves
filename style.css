@@ -24,6 +24,8 @@ html {
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
   scroll-behavior: smooth;
+  /* The bounce moves the page on screen without changing the rects film.js and rail-rim.js read, so the lens would come apart from the fixed rail. */
+  overscroll-behavior-y: none;
 }
 
 a { color: inherit; text-decoration: none; }
