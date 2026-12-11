@@ -7,8 +7,27 @@
   const glass = [document.querySelector('.top-rail'), hero.querySelector('.hero-search')];
   const canvas = document.createElement('canvas');
 
-  // The film plays unless the visitor asked for reduced motion, and then the poster stays as a still frame.
-  const refused = matchMedia('(prefers-reduced-motion: reduce)').matches ? Promise.resolve(false) : video.play().then(() => false, () => true);
+  // The pause button stops the film and the grain, and the visitor's choice is kept on the device. With no choice kept, the film is paused for visitors who asked for reduced motion, and the poster stays as a still frame.
+  const toggle = hero.querySelector('.film-toggle');
+  const label = toggle.querySelector('.label');
+  function show(still) {
+    hero.classList.toggle('still', still);
+    label.textContent = still ? 'Play film' : 'Pause film';
+  }
+  // The browser refuses storage when site data is blocked. The choice then lasts until the page is left, as the cart's does.
+  let kept = null;
+  try { kept = localStorage.getItem('tesla-valves-film'); } catch { /* See the comment above. */ }
+  show(kept ? kept === 'paused' : matchMedia('(prefers-reduced-motion: reduce)').matches);
+  toggle.addEventListener('click', () => {
+    const still = !hero.classList.contains('still');
+    show(still);
+    if (still) video.pause();
+    else video.play();
+    try { localStorage.setItem('tesla-valves-film', still ? 'paused' : 'playing'); } catch { /* See the comment on kept. */ }
+  });
+
+  // A play that the pause button cuts short ends in AbortError, which is not a refusal.
+  const refused = hero.classList.contains('still') ? Promise.resolve(false) : video.play().then(() => false, (e) => e.name !== 'AbortError');
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false });
 
   // Over the film, the rim also frosts the picture nearest the edge.
@@ -146,7 +165,7 @@
 
     function draw(ms) {
       const previous = source;
-      if (film) source = film(ms) ?? source;
+      if (film) source = film(hero.classList.contains('still') ? 0 : ms) ?? source;
       else if (video.readyState >= 2) source = video;
       if (!source) return;
       const w = hero.clientWidth, h = hero.clientHeight;

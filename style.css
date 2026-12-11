@@ -13,6 +13,7 @@
   --spring: cubic-bezier(0.3, 1.35, 0.5, 1);
   --decel: cubic-bezier(0.05, 0.7, 0.1, 1);
   --accel: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --ring: var(--orange);
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -57,10 +58,17 @@ header, main, footer { position: relative; z-index: 2; }
 /* Text for screen readers only. It sits off screen in a 1 px box, so it neither shows nor adds to the page's size. */
 .visually-hidden { position: fixed; top: 0; left: -10000px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
-  outline: 2px solid var(--orange);
+/* The focus ring is orange on black. On paper, on the orange footer and on the light rail it is ink, because orange measures under 3:1 there. */
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+
+.paper, .contact, .site-foot, .top-rail.on-light, .menu.light, .search-results.light { --ring: var(--ink); }
+
+/* Text links and text buttons are fully rounded, so their focus ring is a pill like every other control's. The side padding keeps the ring off the first and last letter, and the negative margin keeps the text where it was. */
+.wordmark, .valve-name, .valve-back, .site-foot nav a, .clear, .remove, .qty button { border-radius: 999px; }
+.site-foot nav a, .valve-back, .cart-who a.valve-name, .card .valve-name { padding-inline: 6px; margin-inline: -6px; }
 
 /* Glass is clear in the middle with a bevelled rim. Over the hero film, film.js also frosts the rim and bends the picture under it. */
 .glass {
@@ -156,7 +164,7 @@ body > .rail-rim {
 
 .top-rail.on-light {
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.65);
   box-shadow:
     inset 0 0 0 1px rgba(0, 0, 0, 0.1),
     inset 1.5px 1.5px 1px -0.5px #fff,
@@ -187,11 +195,10 @@ body > .rail-rim {
 .section-links a:hover { background: rgba(255, 255, 255, 0.1); }
 .on-light .section-links a:hover { background: rgba(0, 0, 0, 0.06); }
 
-/* Once the visitor is past the hero, the link of the section in view is bright and the others are dimmed. */
+/* Once the visitor is past the hero, the link of the section in view is bright and the others are dimmed. On the light rail every link is ink, because a dimmed grey falls under 7:1 there, so only the lens marks the section in view. */
 .tracking .section-links a { color: var(--muted); }
 .tracking .section-links a.current, .tracking .section-links a:hover { color: var(--text); }
-.tracking.on-light .section-links a { color: #6b6965; }
-.tracking.on-light .section-links a.current, .tracking.on-light .section-links a:hover { color: var(--ink); }
+.tracking.on-light .section-links a { color: var(--ink); }
 
 /* On the store page the rail's Filters and Sort take the place of the section links once the page's own controls have passed under the rail. */
 .top-rail > :is(.section-links, .rail-tools, .lens) { grid-row: 1; grid-column: 2; }
@@ -295,9 +302,12 @@ body > .rail-rim {
 }
 
 .search input::placeholder { color: var(--muted); }
+.on-light .search input::placeholder { color: #55534f; }
 .search input::-webkit-search-cancel-button, .hero-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .search.open input { padding-right: 16px; }
 .search input:focus-visible { outline: none; }
+/* The ring sits inside the open field, so it never crosses a heading under the rail. It is 3 px wide, because a 2 px ring falls short of the WCAG 2.4.13 focus area on the dark rail. */
+.search.open:focus-within { outline: 3px solid var(--ring); outline-offset: -3px; border-radius: 999px; }
 
 /* With reduced motion the rail search opens at its full width at once. */
 @media (prefers-reduced-motion: reduce) {
@@ -483,7 +493,7 @@ main > section { padding: 140px var(--edge); }
 
 .hero-video { object-fit: cover; filter: brightness(0.5) contrast(1.15); }
 
-/* The film fades into the page colour, so no line shows where it ends. The fade lies over the grain, so the grain fades out with the film. */
+/* Black at 60% lies behind the hero's text, so the subtitle and the search placeholder keep 7:1 on the brightest frames of the film. It covers the lower 80% of the hero, rising from clear, and over its last 200 px it fades into the page colour, so no line shows where the film ends. The fade lies over the grain, so the grain fades out with the film. */
 .hero::after {
   content: "";
   position: absolute;
@@ -491,11 +501,31 @@ main > section { padding: 140px var(--edge); }
   right: 0;
   bottom: 0;
   z-index: -1;
-  height: 200px;
-  background: linear-gradient(rgba(5, 5, 5, 0), var(--bg));
+  height: 80%;
+  background: linear-gradient(rgba(5, 5, 5, 0), rgba(5, 5, 5, 0.6) 40%, rgba(5, 5, 5, 0.6) calc(100% - 200px), var(--bg));
 }
 
 .hero-sub { max-width: 34ch; font-size: 19px; line-height: 1.5; color: #d2d2d2; }
+
+/* The film's pause button sits at the hero's bottom left, and on phones at its top left under the rail. At rest it shows only its icon. Under the pointer and with keyboard focus it widens to show its label, which is also its name for screen readers. */
+.film-toggle { position: absolute; left: var(--edge); bottom: 24px; gap: 0; padding: 0 10px; transition: padding 300ms var(--decel), gap 300ms var(--decel), background-color 0.2s; }
+.film-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.film-toggle .i-play { display: none; fill: currentColor; stroke: none; }
+.still .film-toggle .i-play { display: inline; }
+.still .film-toggle .i-pause { display: none; }
+.hero.still::before { animation-play-state: paused; }
+.film-toggle .label { max-width: 0; overflow: hidden; opacity: 0; transition: max-width 300ms var(--decel), opacity 200ms linear; }
+.film-toggle:focus-visible { gap: 8px; padding: 0 16px 0 12px; }
+.film-toggle:focus-visible .label { max-width: 6em; opacity: 1; }
+
+@media (hover: hover) {
+  .film-toggle:hover { gap: 8px; padding: 0 16px 0 12px; }
+  .film-toggle:hover .label { max-width: 6em; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-toggle, .film-toggle .label { transition: none; }
+}
 
 .hero-actions {
   width: min(720px, 100%);
@@ -515,7 +545,7 @@ main > section { padding: 140px var(--edge); }
   padding: 0 24px;
 }
 
-.hero-search:focus-within { outline: 2px solid var(--orange); outline-offset: 2px; }
+.hero-search:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 .hero-search input {
   flex: 1;
@@ -528,6 +558,7 @@ main > section { padding: 140px var(--edge); }
 }
 
 .hero-search input::placeholder { color: var(--muted); }
+.hero .hero-search input::placeholder { color: #d2d2d2; }
 .hero-search input:focus-visible { outline: none; }
 
 h1 {
@@ -588,13 +619,18 @@ h2 {
 .card .valve-price { font-size: 18px; font-weight: 500; }
 
 /* The designation's link covers the card, so the whole card opens the valve. Add to cart sits on top of that link as a control of its own. */
-.card .valve-name::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card .valve-name::after { content: ""; position: absolute; inset: 0; }
 
 /* The designation's heading takes the card's type and is a flex box, so it is exactly as large as its link. */
 .card .card-title { display: flex; font: inherit; text-transform: inherit; letter-spacing: inherit; }
 .card .add { position: relative; z-index: 1; }
 
-.card .tag { padding: 4px 10px; border-radius: 999px; background: var(--orange); color: var(--ink); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.card .tag { position: relative; z-index: 1; padding: 4px 10px; border-radius: 999px; background: var(--orange); color: var(--ink); font-size: 12px; font-weight: 500; white-space: nowrap; pointer-events: none; }
+
+/* The On sale tag lies over the designation's focus ring, and a band of the card's colour cuts the ring where the two meet. A click on the tag passes through to the designation's link. */
+.card:not(.tag-above) .who:has(.valve-name:focus-visible) .tag { box-shadow: 0 0 0 3px var(--paper); }
+.card:not(.tag-above, .open):hover .who:has(.valve-name:focus-visible) .tag { box-shadow: 0 0 0 3px #f4f3ef; }
+
 .card .was { margin-right: 8px; color: #55534f; text-decoration: line-through; font-weight: 400; }
 
 /* Store preview carousel: a row of cards that scrolls sideways and snaps to each card. Part of the next card shows at the right edge, so the row reads as one that goes on. */
@@ -712,7 +748,7 @@ html:has(.valve-sheet[open], .filter-sheet[open], .cart-drawer[open]) { overflow
   width: 100%;
   padding: 14px 20px;
   background: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.14);
+  border: 1px solid #75736e;
   border-radius: 24px;
   color: var(--ink);
   font: inherit;
@@ -798,8 +834,7 @@ html:has(.valve-sheet[open], .filter-sheet[open], .cart-drawer[open]) { overflow
 .cart-delivery { display: grid; gap: 10px; padding-top: 16px; }
 .cart .cart-delivery h3 { font: 500 16px/1.3 var(--sans); letter-spacing: normal; text-transform: none; }
 .send-to { display: grid; gap: 6px; font-size: 13px; color: #55534f; }
-.send-to select { appearance: none; width: 100%; height: 44px; padding: 0 40px 0 16px; border: 1px solid rgba(0, 0, 0, 0.14); border-radius: 999px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%230b0b0b' stroke-width='2'/%3E%3C/svg%3E") right 16px center / 12px no-repeat; color: var(--ink); font: inherit; font-size: 16px; cursor: pointer; }
-.send-to select:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.send-to select { appearance: none; width: 100%; height: 44px; padding: 0 40px 0 16px; border: 1px solid #75736e; border-radius: 999px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%230b0b0b' stroke-width='2'/%3E%3C/svg%3E") right 16px center / 12px no-repeat; color: var(--ink); font: inherit; font-size: 16px; cursor: pointer; }
 .cart-hint { margin-top: -4px; font-size: 13px; color: #55534f; }
 .ship-methods { display: grid; gap: 8px; }
 .ship { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 16px; border: 1px solid rgba(0, 0, 0, 0.18); border-radius: 16px; font-size: 15px; cursor: pointer; }
@@ -941,6 +976,7 @@ main.valve > section > .no-results { padding: 0; color: #55534f; }
   .preview + .about { scroll-margin-top: 96px; }
   .hero-actions .pill { flex: 1 1 100%; }
   .hero-sub { justify-self: center; font-size: 17px; }
+  .film-toggle { top: 82px; bottom: auto; }
   .about { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "text" "photo"; gap: 28px; }
   .about-photo { border-radius: 16px; }
   .about p { font-size: 17px; }
@@ -1020,6 +1056,11 @@ main.valve > section > .no-results { padding: 0; color: #55534f; }
 /* When the phone rail has 255 px or less inside its padding, which is a screen narrower than 304 px, the shop name does not fit beside the logo and Shop. The rail then shows only the logo on the first screen. */
 @container (max-width: 255px) {
   .lens .name { display: none; }
+}
+
+/* On the valve and thank-you pages the rail also holds the search button at the top, so there the shop name needs 301 px inside the rail's padding, which is a screen 349 px wide. Narrower rails show only the logo. */
+@container (max-width: 300px) {
+  body:has(> main:is(.valve, .order)) .lens .name { display: none; }
 }
 
 /* With reduced motion, the phone rail's parts fade in place and nothing moves, scales or blurs. */
