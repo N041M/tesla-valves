@@ -500,16 +500,15 @@ main > .preview .track { margin-inline: calc(-1 * var(--edge)); padding-inline: 
 
 .hero-video { object-fit: cover; filter: brightness(0.5) contrast(1.15); }
 
-/* Black at 60% lies behind the hero's text, so the subtitle and the search placeholder keep 7:1 on the brightest frames of the film. It covers the lower 80% of the hero, rising from clear, and over its last 200 px it fades into the page colour, so no line shows where the film ends. The fade lies over the grain, so the grain fades out with the film. */
+/* Black at 65% covers the top 80 px of the hero and fades out by 200 px. The rail is clear at the top of the page, and this band keeps its links at 7:1 over the brightest frames of the film, a hovered link included. Black at 60% lies behind the hero's text, so the subtitle and the search placeholder keep 7:1 on the brightest frames. It rises from clear at 20% of the hero's height, and over the last 200 px it fades into the page colour, so no line shows where the film ends. Both layers fill the whole hero, because a layer sized to part of it leaves a 1 px line of film at the hero's bottom edge. The shade lies over the grain, so the grain fades out with the film. */
 .hero::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   z-index: -1;
-  height: 80%;
-  background: linear-gradient(rgba(5, 5, 5, 0), rgba(5, 5, 5, 0.6) 40%, rgba(5, 5, 5, 0.6) calc(100% - 200px), var(--bg));
+  background:
+    linear-gradient(rgba(5, 5, 5, 0.65) 80px, rgba(5, 5, 5, 0) 200px),
+    linear-gradient(rgba(5, 5, 5, 0) 20%, rgba(5, 5, 5, 0.6) 52%, rgba(5, 5, 5, 0.6) calc(100% - 200px), var(--bg));
 }
 
 .hero-sub { max-width: 34ch; font-size: 19px; line-height: 1.5; color: #d2d2d2; }
